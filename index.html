@@ -193,6 +193,7 @@ body{padding-top:var(--navh,96px)}
 .im-painel h2{font-family:var(--serif);font-weight:600;color:var(--n);font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:8px 0 0}
 .im-precos{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-top:16px}
 .im-preco{font-size:32px;font-weight:600;color:var(--n);letter-spacing:-.01em;line-height:1}
+.im-preco .im-ate{display:block;font-style:normal;font-size:15px;font-weight:500;color:var(--m);letter-spacing:0;margin-top:6px}
 .im-preco small{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--m);margin-bottom:6px}
 .im-ent{font-size:15px;color:#3b4350;padding-bottom:3px}
 .im-ent small{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--m);margin-bottom:6px}
@@ -1513,6 +1514,9 @@ body.modal-aberto .zap-float{display:none}
 .cx-card .meta u{width:1px;height:12px;background:#d8d3c9;text-decoration:none}
 .cx-card .pr{display:flex;justify-content:space-between;align-items:center;margin:14px 0 13px}
 .cx-card .pr b{display:block;font-size:14.5px;font-weight:600;color:var(--cx-navy)}
+.cx-card .pr-de{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--cx-mut);margin-bottom:3px}
+.cx-card .pr-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.cx-card .pr-ate{font-style:normal;font-size:12.5px;color:var(--cx-mut)}
 .cx-card .pr small{display:block;font-size:10.5px;color:var(--cx-mut);margin-top:5px}
 .cx-card .go{width:32px;height:32px;border-radius:50%;border:1px solid #d9d4c9;display:grid;place-items:center;flex:none;transition:.25s}
 .cx-card .go svg{width:14px;height:14px;stroke:var(--cx-navy);fill:none;stroke-width:2}
@@ -2340,7 +2344,7 @@ document.addEventListener('ac:analise',function(e){ if(!e.detail) return; try{ i
 // ficha de imóvel aberta
 (function iniFicha(){ var f=document.getElementById('imFundo'); if(!f){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniFicha); return; } var ultimo='';
   new MutationObserver(function(){ if(!f.classList.contains('aberto')){ ultimo=''; return; } var t=document.getElementById('imTitulo'), cod=f.querySelector('.im-cod'), nm=t?t.textContent:''; if(!nm||nm===ultimo) return; ultimo=nm;
-    window.acTrack('ver_imovel',{imovel:nm,codigo:cod?cod.textContent.replace('Código','').trim():'',valor:(function(){ var b=f.querySelector('.im-preco'); return b?+(b.textContent.replace(/\D/g,''))||0:0; })()}); }).observe(f,{attributes:true,attributeFilter:['class'],childList:true,subtree:false});
+    window.acTrack('ver_imovel',{imovel:nm,codigo:cod?cod.textContent.replace('Código','').trim():'',valor:(function(){ var b=f.querySelector('.im-preco'); var mm=b?b.textContent.match(/R\$\s*([\d.]+)/):null; return mm?+mm[1].replace(/\D/g,''):0; })()}); }).observe(f,{attributes:true,attributeFilter:['class'],childList:true,subtree:false});
 })();
 // compartilhar (copiar link / e-mail)
 document.addEventListener('click',function(e){ var b=e.target.closest('.im-share-menu button,.im-share-menu a[href^="mailto"]'); if(b) window.acTrack('compartilhar',{canal:b.tagName==='A'?'email':'link'}); },true);
@@ -2431,17 +2435,17 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     return /^https:\/\//.test(u)?u:''; }
   window.__linkFoto=linkFoto;
   function card(o){
-    var cod=o.codigo, q=o.quartos===''?'':+num(o.quartos), area=num(o.area_m2), areaMax=num(o.area_max_m2||o.area_m2_max||''), preco=num(o.valor), entr=(o.entrega||o.entrega_chaves||'').trim(), arr=(o.arrecadacao||o.arrecadacao_obra||'').trim(), ent=entr?Math.round(preco*window.PLANTA_SINAL):(num(o.entrada)||Math.round(preco*0.2));
+    var cod=o.codigo, q=o.quartos===''?'':+num(o.quartos), area=num(o.area_m2), areaMax=num(o.area_max_m2||o.area_m2_max||''), preco=num(o.valor), precoMax=num(o.valor_max||o.valor_ate||''), entr=(o.entrega||o.entrega_chaves||'').trim(), arr=(o.arrecadacao||o.arrecadacao_obra||'').trim(), ent=entr?Math.round(preco*window.PLANTA_SINAL):(num(o.entrada)||Math.round(preco*0.2));
     var foto=linkFoto(o.foto_capa)||FOTO_LOCAL[cod]||VAZIA, extras=(o.fotos_extras||'').split(/[;\n,]+/).map(linkFoto).filter(Boolean);
     var tags=(o.diferenciais||'').split(';').map(function(x){return x.trim();}).filter(Boolean);
     var tipo=o.tipo||(q===0?'Studio':'Apartamento'), quartosTxt=q===''?'':(q===0?'Studio':q+(q===1?' quarto':' quartos'));
     var dd=function(k,v){ return v?' data-'+k+'="'+esc(v)+'"':''; };
-    return '<a class="cx-card rv in" href="#contato" data-codigo="'+esc(cod)+'" data-tipo="'+esc(tipo)+'"'+dd('bairro',o.bairro)+dd('endereco',o.endereco)+dd('status',o.situacao)+dd('area',area||'')+dd('area-max',areaMax>area?areaMax:'')+
+    return '<a class="cx-card rv in" href="#contato" data-codigo="'+esc(cod)+'" data-tipo="'+esc(tipo)+'"'+dd('bairro',o.bairro)+dd('endereco',o.endereco)+dd('status',o.situacao)+dd('area',area||'')+dd('preco-max',precoMax>preco?precoMax:'')+dd('area-max',areaMax>area?areaMax:'')+
       dd('suites',num(o.suites)||'')+dd('banheiros',num(o.banheiros)||'')+dd('vagas',o.vagas!==''&&o.vagas!=null?String(num(o.vagas)):'')+
       dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
       '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+'</div>'+
       '<div class="tx"><h3>'+esc(o.nome)+'</h3><div class="meta">'+(area?'<span>'+SVG_AREA+window.areaTxt(area,areaMax)+'</span>':'')+(area&&quartosTxt?'<u></u>':'')+(quartosTxt?'<span>'+SVG_Q+quartosTxt+'</span>':'')+'</div>'+
-      '<div class="pr"><div><b>'+brl0(preco)+'</b><small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
+      '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
       '<div class="tags">'+tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div></div></a>';
   }
   function montar(lista){
@@ -2712,7 +2716,7 @@ function ler(card){
   return {
     card:card, codigo:d.codigo||slug(card.querySelector('h3').textContent).toUpperCase(), nome:card.querySelector('h3').textContent.trim(), foto:card.querySelector('.ph img').src,
     preco:num(card.querySelector('.pr b').textContent), ent:num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
-    area:+d.area||num(a), areaMax:+d.areaMax||0, quartos:q, tipo:d.tipo||'', bairro:d.bairro||'', status:d.status||(card.querySelector('.bd')||{}).textContent||'',
+    area:+d.area||num(a), precoMax:+d.precoMax||0, areaMax:+d.areaMax||0, quartos:q, tipo:d.tipo||'', bairro:d.bairro||'', status:d.status||(card.querySelector('.bd')||{}).textContent||'',
     entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo,
     tags:[].map.call(card.querySelectorAll('.tags span'),function(x){return x.textContent.trim();})
   };
@@ -2746,7 +2750,7 @@ function abrir(card,semHash){
       '<div class="im-topo"><div class="im-local">'+[im.tipo,im.bairro].filter(Boolean).join(' · ')+'<span class="im-cod">Código '+im.codigo+'</span></div>'+
       '<button type="button" class="im-share-top" id="imShareTop"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><i>Compartilhar</i></button></div>'+
       '<h2 id="imTitulo">'+im.nome+'</h2>'+
-      '<div class="im-precos"><div class="im-preco"><small>Valor do imóvel</small>'+brl0(im.preco)+'</div>'+
+      '<div class="im-precos"><div class="im-preco"><small>'+(im.precoMax>im.preco?'Valor a partir de':'Valor do imóvel')+'</small>'+brl0(im.preco)+(im.precoMax>im.preco?'<i class="im-ate">até '+brl0(im.precoMax)+'</i>':'')+'</div>'+
         (im.ent?'<div class="im-ent"><small>'+(im.entrega?'Sinal (10%)':'Entrada a partir de')+'</small><b>'+brl0(im.ent)+'</b></div>':'')+(im.entrega?'<div class="im-ent"><small>Entrega das chaves</small><b>'+window.__entregaTxt(im.entrega)+'</b></div>':'')+'</div>'+
       '<dl class="im-dados">'+
         dado('Área',window.areaTxt(im.area,im.areaMax))+dado('Quartos',im.quartos)+dado('Suítes',im.suites)+dado('Banheiros',im.banheiros)+
@@ -3130,7 +3134,7 @@ function montarPDF(jsPDF,foto,im){
   if(foto){ var ih=Math.min(CW*foto.r,planta?50:60); doc.addImage(foto.d,'JPEG',M,y,CW,ih,undefined,'FAST'); y+=ih+6; }
   F('bold',8); cor(GOLD); doc.text(txt([im.tipo,im.bairro,im.status].filter(Boolean).join('  ·  ')).toUpperCase(),M,y); y+=7.5;
   doc.setFont('times','bold'); doc.setFontSize(23); cor(NAVY); doc.text(txt(im.nome),M,y); y+=5;
-  var chips=[['Preço',brl0(preco)],['Área',window.areaTxt(im.area,im.areaMax)],['Quartos',im.quartos||''],['Vagas',im.vagas||''],['Condomínio',im.condominio||''],['Código',im.codigo]].filter(function(x){ return x[1]; });
+  var chips=[['Preço',im.precoMax>preco?'De '+brl0(preco)+' até '+brl0(im.precoMax):brl0(preco)],['Área',window.areaTxt(im.area,im.areaMax)],['Quartos',im.quartos||''],['Vagas',im.vagas||''],['Condomínio',im.condominio||''],['Código',im.codigo]].filter(function(x){ return x[1]; });
   F('normal',8.5); var cx=M; chips.forEach(function(ch){ var t=txt(ch[0]+': '+ch[1]); var w=doc.getTextWidth(t)+6; if(cx+w>M+CW){ cx=M; y+=7; } fill(CREAM); doc.roundedRect(cx,y,w,5.6,1.5,1.5,'F'); cor(INK); doc.text(t,cx+3,y+3.9); cx+=w+2; }); y+=10;
   var rs=painel.querySelector('.im-resumo'); if(rs) par(rs.textContent,9,[60,68,80]);
 
@@ -3465,7 +3469,7 @@ function imoveis(){
   return [].map.call(document.querySelectorAll('.cx-card'),function(c){
     var sp=[].map.call(c.querySelectorAll('.meta span'),function(x){return x.textContent.trim();}), img=c.querySelector('.ph img');
     return {nome:c.querySelector('h3').textContent.trim(),codigo:c.dataset.codigo||'',bairro:c.dataset.bairro||'',
-      preco:num(c.querySelector('.pr b').textContent),ent:num(((c.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
+      preco:num(c.querySelector('.pr b').textContent),precoMax:+c.dataset.precoMax||0,ent:num(((c.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
       area:+c.dataset.area||num((sp.filter(function(t){return /m²/.test(t);})[0])||''),areaMax:+c.dataset.areaMax||0,foto:img?img.src:'',status:c.dataset.status||'',cabe:c.dataset.cabe||'',tags:[].map.call(c.querySelectorAll('.tags span'),function(x){return x.textContent.trim();})};
   });
 }
@@ -3774,7 +3778,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   if(ims.length){ titulo(escolhidos.length?'Imóveis do seu interesse':'Imóveis que cabem no seu bolso');
     ims.forEach(function(im){ esp(8); F('bold',9.5); cor(NAVY); doc.text(pdfTxt(im.codigo+'  '+im.nome),M,y);
       F('normal',8.5); cor(MUT); doc.text(pdfTxt([im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')),M+95,y);
-      F('bold',9.5); cor(INK); doc.text(brl0(im.preco),M+CW,y,{align:'right'}); draw(LINE); doc.setLineWidth(.2); doc.line(M,y+2.2,M+CW,y+2.2); y+=7.5; }); y+=2; }
+      F('bold',9.5); cor(INK); doc.text((im.precoMax>im.preco?'a partir de ':'')+brl0(im.preco),M+CW,y,{align:'right'}); draw(LINE); doc.setLineWidth(.2); doc.line(M,y+2.2,M+CW,y+2.2); y+=7.5; }); y+=2; }
   /* notas */
   titulo('Importante');
   par('Por que 30%? Pelas normas de crédito habitacional adotadas pela Caixa e pelos demais bancos, a parcela do financiamento pode comprometer no máximo 30% da renda bruta familiar. Outras dívidas fixas também entram nessa conta.',8.3,MUT);
@@ -4113,7 +4117,7 @@ function saida(){
   var escolhidos=lista.filter(function(i){ return st.sel[i.codigo]; }), vis=st.mais?lista:lista.slice(0,4);
   if(lista.length) html+='<p class="an-sel-h">Marque os imóveis que te interessam para enviar ao Artur.</p>';
   html+=lista.length?'<div class="an-lista">'+vis.map(function(im){ var on=!!st.sel[im.codigo]; return '<div class="it'+(on?' sel':'')+'" data-cod="'+im.codigo+'" role="checkbox" aria-checked="'+on+'" tabindex="0"><span class="ck">'+(on?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'+(im.foto?'<img src="'+im.foto+'" alt="">':'')+
-      '<span class="tx"><b>'+im.nome+(im.match?'<span class="an-combina">Combina com '+OBJS[st.obj][0].toLowerCase()+'</span>':'')+'</b><small>'+[im.codigo,im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')+'</small><em>'+brl0(im.preco)+' <i>· '+(im.cabe==='ok'?'cabe com a documentação':im.cabe==='planta'?'cabe na planta':im.cabe==='esforco'?'cabe com esforço':'sobra margem de '+brl0(c.preco-im.preco))+'</i></em></span>'+
+      '<span class="tx"><b>'+im.nome+(im.match?'<span class="an-combina">Combina com '+OBJS[st.obj][0].toLowerCase()+'</span>':'')+'</b><small>'+[im.codigo,im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')+'</small><em>'+(im.precoMax>im.preco?'a partir de ':'')+brl0(im.preco)+' <i>· '+(im.cabe==='ok'?'cabe com a documentação':im.cabe==='planta'?'cabe na planta':im.cabe==='esforco'?'cabe com esforço':'sobra margem de '+brl0(c.preco-im.preco))+'</i></em></span>'+
       '<button type="button" data-nome="'+im.nome.replace(/"/g,'&quot;')+'">Ver ficha</button></div>'; }).join('')+'</div>'+
       (lista.length>4?'<button type="button" class="qz-mais an-mais">'+(st.mais?'Mostrar menos':'Ver mais '+(lista.length-4)+' '+(lista.length-4===1?'opção':'opções'))+'</button>':'')
     :'<div class="an-vazio">Nenhum imóvel publicado no site cabe nesse orçamento agora — mas trabalho com outras opções. Me chama no WhatsApp que eu busco para você.</div>';
