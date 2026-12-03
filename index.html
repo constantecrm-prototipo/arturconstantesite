@@ -1867,7 +1867,7 @@ body.modal-aberto .zap-float{display:none}
       </div>
     </aside>
     <div class="cx-results">
-      <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Buscar empreendimento pelo nome" autocomplete="off" aria-label="Buscar empreendimento pelo nome"><datalist id="flnomes"></datalist></div>
+      <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Buscar por nome ou código (ex.: AC045)" autocomplete="off" aria-label="Buscar por nome ou código do imóvel"><datalist id="flnomes"></datalist></div>
       <div class="fl-cabe" id="flcabe">
         <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
         <div class="com" hidden><span>Sua análise: imóveis de até <b id="flcabeV"></b><small id="flcabeS"></small></span>
@@ -2501,13 +2501,13 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     const d=el.dataset, sp=[...el.querySelectorAll('.meta span')].map(x=>x.textContent.trim());
     const qTxt=sp.find(t=>/quarto|studio|dorm/i.test(t))||'', aTxt=sp.find(t=>/m²|m2/i.test(t))||'';
     const preco=num(el.querySelector('.pr b')?.textContent), ent=num((el.querySelector('.pr small')?.textContent||'').split('R$').pop()), area=+d.area||num(aTxt);
-    const it={el,idx,nome:el.querySelector('h3')?.textContent.trim()||'',preco,ent,area,
+    const it={el,idx,cod:d.codigo||'',nome:el.querySelector('h3')?.textContent.trim()||'',preco,ent,area,
       q:(function(){var n=qTxt.match(/\d+/g); return n?+n[n.length-1]:(/studio/i.test(qTxt)?0:0);})(),
       tipo:d.tipo||(/studio/i.test(qTxt)?'Studio':''),bairro:d.bairro||'',status:d.status||'',
       suites:num(d.suites),banheiros:num(d.banheiros),vagas:num(d.vagas),
       tags:[...el.querySelectorAll('.tags span')].map(x=>x.textContent.trim())};
     it.m2=it.preco&&it.area?it.preco/it.area:NaN;
-    it.txt=norm([it.nome,it.tipo,it.bairro,it.status,...it.tags].join(' '));
+    it.txt=norm([it.cod,it.nome,it.tipo,it.bairro,it.status,...it.tags].join(' '));
     return it;
   });
   let items=lerItens();
@@ -2605,7 +2605,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
         &&(!f.tipo||i.tipo===f.tipo)&&(!f.bairro||i.bairro===f.bairro)&&(!f.status||i.status===f.status)
         &&atLeast(i.q,f.q)&&atLeast(i.suites,f.suites)&&atLeast(i.banheiros,f.banheiros)&&atLeast(i.vagas,f.vagas)
         &&f.tags.every(t=>i.tags.includes(t))&&f.words.every(w=>i.txt.includes(w))
-        &&(!fNome||norm(i.nome).includes(fNome))
+        &&(!fNome||norm(i.nome).includes(fNome)||norm(i.cod).replace(/\s/g,'').includes(fNome.replace(/\s/g,''))||(/^\d+$/.test(fNome)&&norm(i.cod).replace(/\D/g,'').replace(/^0+/,'')===fNome.replace(/^0+/,'')))
         &&(!$('flcabeOn').checked||/^(ok|planta)$/.test(i.el.dataset.cabe||''));
       i.el.classList.toggle('fl-hide',!ok); if(ok){ n++; i.el.classList.add('in'); }
     });
