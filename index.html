@@ -1290,6 +1290,10 @@ body.modal-aberto .zap-float{display:none}
 .fl-cabe>div[hidden]{display:none}
 .fl-cabe b{color:#fff}.fl-cabe small{color:#aab3c0}
 .fl-cabe .sem span{flex:1;min-width:220px}
+.fl-busca{position:relative;margin:0 0 14px}
+.fl-busca svg{position:absolute;left:16px;top:50%;width:19px;height:19px;transform:translateY(-50%);fill:none;stroke:#8a93a1;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.fl-busca input{width:100%;box-sizing:border-box;height:50px;padding:0 16px 0 46px;border:1px solid #d9dde3;border-radius:12px;background:#fff;font:inherit;font-size:15px;color:#0e1a2b;outline:none;transition:border-color .2s,box-shadow .2s}
+.fl-busca input:focus{border-color:#24507f;box-shadow:0 0 0 3px rgba(36,80,127,.12)}
 .fl-cabe-bt{background:#c9a66b;color:#0e1a2b;border:0;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
 .fl-cabe-lk{position:relative;z-index:1;min-height:44px;padding:0 6px;background:none;border:0;color:#c9a66b;text-decoration:underline;cursor:pointer;font-size:12.5px}
 .fl-cabe .com>span{flex:1;min-width:200px}
@@ -1856,6 +1860,7 @@ body.modal-aberto .zap-float{display:none}
       </div>
     </aside>
     <div class="cx-results">
+      <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Buscar empreendimento pelo nome" autocomplete="off" aria-label="Buscar empreendimento pelo nome"><datalist id="flnomes"></datalist></div>
       <div class="fl-cabe" id="flcabe">
         <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
         <div class="com" hidden><span>Sua análise: imóveis de até <b id="flcabeV"></b><small id="flcabeS"></small></span>
@@ -2526,7 +2531,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
   document.querySelectorAll('.cx-filter [data-g]').forEach(g=>g.hidden=!show[g.dataset.g]);
   }
   opcoes();
-  window.__flRecarregar=()=>{ items=lerItens(); if(window.__marcarCards) window.__marcarCards(); opcoes(); if(typeof chipVal!=='undefined') Object.keys(chipVal).forEach(k=>chipVal[k]=''); run(); };
+  window.__flRecarregar=()=>{ items=lerItens(); try{ nomesDL(); }catch(e){} if(window.__marcarCards) window.__marcarCards(); opcoes(); if(typeof chipVal!=='undefined') Object.keys(chipVal).forEach(k=>chipVal[k]=''); run(); };
 
   /* ---- campos de valor com máscara ---- */
   document.querySelectorAll('.cx-filter [data-money]').forEach(inp=>inp.addEventListener('input',()=>{
@@ -2585,6 +2590,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
       tags:[...new Set([...$('fltags').querySelectorAll('input:checked')].map(x=>x.value).concat(c.tags||[]))], words:c.words
     };
     const atLeast=(val,want)=>want===''||(want==='0'?val===0:!isNaN(val)&&val>=+want);
+    const fNome=norm($('flnome').value);
     let n=0;
     items.forEach(i=>{
       const ok=(isNaN(f.pmin)||i.preco>=f.pmin)&&(isNaN(f.pmax)||i.preco<=f.pmax)&&(isNaN(f.emin)||i.ent>=f.emin)&&(isNaN(f.emax)||i.ent<=f.emax)
@@ -2592,6 +2598,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
         &&(!f.tipo||i.tipo===f.tipo)&&(!f.bairro||i.bairro===f.bairro)&&(!f.status||i.status===f.status)
         &&atLeast(i.q,f.q)&&atLeast(i.suites,f.suites)&&atLeast(i.banheiros,f.banheiros)&&atLeast(i.vagas,f.vagas)
         &&f.tags.every(t=>i.tags.includes(t))&&f.words.every(w=>i.txt.includes(w))
+        &&(!fNome||norm(i.nome).includes(fNome))
         &&(!$('flcabeOn').checked||/^(ok|planta)$/.test(i.el.dataset.cabe||''));
       i.el.classList.toggle('fl-hide',!ok); if(ok){ n++; i.el.classList.add('in'); }
     });
@@ -2618,6 +2625,9 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     Object.keys(chipVal).forEach(id=>setChip(id,'')); run();
   }
   $('flq').addEventListener('input',run);
+  $('flnome').addEventListener('input',run);
+  const nomesDL=()=>{ const dl=$('flnomes'); if(!dl) return; dl.innerHTML=[...new Set(items.map(i=>i.nome))].sort((a,b)=>a.localeCompare(b,'pt')).map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join(''); };
+  nomesDL();
   ['fltipo','flbairro','flsort'].forEach(id=>$(id).addEventListener('change',run));
   $('fltags').addEventListener('change',run);
   $('flcabeOn').addEventListener('change',run);
