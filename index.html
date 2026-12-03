@@ -1230,6 +1230,13 @@ body.modal-aberto .zap-float{display:none}
 .cx-card.pg-hide{display:none!important}
 .fl-pag{display:flex;justify-content:center;gap:6px;margin:22px 0 0}
 .fl-pag:empty{display:none}
+.fl-pag{flex-wrap:wrap;align-items:center}
+.fl-pag .pg-gap{min-width:22px;text-align:center;color:#8a8478;font:600 13px var(--sans);user-select:none}
+.fl-pag button{transition:background .2s,border-color .2s,color .2s}
+.cx-card.pg-in{animation:pgIn .35s ease both}
+@media (max-width:520px){.fl-pag{gap:4px;flex-wrap:nowrap}.fl-pag button{min-width:31px;height:34px;padding:0 4px;font-size:12.5px}.fl-pag .pg-gap{min-width:14px}}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cx-card.pg-in{animation:none}}
 .fl-pag button{min-width:38px;height:38px;padding:0 10px;border:1px solid #e3ddd2;border-radius:6px;background:#fff;font:600 13px var(--sans);color:#0e1a2b;cursor:pointer}
 .fl-pag button:hover:not([disabled]){border-color:#b08d57}
 .fl-pag button.on{background:#0e1a2b;border-color:#0e1a2b;color:#fff}
@@ -4277,12 +4284,20 @@ function paginar(reset){
   [].forEach.call(grid.querySelectorAll('.cx-card'),function(c){ c.classList.remove('pg-hide'); });
   v.forEach(function(c,i){ if(i<(pag-1)*POR||i>=pag*POR) c.classList.add('pg-hide'); });
   if(tot<=1){ nav.innerHTML=''; return; }
-  var ini=Math.floor((pag-1)/5)*5+1, fim=Math.min(ini+4,tot);
-  var h='<button type="button" data-p="'+(ini-5)+'"'+(ini===1?' disabled':'')+' aria-label="Páginas anteriores">‹</button>';
-  for(var i=ini;i<=fim;i++) h+='<button type="button" data-p="'+i+'"'+(i===pag?' class="on" aria-current="page"':'')+'>'+i+'</button>';
-  h+='<button type="button" data-p="'+(fim+1)+'"'+(fim>=tot?' disabled':'')+' aria-label="Próximas páginas">›</button>';
+  var de=Math.max(1,pag-2), ate=Math.min(tot,pag+2);
+  if(ate-de<4){ if(de===1) ate=Math.min(tot,5); else de=Math.max(1,tot-4); }
+  var bt=function(p,txt,extra){ return '<button type="button" data-p="'+p+'"'+(extra||'')+'>'+txt+'</button>'; };
+  var h=bt(pag-1,'‹',(pag===1?' disabled':'')+' aria-label="Página anterior" class="pg-seta"');
+  if(de>1){ h+=bt(1,'1'); if(de>2) h+='<span class="pg-gap">…</span>'; }
+  for(var i=de;i<=ate;i++) h+=bt(i,i,i===pag?' class="on" aria-current="page"':'');
+  if(ate<tot){ if(ate<tot-1) h+='<span class="pg-gap">…</span>'; h+=bt(tot,tot); }
+  h+=bt(pag+1,'›',(pag===tot?' disabled':'')+' aria-label="Próxima página" class="pg-seta"');
   nav.innerHTML=h;
-  nav.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ pag=+b.dataset.p; paginar(); var o=document.getElementById('oportunidades'); if(o) o.scrollIntoView({behavior:'smooth'}); }; });
+  nav.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){
+    pag=+b.dataset.p; paginar();
+    visiveis().forEach(function(c){ if(!c.classList.contains('pg-hide')){ c.classList.remove('pg-in'); void c.offsetWidth; c.classList.add('pg-in'); } });
+    var r=grid.getBoundingClientRect(); if(r.top<0) window.scrollTo({top:window.scrollY+r.top-90,behavior:'smooth'});
+  }; });
 }
 window.__flPaginar=paginar; paginar(true);
 
