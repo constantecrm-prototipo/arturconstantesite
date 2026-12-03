@@ -4277,9 +4277,10 @@ function paginar(reset){
   [].forEach.call(grid.querySelectorAll('.cx-card'),function(c){ c.classList.remove('pg-hide'); });
   v.forEach(function(c,i){ if(i<(pag-1)*POR||i>=pag*POR) c.classList.add('pg-hide'); });
   if(tot<=1){ nav.innerHTML=''; return; }
-  var h='<button type="button" data-p="'+(pag-1)+'"'+(pag===1?' disabled':'')+' aria-label="Página anterior">‹</button>';
-  for(var i=1;i<=tot;i++) h+='<button type="button" data-p="'+i+'"'+(i===pag?' class="on" aria-current="page"':'')+'>'+i+'</button>';
-  h+='<button type="button" data-p="'+(pag+1)+'"'+(pag===tot?' disabled':'')+' aria-label="Próxima página">›</button>';
+  var ini=Math.floor((pag-1)/5)*5+1, fim=Math.min(ini+4,tot);
+  var h='<button type="button" data-p="'+(ini-5)+'"'+(ini===1?' disabled':'')+' aria-label="Páginas anteriores">‹</button>';
+  for(var i=ini;i<=fim;i++) h+='<button type="button" data-p="'+i+'"'+(i===pag?' class="on" aria-current="page"':'')+'>'+i+'</button>';
+  h+='<button type="button" data-p="'+(fim+1)+'"'+(fim>=tot?' disabled':'')+' aria-label="Próximas páginas">›</button>';
   nav.innerHTML=h;
   nav.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ pag=+b.dataset.p; paginar(); var o=document.getElementById('oportunidades'); if(o) o.scrollIntoView({behavior:'smooth'}); }; });
 }
