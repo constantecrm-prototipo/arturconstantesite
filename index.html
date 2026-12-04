@@ -1272,7 +1272,7 @@ body.modal-aberto .zap-float{display:none}
 .cx .hx2 h1,.hx2 h1{margin:12px 0 12px;font-family:var(--serif);font-weight:500;line-height:1.06;letter-spacing:-.005em;color:#fff;font-size:clamp(28px,2.9vw,42px)}
 .hx2 h1 span{display:inline}
 .hx2 h1 b{display:block;font-weight:600;font-style:italic;color:#c9a66b}
-.hx2-tx p{font-size:14px;line-height:1.7;color:#b9c1cc;max-width:500px;margin:0 0 22px}
+.hx2-tx p{font-size:15.5px;line-height:1.5;color:#c3cad4;max-width:600px;text-wrap:pretty;margin:-2px 0 18px}
 .hx2-feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0}
 .hx2-feats li{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;line-height:1.3;color:#d9dee6;padding:0 16px;border-left:1px solid rgba(255,255,255,.14)}
 .hx2-feats li:first-child{border-left:0;padding-left:0}
@@ -2644,7 +2644,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
   document.querySelectorAll('.cx-filter [data-g]').forEach(g=>g.hidden=!show[g.dataset.g]);
   }
   opcoes();
-  window.__flRecarregar=()=>{ items=lerItens(); try{ nomesDL(); }catch(e){} if(window.__marcarCards) window.__marcarCards(); opcoes(); if(typeof chipVal!=='undefined') Object.keys(chipVal).forEach(k=>chipVal[k]=''); run(); };
+  window.__flRecarregar=()=>{ items=lerItens(); try{ nomesDL(); }catch(e){} if(window.__marcarCards) window.__marcarCards(); opcoes(); if(typeof chipVal!=='undefined') Object.keys(chipVal).forEach(k=>chipVal[k]=''); run(); if(window.__porEndereco&&/^#imovel-/.test(location.hash)) setTimeout(window.__porEndereco,0); };
 
   /* ---- campos de valor com máscara ---- */
   document.querySelectorAll('.cx-filter [data-money]').forEach(inp=>inp.addEventListener('input',()=>{
@@ -2939,6 +2939,9 @@ function localBox(im){
     '<a class="im-mapa-lk" href="https://www.google.com/maps/search/?api=1&query='+Q+'" target="_blank" rel="noopener">Abrir no Google Maps</a></section>';
 }
 function linkImovel(){ return location.href.split('#')[0]+'#imovel-'+slug(atual.nome); }
+/* link da ficha do imóvel (usa o endereço onde o site estiver publicado; para fixar um domínio, preencha window.SITE_URL) */
+window.__urlImovel=function(im){ var base=window.SITE_URL||(/^https?:/.test(location.protocol)?location.origin+location.pathname:''); if(!base||!im) return '';
+  return base.replace(/#.*$/,'')+'#imovel-'+(im.codigo?String(im.codigo).toLowerCase():slug(im.nome)); };
 function compartilhar(ev){
   if(!atual) return;
   var url=linkImovel(), texto=atual.nome+(atual.bairro?' · '+atual.bairro:'')+' · '+brl0(atual.preco)+'\nVeja este imóvel:';
@@ -3233,7 +3236,7 @@ function baixarPDF(ev){
   var bt=ev.currentTarget, rot=bt.querySelector('i'), im=atual; if(!im) return;
   bt.disabled=true; rot.textContent='Gerando PDF...';
   var fim=function(){ bt.disabled=false; rot.textContent='Baixar PDF'; };
-  Promise.all([carregarJsPDF(),imgJPEG(im.foto)]).then(function(r){ montarPDF(r[0],r[1],im); fim(); })
+  Promise.all([carregarJsPDF()]).then(function(r){ montarPDF(r[0],null,im); fim(); })
     .catch(function(){ fim(); alert('Não foi possível gerar o PDF agora. Verifique sua conexão com a internet e tente de novo.'); });
 }
 function logoPDF(doc,M){ // logotipo AC | Artur Constante / Corretor de Imóveis / selo CRECI
@@ -3286,9 +3289,14 @@ function montarPDF(jsPDF,foto,im){
   var entProp=Math.max(ent-fgts,0), maos=entProp+docT, planta=painel.querySelector('.im-planta');
 
   topo();
-  if(foto){ var ih=Math.min(CW*foto.r,planta?50:60); doc.addImage(foto.d,'JPEG',M,y,CW,ih,undefined,'FAST'); y+=ih+6; }
   F('bold',8); cor(GOLD); doc.text(txt([im.tipo,im.bairro,im.status,im.construtora?'Construtora '+im.construtora:''].filter(Boolean).join('  ·  ')).toUpperCase(),M,y); y+=7.5;
-  doc.setFont('times','bold'); doc.setFontSize(23); cor(NAVY); doc.text(txt(im.nome),M,y); y+=5;
+  var urlFotos=window.__urlImovel?window.__urlImovel(im):'', btT='Ver fotos do empreendimento', btW=0;
+  if(urlFotos){ F('bold',8.6); btW=doc.getTextWidth(btT)+16; }
+  doc.setFont('times','bold'); doc.setFontSize(23); cor(NAVY);
+  var nmL=doc.splitTextToSize(txt(im.nome),CW-(btW?btW+6:0)); doc.text(nmL,M,y); var yNome=y; y+=(nmL.length-1)*8.5+5;
+  if(urlFotos){ var bx=M+CW-btW, by=yNome-6.4; fill(NAVY); doc.roundedRect(bx,by,btW,8.6,4.3,4.3,'F');
+    fill(GOLDL); doc.circle(bx+5.6,by+4.3,2.2,'F'); fill(NAVY); doc.rect(bx+4.4,by+3.5,2.4,1.7,'F'); fill(GOLDL); doc.circle(bx+5.6,by+4.35,.55,'F');
+    F('bold',8.6); cor([255,255,255]); doc.text(btT,bx+9.6,by+5.6); doc.link(bx,by,btW,8.6,{url:urlFotos}); }
   var chips=[['Preço',im.precoMax>preco?'De '+brl0(preco)+' até '+brl0(im.precoMax):brl0(preco)],['Área',window.areaTxt(im.area,im.areaMax)],['Quartos',im.quartos||''],['Vagas',im.vagas||''],['Condomínio',im.condominio||''],['Código',im.codigo]].filter(function(x){ return x[1]; });
   F('normal',8.5); var cx=M; chips.forEach(function(ch){ var t=txt(ch[0]+': '+ch[1]); var w=doc.getTextWidth(t)+6; if(cx+w>M+CW){ cx=M; y+=7; } fill(CREAM); doc.roundedRect(cx,y,w,5.6,1.5,1.5,'F'); cor(INK); doc.text(t,cx+3,y+3.9); cx+=w+2; }); y+=10;
   var rs=painel.querySelector('.im-resumo'); if(rs) par(rs.textContent,9,[60,68,80]);
@@ -3381,10 +3389,12 @@ document.addEventListener('keydown',function(e){ if(!atual||!window.__imFotoIr) 
 function porEndereco(){
   var m=location.hash.match(/^#imovel-(.+)$/);
   if(!m){ if(atual) fechar(true); return; }
-  var card=[].filter.call(document.querySelectorAll('.cx-card'),function(c){ return slug(c.querySelector('h3').textContent)===m[1]; })[0];
-  if(card&&(!atual||slug(atual.nome)!==m[1])) abrir(card,true);
+  var alvo=decodeURIComponent(m[1]).toLowerCase();
+  var card=[].filter.call(document.querySelectorAll('.cx-card'),function(c){ return slug(c.querySelector('h3').textContent)===alvo||String(c.dataset.codigo||'').toLowerCase()===alvo; })[0];
+  if(card&&(!atual||(slug(atual.nome)!==alvo&&String(atual.codigo||'').toLowerCase()!==alvo))) abrir(card,true);
 }
 addEventListener('popstate',porEndereco); addEventListener('hashchange',porEndereco);
+window.__porEndereco=porEndereco;
 porEndereco();
 window.abrirImovel=function(nome){ var card=[].filter.call(document.querySelectorAll('.cx-card'),function(c){ return c.querySelector('h3').textContent.trim()===nome; })[0]; if(card) abrir(card); };
 })();
