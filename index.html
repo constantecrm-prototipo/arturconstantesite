@@ -1538,6 +1538,8 @@ body.modal-aberto .zap-float{display:none}
 .cx-card:hover .go svg{stroke:#fff}
 .cx-card .tags{display:flex;gap:8px;flex-wrap:wrap}
 .cx-card .tags span{font-size:10px;color:#5d6068;background:#f3efe8;padding:6px 11px;border-radius:3px}
+.cx-card .tags span:nth-of-type(n+4){display:none}
+.cx-card .tags .tg-mais{font-style:normal;font-size:10px;font-weight:600;color:#8a6a2c;padding:6px 4px}
 
 /* por bairro */
 .cx-bairros{padding:30px 0 20px;background:#fff}
@@ -1872,7 +1874,7 @@ body.modal-aberto .zap-float{display:none}
     <div class="cx-results">
       <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Buscar por nome, construtora ou código" autocomplete="off" aria-label="Buscar por nome, construtora ou código do imóvel"><datalist id="flnomes"></datalist></div>
       <div class="fl-cabe" id="flcabe">
-        <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
+        <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela. Quanto maior a entrada, menor a renda exigida.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
         <div class="com" hidden><span>Sua análise: imóveis de até <b id="flcabeV"></b><small id="flcabeS"></small></span>
           <label class="fl-sw"><input type="checkbox" id="flcabeOn"><i></i>Só o que cabe no meu bolso</label><button type="button" class="fl-cabe-lk" id="flZerar" onclick="window.__zerarAnalise&&window.__zerarAnalise()">Zerar análise</button></div>
       </div>
@@ -2472,7 +2474,7 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
       '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+(cod?'<span class="cx-cod">'+esc(cod)+'</span>':'')+'</div>'+
       '<div class="tx">'+((o.construtora||o.incorporadora||'').trim()?'<small class="cx-cons">'+esc((o.construtora||o.incorporadora).trim())+'</small>':'')+'<h3>'+esc(o.nome)+'</h3><div class="meta">'+(area?'<span>'+SVG_AREA+window.areaTxt(area,areaMax)+'</span>':'')+(area&&quartosTxt?'<u></u>':'')+(quartosTxt?'<span>'+SVG_Q+quartosTxt+'</span>':'')+'</div>'+
       '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
-      '<div class="tags">'+tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div></div></a>';
+      '<div class="tags">'+tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+(tags.length>3?'<i class="tg-mais">+'+(tags.length-3)+'</i>':'')+'</div></div></a>';
   }
   function montar(lista){
     var ativos=lista.filter(function(o){ return o.ativo===''||sim(o.ativo); });
@@ -3918,12 +3920,8 @@ window.__marcarCards=function(){
   var cards=document.querySelectorAll('.cx-opp-body .cx-card'), ok=analiseOk(), c=ok?calc():null, pl=ok?plantaCfg(c):null;
   [].forEach.call(cards,function(card){
     var ph=card.querySelector('.ph'), tx=card.querySelector('.tx'), b=ph&&ph.querySelector('.cb'), l=tx&&tx.querySelector('.cbx');
-    if(!ok){ delete card.dataset.cabe; /* antes da análise: renda mínima no lugar do selo + observação */
-      if(!l){ l=document.createElement('div'); tx.insertBefore(l,tx.querySelector('.tags')); } l.className='cbx cbx-renda';
-      l.innerHTML='<b>Entrada maior, renda mínima menor.</b> Abra o imóvel e calcule com a sua entrada <span aria-hidden="true">→</span>';
-      var pr=num((card.querySelector('.pr b')||{}).textContent||''), rm=rendaMinPreco(pr);
-      if(rm){ if(!b){ b=document.createElement('span'); ph.appendChild(b); } b.className='cb cb-renda'; b.textContent='Renda mín. R$ '+(Math.round(rm/100)/10).toLocaleString('pt-BR')+' mil'; b.title='Renda familiar mínima ≈ '+brl0(rm)+'/mês (20% de entrada, 420 meses, Tabela SAC)'; }
-      else { if(b) b.remove(); if(l) l.remove(); }
+    if(!ok){ delete card.dataset.cabe; /* antes da análise: card limpo, sem selo nem observação */
+      if(b) b.remove(); if(l) l.remove();
       return; }
     var preco=num(card.querySelector('.pr b').textContent), em=num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()), sit=(card.dataset.status||'');
     var cls, rot, sub, temEnt=!!(card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega));
