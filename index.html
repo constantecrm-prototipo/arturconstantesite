@@ -2451,11 +2451,12 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     var foto=linkFoto(o.foto_capa)||FOTO_LOCAL[cod]||VAZIA, extras=(o.fotos_extras||'').split(/[;\n,]+/).map(linkFoto).filter(Boolean);
     var semSS=/^\s*n(ao|ão|o)?\s*$/i.test(o.short_stay||'');
     var tags=(o.diferenciais||'').split(';').map(function(x){return x.trim();}).filter(function(x){ return x&&!(semSS&&/short\s*stay|temporada|airbnb/i.test(x)); });
+    var desc=tags.filter(function(x){ return x.length>40; }).join(' '); tags=tags.filter(function(x){ return x.length<=40; }); // texto longo em diferenciais vira descrição, não etiqueta
     var tipo=o.tipo||(q===0?'Studio':'Apartamento'), quartosTxt=q===''?'':(qMax>q?(q===0?'Studio a ':q+' a ')+qMax+' quartos':(q===0?'Studio':q+(q===1?' quarto':' quartos')));
     var dd=function(k,v){ return v?' data-'+k+'="'+esc(v)+'"':''; };
     return '<a class="cx-card rv in" href="#contato" data-codigo="'+esc(cod)+'" data-tipo="'+esc(tipo)+'"'+dd('bairro',o.bairro)+dd('endereco',o.endereco)+dd('status',o.situacao)+dd('area',area||'')+dd('preco-max',precoMax>preco?precoMax:'')+dd('area-max',areaMax>area?areaMax:'')+
       dd('suites',num(o.suites)||'')+dd('banheiros',num(o.banheiros)||'')+dd('vagas',o.vagas!==''&&o.vagas!=null?String(num(o.vagas)):'')+
-      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
+      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('desc',desc)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
       '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+'</div>'+
       '<div class="tx"><h3>'+esc(o.nome)+'</h3><div class="meta">'+(area?'<span>'+SVG_AREA+window.areaTxt(area,areaMax)+'</span>':'')+(area&&quartosTxt?'<u></u>':'')+(quartosTxt?'<span>'+SVG_Q+quartosTxt+'</span>':'')+'</div>'+
       '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
@@ -2735,14 +2736,15 @@ function ler(card){
     card:card, codigo:d.codigo||slug(card.querySelector('h3').textContent).toUpperCase(), nome:card.querySelector('h3').textContent.trim(), foto:card.querySelector('.ph img').src,
     preco:num(card.querySelector('.pr b').textContent), ent:num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
     area:+d.area||num(a), precoMax:+d.precoMax||0, areaMax:+d.areaMax||0, quartos:q, tipo:d.tipo||'', bairro:d.bairro||'', status:d.status||(card.querySelector('.bd')||{}).textContent||'',
-    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, shortStay:d.ss!=='nao',
+    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, desc:d.desc||'', shortStay:d.ss!=='nao',
     tags:[].map.call(card.querySelectorAll('.tags span'),function(x){return x.textContent.trim();})
   };
 }
 function resumoPadrao(im){
   var partes=[];
-  partes.push((im.tipo||'Imóvel')+(im.area?' '+window.areaTxt(im.area,im.areaMax).replace(/^A/,'a').replace(/^De/,'de'):'')+(im.quartos?' com '+im.quartos.toLowerCase():'')+(im.bairro?', '+(/^(barra|g[aá]vea|lagoa|tijuca|gl[oó]ria|lapa|sa[uú]de|urca|taquara|penha|pra[cç]a|vila|ilha|freguesia|cidade|rocha|piedade|abolição|taquara)/i.test(im.bairro)?'na ':'no ')+im.bairro+', no Rio de Janeiro':'')+'.');
-  if(im.tags.length) partes.push('Destaques: '+im.tags.join(', ').toLowerCase()+'.');
+  partes.push((im.tipo||'Imóvel')+(im.area?' '+window.areaTxt(im.area,im.areaMax).replace(/^A/,'a').replace(/^De/,'de'):'')+(im.quartos?' com '+im.quartos.toLowerCase():'')+(im.bairro?', '+(/^(ipanema|copacabana|botafogo|laranjeiras|jacarepagu[aá]|santa teresa|campo grande|guaratiba|vargem|madureira|bangu|realengo|niter[oó]i|itanhang[aá])/i.test(im.bairro)?'em ':/^(barra|g[aá]vea|lagoa|tijuca|gl[oó]ria|lapa|sa[uú]de|urca|taquara|penha|pra[cç]a|vila|ilha|freguesia|cidade|rocha|piedade|abolição|taquara)/i.test(im.bairro)?'na ':'no ')+im.bairro+', no Rio de Janeiro':'')+'.');
+  if(im.desc) partes.push(/[.!?…]$/.test(im.desc)?im.desc:im.desc+'.');
+  else if(im.tags.length) partes.push('Destaques: '+im.tags.join(', ').toLowerCase()+'.');
   if(im.ent&&im.preco) partes.push('Entrada a partir de '+brl0(im.ent)+' ('+Math.round(im.ent/im.preco*100)+'% do valor).');
   return partes.join(' ');
 }
