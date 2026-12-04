@@ -1438,6 +1438,10 @@ body.modal-aberto .zap-float{display:none}
 .im-planta .fluxo b{color:#fff!important;font-size:19px!important;font-weight:700}.im-planta .fluxo b i{color:#a9c1e4!important}
 .im-planta .fluxo span{color:#c6d6ee!important}
 .im-planta .nota{color:#a9c1e4!important;border-top-color:rgba(255,255,255,.14)!important}
+.im-planta .pl-flex{display:flex;gap:12px;align-items:flex-start;margin:4px 0 12px;padding:14px 16px;border-radius:12px;background:rgba(232,200,135,.14);border:1px solid rgba(232,200,135,.55)}
+.im-planta .pl-flex svg{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:#e8c887;fill:none;stroke:#0d2550;stroke-width:2;stroke-linecap:round}
+.im-planta .pl-flex b{color:#f6dfa9}.im-planta .pl-flex>div>b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
+.im-planta .pl-flex span{display:block;font-size:13px;line-height:1.55;color:#e3ebf7}
 .im-planta .im-planta-voce{box-shadow:0 6px 16px rgba(0,0,0,.18)}
 </style>
 <style>
@@ -2961,10 +2965,11 @@ function plantaFicha(alvo,im){
   alvo.innerHTML='<div class="im-box im-planta"><div class="pl-hd"><h3>Pagamento na planta</h3><span class="pl-selo">Lançamento</span></div><p class="sub">Entrega prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses). O sinal fica entre <b>8% e 10%</b>, mais <b>'+(A-10)+'%</b> diluídos em mensais até a entrega das chaves. Os <b>'+(100-A)+'%</b> restantes são financiados quando o imóvel estiver pronto.</p>'+
     '<div class="pl-bar" aria-hidden="true"><i class="a" style="flex:10">10%</i><i class="b" style="flex:'+(A-10)+'">'+(A-10)+'%</i><i class="c" style="flex:'+(100-A)+'">'+(100-A)+'%</i></div>'+
     '<ol class="fluxo"><li><small>Sinal (8% a 10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
-    '<li><small>Até a entrega ('+(A-10)+'%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>'+f.meses+' mensais · total '+brl0(f.obra)+'</span></li>'+
+    '<li><small>Até a entrega ('+(A-10)+'%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
     '<li><small>Depois da obra ('+(100-A)+'%)</small><b>'+brl0(f.chaves)+'</b><span>financiamento ou FGTS · ≈ '+brl0(f.chavesCorr)+' com INCC</span></li></ol>'+
+    '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Os '+(A-10)+'% até as chaves são negociáveis do seu jeito</b><span>Não precisa ser em mensais iguais: dá para combinar mensais menores com <b>intermediárias</b> (semestrais, anuais, no 13º, nas férias ou quando entrar um bônus), ou concentrar mais no início. O valor por mês aqui é só uma referência com parcelas iguais.</span></div></div>'+
     (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel cabe no seu bolso.</p>')+
-    '<p class="nota">Valores estimados com mensais iguais e correção pelo INCC (≈ 5% ao ano) sobre o saldo. A tabela oficial da construtora pode ter reforços (balões) e outra distribuição.</p></div>';
+    '<p class="nota">Valores estimados com mensais iguais e correção pelo INCC (≈ 5% ao ano) sobre o saldo. A distribuição final é combinada com a construtora.</p></div>';
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
 
@@ -3903,7 +3908,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   if(pp>c.preco+999){ y+=3; esp(70); F('bold',11); cor(NAVY); doc.text(pdfTxt('Outra opção: na planta, imóvel de até '+brl0(pp)),M,y); y+=5;
   par((pp>p2?'São '+brl0(pp-p2)+' a mais do que um imóvel pronto hoje, porque ':'Na planta, ')+'você não precisa ter a entrada toda de uma vez: ela é dividida em parcelas enquanto o prédio é construído.',9,INK);
   esp(36); var bx2=M; [[10,GOLDL,'10%'],[A-10,BLUEL,(A-10)+'%'],[100-A,NAVY,(100-A)+'%']].forEach(function(sg){ var w=CW*sg[0]/100; fill(sg[1]); doc.rect(bx2,y,w-.6,5,'F'); F('bold',7); cor(sg[1]===GOLDL?NAVY:[255,255,255]); doc.text(sg[2],bx2+w/2,y+3.5,{align:'center'}); bx2+=w; }); y+=8;
-  var cw3=(CW-6)/3, pas=[[GOLDL,NAVY,'Hoje, na assinatura',brl0(pa.sinal),'Sinal de 8% a 10% do imóvel.'],[BLUEL,[255,255,255],'Durante a obra ('+plc.meses+' meses)',brl0(pa.mensalNec)+'/mês','Direto à construtora. Com o sinal, somam '+A+'% do imóvel.'],[NAVY,GOLDL,'Quando recebe as chaves',brl0(pa.parc)+'/mês','O banco paga o restante ('+brl0(pa.fin)+') e as parcelas diminuem com o tempo.']];
+  var cw3=(CW-6)/3, pas=[[GOLDL,NAVY,'Hoje, na assinatura',brl0(pa.sinal),'Sinal de 8% a 10% do imóvel.'],[BLUEL,[255,255,255],'Durante a obra ('+plc.meses+' meses)',brl0(pa.mensalNec)+'/mês','Direto à construtora; dá para negociar intermediárias. Com o sinal, somam '+A+'% do imóvel.'],[NAVY,GOLDL,'Quando recebe as chaves',brl0(pa.parc)+'/mês','O banco paga o restante ('+brl0(pa.fin)+') e as parcelas diminuem com o tempo.']];
   pas.forEach(function(p,k){ var X=M+k*(cw3+3); fill(SOFT); doc.roundedRect(X,y,cw3,27,2,2,'F'); num(k+1,X+5,y+5.5,p[0],p[1]); F('bold',7.6); cor([74,85,102]); doc.text(pdfTxt(p[2]),X+10,y+6.6);
     F('bold',12); cor(NAVY); doc.text(pdfTxt(p[3]),X+4,y+14); F('normal',7.2); cor(MUT); doc.text(doc.splitTextToSize(pdfTxt(p[4]),cw3-8),X+4,y+18.5,{lineHeightFactor:1.25}); });
   y+=31;
@@ -4221,7 +4226,7 @@ function plantaBox(c){
       '<div class="p2-bar" aria-hidden="true"><i class="s" style="flex:10"><span>10%</span></i><i class="o" style="flex:'+(A-10)+'"><span>'+(A-10)+'%</span></i><i class="b" style="flex:'+(100-A)+'"><span>'+(100-A)+'%</span></i></div>'+
       '<ol class="p2-st">'+
         '<li class="s"><span class="nm">1</span><div><small>Hoje, na assinatura</small><b>'+brl0(a.sinal)+'</b><em>Sinal de 8% a 10% do imóvel (a conta usa 10%).'+(st.ent>a.sinal?' O resto do seu dinheiro fica para o cartório e para adiantar as mensais.':'')+'</em></div></li>'+
-        '<li class="o"><span class="nm">2</span><div><small>Durante a obra ('+anos+')</small><b>'+brl0(a.mensalNec)+'<i>/mês</i></b><em>Pagos direto à construtora, '+pl.meses+' vezes'+(a.pos?' (mais '+a.pos+' depois das chaves)':'')+'. Juntos com o sinal, somam '+A+'% do imóvel.</em></div></li>'+
+        '<li class="o"><span class="nm">2</span><div><small>Durante a obra ('+anos+')</small><b>'+brl0(a.mensalNec)+'<i>/mês</i></b><em>Pagos direto à construtora. Referência em '+pl.meses+' mensais iguais'+(a.pos?' (mais '+a.pos+' depois das chaves)':'')+', mas dá para negociar <b>intermediárias</b> do seu jeito. Juntos com o sinal, somam '+A+'% do imóvel.</em></div></li>'+
         '<li class="b"><span class="nm">3</span><div><small>Quando recebe as chaves</small><b>'+brl0(a.parc)+'<i>/mês</i></b><em>O banco paga o restante ('+brl0(a.fin)+') e você começa o financiamento, com parcelas que diminuem com o tempo ('+a.n+' meses).</em></div></li>'+
       '</ol></div>'+
     (porque.length?'<p class="p2-pq">Pela sua renda, daria até '+brl0(pc)+', mas '+porque.join('; ')+'.</p>':'')+
