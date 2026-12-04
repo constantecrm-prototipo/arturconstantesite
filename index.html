@@ -167,6 +167,12 @@ body{padding-top:var(--navh,96px)}
 .im-fechar{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:var(--n);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .im-galeria{position:relative;aspect-ratio:16/9;background:#eef0f2}
 .im-galeria img{width:100%;height:100%;object-fit:cover;display:block}
+.im-galeria .im-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:rgba(14,26,43,.62);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s;z-index:2}
+.im-galeria .im-seta:hover{background:rgba(14,26,43,.88);transform:translateY(-50%) scale(1.06)}
+.im-galeria .im-seta svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.im-galeria .im-ant{left:14px}.im-galeria .im-prox{right:14px}
+.im-galeria .im-cont{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(14,26,43,.7);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.08em;padding:6px 11px;border-radius:20px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.im-galeria .im-seta{width:36px;height:36px}.im-galeria .im-seta svg{width:18px;height:18px}.im-galeria .im-ant{left:8px}.im-galeria .im-prox{right:8px}}
 .im-galeria .im-tag{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.94);color:var(--n);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;border-radius:3px}
 .im-conteudo{padding:28px 32px 32px}
 .im-topo{display:flex;align-items:center;gap:14px;position:relative}.im-topo .im-local{flex:1;min-width:0}
@@ -218,6 +224,11 @@ body{padding-top:var(--navh,96px)}
 .im-box .opt span{flex:1}
 .im-box .nota{margin:14px 0 0;padding-top:13px;border-top:1px solid var(--l);font-size:12px;line-height:1.55;color:var(--m)}
 .im-box .nota b{color:var(--n);font-weight:600}
+.im-box .nota.nota-dest{position:relative;margin:18px 0 0;padding:16px 18px 16px 50px;border:1px solid #dfe6f0;border-left:4px solid #c9a66b;border-radius:10px;background:#f3f6fa;font-size:13px;line-height:1.6;color:#24364f}
+.im-box .nota.nota-dest::before{content:'';position:absolute;left:16px;top:16px;width:22px;height:22px;border-radius:50%;background:#0e1a2b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a66b' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 11v6M12 7v.5'/%3E%3C/svg%3E") center/14px no-repeat}
+.im-box .nota.nota-dest>b:first-child{display:block;margin-bottom:4px;font-size:14px;font-weight:700;color:#0e1a2b}
+.im-box .nota.nota-dest b{color:#0e1a2b}
+@media(max-width:520px){.im-box .nota.nota-dest{padding:14px 14px 14px 44px;font-size:12.5px}.im-box .nota.nota-dest::before{left:12px;top:14px}}
 .im-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0 0 16px}
 .im-ctrl label{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--m);margin-bottom:6px;font-weight:600}
 .im-ctrl select,.im-ctrl input{width:100%;padding:10px 11px;border:1px solid #ddd6ca;border-radius:6px;background:#fff;font:400 14px var(--sans);color:#1b2432;outline:none}
@@ -340,7 +351,7 @@ body{padding-top:var(--navh,96px)}
 .im-btn svg{width:17px;height:17px}
 .im-btn.share svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .im-btn.zap svg{fill:currentColor}
-.im-aviso{margin-top:16px;font-size:11px;color:#9a9ca2;line-height:1.5}
+.im-aviso{margin-top:16px;font-size:11.5px;font-weight:500;color:#c62828;line-height:1.5}
 .cx-card{cursor:pointer}
 @media(max-width:720px){
   .im-fundo{padding:0}
@@ -2778,7 +2789,8 @@ function abrir(card,semHash){
   var fichaUrl=window.__fichaCliente?window.__fichaCliente('Desejo informações sobre o imóvel '+raw.codigo+' ('+raw.nome+').',[raw]):'';
   painel.innerHTML=
     '<button class="im-fechar" id="imFechar" aria-label="Fechar">&times;</button>'+
-    '<div class="im-galeria"><img id="imFotoP" src="'+im.foto+'" alt="'+im.nome+'">'+(im.status?'<span class="im-tag">'+im.status+'</span>':'')+(im.codigo?'<span class="im-codtag">'+im.codigo+'</span>':'')+'</div>'+
+    '<div class="im-galeria"><img id="imFotoP" src="'+im.foto+'" alt="'+im.nome+'">'+(im.status?'<span class="im-tag">'+im.status+'</span>':'')+(im.codigo?'<span class="im-codtag">'+im.codigo+'</span>':'')+
+      (im.fotos.length?'<button type="button" class="im-seta im-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="im-seta im-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="im-cont" id="imFotoN">1 / '+(im.fotos.length+1)+'</span>':'')+'</div>'+
     (im.fotos.length?'<div class="im-thumbs">'+[im.foto].concat(im.fotos).map(function(f,i){ return '<button type="button" class="'+(i?'':'on')+'" data-f="'+f+'"><img src="'+f+'" alt="" loading="lazy"></button>'; }).join('')+'</div>':'')+
     '<div class="im-conteudo">'+
       '<div class="im-topo"><div class="im-local">'+[im.tipo,im.bairro].filter(Boolean).join(' · ')+'<span class="im-cod">Código '+im.codigo+'</span></div>'+
@@ -2809,7 +2821,17 @@ function abrir(card,semHash){
   if(raw.shortStay) shortStay(document.getElementById('imShort'),raw);
   calculadora(document.getElementById('imCustos'),raw.preco);
   document.getElementById('imFechar').onclick=function(){ fechar(); };
-  painel.querySelectorAll('.im-thumbs button').forEach(function(b){ b.onclick=function(){ document.getElementById('imFotoP').src=b.dataset.f; painel.querySelectorAll('.im-thumbs button').forEach(function(x){ x.classList.toggle('on',x===b); }); }; });
+  (function(){ var ths=[].slice.call(painel.querySelectorAll('.im-thumbs button')), fp=document.getElementById('imFotoP'), cn=document.getElementById('imFotoN'), at=0;
+    function ir(i){ if(!ths.length) return; at=(i+ths.length)%ths.length; var b=ths[at]; fp.src=b.dataset.f; ths.forEach(function(x){ x.classList.toggle('on',x===b); });
+      if(cn) cn.textContent=(at+1)+' / '+ths.length; var tb=b.parentNode; tb.scrollTo({left:b.offsetLeft-tb.clientWidth/2+b.clientWidth/2,behavior:'smooth'}); }
+    ths.forEach(function(b,i){ b.onclick=function(){ ir(i); }; });
+    var a=painel.querySelector('.im-ant'), p=painel.querySelector('.im-prox');
+    if(a) a.onclick=function(){ ir(at-1); }; if(p) p.onclick=function(){ ir(at+1); };
+    window.__imFotoIr=ths.length>1?function(d){ ir(at+d); }:null;
+    var gal=painel.querySelector('.im-galeria'), x0=null;
+    if(gal&&ths.length>1){ gal.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true});
+      gal.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) ir(at+(dx<0?1:-1)); }); }
+  })();
   document.getElementById('imShare').onclick=compartilhar; document.getElementById('imShareTop').onclick=compartilhar;
   document.getElementById('imPdf').onclick=baixarPDF;
   rolagem=scrollY; fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden';
@@ -2880,12 +2902,11 @@ function simulador(alvo,im){
       '<div><label for="imJur">Juros ao ano (%)</label><input id="imJur" type="number" step="0.1" min="9" max="30" value="'+juros+'"></div>'+
     '</div>'+
     '<div class="im-rendamin" id="imRendaMin"></div>'+
-    '<p class="im-dica" id="imDica"></p>'+
     '<div id="imRendaPede"></div>'+
     '<div class="im-ctrl im-ctrl-renda"><div><label for="imRenda">Sua renda familiar mensal</label><input id="imRenda" type="text" inputmode="numeric" placeholder="R$ — digite sua renda aqui"></div></div>'+
     '<div id="imRendaMsg"></div>'+
     '<table id="imTab"></table>'+
-    '<p class="nota">'+(sfhOk?'<b>Entra no SFH.</b> Imóveis até '+brl0(TETO_SFH)+' permitem uso do FGTS e juros regulados. '
+    '<p class="nota nota-dest">'+(sfhOk?'<b>Entra no SFH</b> Imóveis até '+brl0(TETO_SFH)+' permitem uso do FGTS e juros regulados. '
       :'<b>Acima do teto do SFH</b> ('+brl0(TETO_SFH)+'): financiamento pelo SFI, sem FGTS e com juros de mercado. ')+
     'A renda mínima considera que a 1ª parcela não passe de '+Math.round(COMPROM*100)+'% da renda bruta familiar. O banco ainda soma seguros obrigatórios (MIP e DFI) e taxa de administração, em geral de 5% a 10% a mais na parcela. <b>Estimativa, não proposta</b> — a taxa final depende da análise de crédito.</p></div>';
   var $=function(id){ return alvo.querySelector('#'+id); };
@@ -2905,7 +2926,7 @@ function simulador(alvo,im){
       '<div><small>1ª parcela estimada</small><b>'+brl0(c.primeira)+'<em>/mês</em></b></div>'+
       '<div><small>Valor financiado</small><b>'+brl0(pv)+'</b></div>';
     var passo=10000*(1/prazo+i)/COMPROM;
-    $('imDica').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg><span>'+(pv>0?'<b>Dica:</b> cada R$ 10 mil a mais de entrada'+(sfhOk?' ou FGTS':'')+' baixa a renda mínima em <b>≈ '+brl0(passo)+'</b>.':'<b>Dica:</b> mais entrada'+(sfhOk?' ou FGTS':'')+' baixa a renda mínima.')+'</span>';
+    /* dica de entrada removida */
     var msg='', ico={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',no:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg>'};
     var alterar='<button type="button" class="im-alt" data-alt-renda>Alterar renda</button>';
     if(!entOk&&ent>0) msg+='<div class="im-renda no">'+ico.no+'<span>A entrada mínima deste imóvel é <b>'+brl0(entMin)+'</b>.'+(sfhOk?' O FGTS pode complementar o valor que faltar.':'')+'</span></div>';
@@ -3011,7 +3032,7 @@ function shortStay(alvo,im){
     '</div></details>'+
     '<table id="ssTab"></table>'+
     '<div id="ssParc"></div>'+
-    '<p class="nota"><b>Como calculamos:</b> receita por hóspede ao mês da unidade de referência (6 hóspedes, administrada pela MV Host) × hóspedes que o imóvel comporta. Limpeza e internet + luz seguem a média real da operação. '+
+    '<p class="nota nota-dest"><b>Como calculamos</b> Receita por hóspede ao mês da unidade de referência (6 hóspedes, administrada pela MV Host) × hóspedes que o imóvel comporta. Limpeza e internet + luz seguem a média real da operação. '+
     'O relatório de referência não mostra a comissão da MV Host: se a receita for bruta, informe a administração em “Ajustar custos”. '+
     '<b>Estimativa, não garantia de rentabilidade</b> — o resultado depende de ocupação, sazonalidade, decoração e gestão.</p></div>';
   var $=function(id){ return alvo.querySelector('#'+id); };
@@ -3254,6 +3275,7 @@ document.addEventListener('click',function(e){ var card=e.target.closest('.cx-op
 // botão "ver" do resultado do simulador da página também abre a ficha
 fundo.addEventListener('click',function(e){ if(e.target===fundo) fechar(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&atual) fechar(); });
+document.addEventListener('keydown',function(e){ if(!atual||!window.__imFotoIr) return; var t=(e.target.tagName||''); if(/INPUT|SELECT|TEXTAREA/.test(t)) return; if(e.key==='ArrowRight'){ window.__imFotoIr(1); e.preventDefault(); } else if(e.key==='ArrowLeft'){ window.__imFotoIr(-1); e.preventDefault(); } });
 function porEndereco(){
   var m=location.hash.match(/^#imovel-(.+)$/);
   if(!m){ if(atual) fechar(true); return; }
