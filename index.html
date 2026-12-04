@@ -179,6 +179,17 @@ body{padding-top:var(--navh,96px)}
 .im-share-top{display:inline-flex;align-items:center;gap:7px;flex:none;background:none;border:0;padding:8px 4px;min-height:40px;cursor:pointer;font:600 13.5px var(--sans,Inter,sans-serif);color:#0e1a2b}
 .im-share-top i{font-style:normal;text-decoration:underline;text-underline-offset:3px}.im-share-top svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .im-share-top:hover{color:#b08d57}
+.im-titrow{display:flex;align-items:flex-start;gap:16px}.im-titrow h2{flex:1;min-width:0}
+.im-irsim{flex:none;display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:10px 16px 10px 12px;border:0;border-radius:10px;background:#0e1a2b;color:#fff;cursor:pointer;text-align:left;box-shadow:0 6px 16px rgba(14,26,43,.18);transition:background .2s,transform .2s}
+.im-irsim:hover{background:#1b2f4d;transform:translateY(-1px)}
+.im-irsim svg{width:28px;height:28px;padding:5px;border-radius:50%;background:rgba(201,166,107,.18);fill:none;stroke:#e6c887;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.im-irsim span{display:flex;flex-direction:column;font:700 13px/1.2 var(--sans,Inter,sans-serif)}
+.im-irsim small{font-weight:500;font-size:11.5px;color:#e6c887;margin-top:2px}
+.im-irsim[hidden]{display:none}
+#imSim .im-box{scroll-margin-top:16px}
+.im-pisca{animation:imPisca 1.6s ease-out}
+@keyframes imPisca{0%,30%{box-shadow:0 0 0 3px #c9a66b}100%{box-shadow:0 0 0 0 rgba(201,166,107,0)}}
+@media(max-width:600px){.im-titrow{flex-direction:column;gap:12px}.im-irsim{width:100%;margin-top:0;justify-content:flex-start}}
 .im-share-menu{position:absolute;z-index:20;right:0;top:100%;margin-top:6px;width:min(300px,86vw);background:#fff;border:1px solid #e6dfd3;border-radius:12px;box-shadow:0 14px 40px rgba(14,26,43,.18);padding:12px;display:grid;gap:4px;text-align:left;text-transform:none;letter-spacing:0}
 .im-acoes{position:relative}.im-acoes .im-share-menu{top:auto;bottom:100%;margin:0 0 8px}
 .im-share-menu>b{font-size:13px;color:#0e1a2b;padding:4px 8px 8px}
@@ -258,7 +269,7 @@ body{padding-top:var(--navh,96px)}
 .im-pede .ic{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(201,166,107,.16);display:flex;align-items:center;justify-content:center}
 .im-pede .ic svg{width:22px;height:22px;fill:none;stroke:#e6c887;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .im-pede .tx{flex:1;min-width:0}
-.im-pede .tx b{color:#fff}.im-pede .tx>b{display:block;font-weight:700;font-size:16.5px;margin-bottom:4px;letter-spacing:-.01em}.im-pede .tx>b i{font-style:normal;color:#e6c887;white-space:nowrap}
+.im-pede .tx b{color:#fff}.im-pede .tx>b{display:block;font-weight:700;font-size:24px;line-height:1.25;margin-bottom:6px;letter-spacing:-.015em}.im-pede .tx>b i{font-style:normal;color:#e6c887;white-space:nowrap}.im-pede .tx>b em{font-style:normal;white-space:nowrap}
 .im-pede .tx span{display:block;font-size:13px;line-height:1.55;color:#c3c9d2}.im-pede .tx span b{color:#e6c887;white-space:nowrap}
 .im-pede .bt{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#c9a66b;color:#0e1a2b;font:700 13px var(--sans,Inter,sans-serif);cursor:pointer;white-space:nowrap}
 .im-alt{display:inline;background:none;border:0;padding:0;margin-left:2px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -291,7 +302,7 @@ body{padding-top:var(--navh,96px)}
 .im-pede-box .err{margin:8px 0 0;font-size:12.5px;color:#f3b8ad}
 .im-pede .bt:hover{background:#e6c887}.im-pede .bt[aria-expanded="true"]{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}.im-pede .bt[aria-expanded="true"]:hover{background:rgba(255,255,255,.08)}.im-pede .bt:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .im-ctrl-renda.vazio input{border-color:#0e1a2b!important;box-shadow:0 0 0 3px rgba(14,26,43,.14);background:#f6f8fb}
-@media(max-width:600px){.im-pede{flex-wrap:wrap;padding:16px}.im-pede .tx{flex-basis:calc(100% - 60px)}.im-pede .bt{width:100%}}
+@media(max-width:600px){.im-pede .tx>b{font-size:21px}.im-pede{flex-wrap:wrap;padding:16px}.im-pede .tx{flex-basis:calc(100% - 60px)}.im-pede .bt{width:100%}}
 @media(max-width:720px){.im-rendamin{grid-template-columns:1fr 1fr}.im-rendamin div:first-child{grid-column:1/-1}}
 .im-ss{background:linear-gradient(180deg,#fbf8f2,#fff 140px)}
 .im-ss-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
@@ -331,6 +342,14 @@ body{padding-top:var(--navh,96px)}
 .im-ss-ajuste .im-ctrl{margin:10px 0 4px}
 .im-pend{display:inline-block;margin-left:6px;font-size:11px;color:#b0870f;background:#fff6d6;padding:1px 7px;border-radius:99px}
 #ssParc .im-renda{margin-top:14px}
+#ssTab .ss-in{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;cursor:text}
+#ssTab .ss-in input{height:30px;padding:0 8px;border:1px solid #d9cfbd;border-radius:6px;background:#fff;font:600 13px var(--sans,Inter,sans-serif);color:#0e1a2b;text-align:right;outline:none}
+#ssTab .ss-in input:focus{border-color:#b08d57;box-shadow:0 0 0 3px rgba(201,166,107,.25)}
+#ssTab .ss-in.pct input{width:56px}#ssTab .ss-in.rs input{width:110px}
+#ssTab .ss-in i{font-style:normal;font-size:11.5px;color:#8a8d93}
+#ssTab .ss-in.pend input{background:#fff6d6;border-color:#e8cf7a}
+#ssTab .ss-in.pend input::placeholder{color:#9a7a1c}
+@media(max-width:520px){#ssTab .ss-in{display:flex;margin:6px 0 0}}
 .im-renda.info{background:#eef2f8;color:#23395b}
 @media(max-width:720px){
   .im-ss-head{flex-direction:column}
@@ -351,7 +370,7 @@ body{padding-top:var(--navh,96px)}
 .im-btn svg{width:17px;height:17px}
 .im-btn.share svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .im-btn.zap svg{fill:currentColor}
-.im-aviso{margin-top:16px;font-size:11.5px;font-weight:500;color:#c62828;line-height:1.5}
+.im-aviso{margin-top:16px;font-size:11.5px;font-weight:500;color:#c62828;line-height:1.5;text-align:center}.im-aviso b{font-weight:700}
 .cx-card{cursor:pointer}
 @media(max-width:720px){
   .im-fundo{padding:0}
@@ -2795,7 +2814,8 @@ function abrir(card,semHash){
     '<div class="im-conteudo">'+
       '<div class="im-topo"><div class="im-local">'+[im.tipo,im.bairro].filter(Boolean).join(' · ')+'<span class="im-cod">Código '+im.codigo+'</span></div>'+
       '<button type="button" class="im-share-top" id="imShareTop"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><i>Compartilhar</i></button></div>'+
-      '<h2 id="imTitulo">'+im.nome+'</h2>'+
+      '<div class="im-titrow"><h2 id="imTitulo">'+im.nome+'</h2>'+
+      '<button type="button" class="im-irsim" id="imIrSim"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Simular o financiamento<small>deste imóvel</small></span></button></div>'+
       '<div class="im-precos"><div class="im-preco"><small>'+(im.precoMax>im.preco?'Valor a partir de':'Valor do imóvel')+'</small>'+brl0(im.preco)+(im.precoMax>im.preco?'<i class="im-ate">até '+brl0(im.precoMax)+'</i>':'')+'</div>'+
         (im.ent?'<div class="im-ent"><small>'+(im.entrega?'Sinal (10%)':'Entrada a partir de')+'</small><b>'+brl0(im.ent)+'</b></div>':'')+(im.entrega?'<div class="im-ent"><small>Entrega das chaves</small><b>'+window.__entregaTxt(im.entrega)+'</b></div>':'')+'</div>'+
       '<dl class="im-dados">'+
@@ -2814,7 +2834,7 @@ function abrir(card,semHash){
         '<button class="im-btn pdf" id="imPdf" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><i style="font-style:normal">Baixar PDF</i></button>'+
         '<button class="im-btn share" id="imShare" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.5 13.4l7 3.9M15.5 6.7l-7 3.9"/></svg><i style="font-style:normal">Compartilhar</i></button>'+
       '</div>'+
-      '<p class="im-aviso">Valores, prazos e condições sujeitos a alteração sem aviso prévio. Simulações são estimativas e não constituem proposta de crédito.</p>'+
+      '<p class="im-aviso">Valores, prazos e condições sujeitos a alteração sem aviso prévio. <b>Simulações são estimativas e não constituem proposta de crédito.</b></p>'+
     '</div>';
   plantaFicha(document.getElementById('imPlanta'),raw);
   simulador(document.getElementById('imSim'),raw);
@@ -2833,6 +2853,11 @@ function abrir(card,semHash){
       gal.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) ir(at+(dx<0?1:-1)); }); }
   })();
   document.getElementById('imShare').onclick=compartilhar; document.getElementById('imShareTop').onclick=compartilhar;
+  (function(){ var bs=document.getElementById('imIrSim'), sim=document.getElementById('imSim'); if(!bs) return;
+    if(!sim||!sim.innerHTML.trim()){ bs.hidden=true; return; }
+    bs.onclick=function(){ var alvo=sim.querySelector('.im-box')||sim; alvo.scrollIntoView({behavior:'smooth',block:'start'});
+      alvo.classList.remove('im-pisca'); void alvo.offsetWidth; alvo.classList.add('im-pisca');
+      setTimeout(function(){ var f=sim.querySelector('#imEnt'); if(f&&f.focus) f.focus({preventScroll:true}); },700); }; })();
   document.getElementById('imPdf').onclick=baixarPDF;
   rolagem=scrollY; fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden';
   if(!semHash){ try{ history.pushState({im:slug(raw.nome)},'','#imovel-'+slug(raw.nome)); }catch(e){} }
@@ -2907,7 +2932,7 @@ function simulador(alvo,im){
     '<div id="imRendaMsg"></div>'+
     '<table id="imTab"></table>'+
     '<p class="nota nota-dest">'+(sfhOk?'<b>Entra no SFH</b> Imóveis até '+brl0(TETO_SFH)+' permitem uso do FGTS e juros regulados. '
-      :'<b>Acima do teto do SFH</b> ('+brl0(TETO_SFH)+'): financiamento pelo SFI, sem FGTS e com juros de mercado. ')+
+      :'<b>Acima do teto do SFH</b> O imóvel passa de '+brl0(TETO_SFH)+', então o financiamento é pelo SFI, sem FGTS e com juros de mercado. ')+
     'A renda mínima considera que a 1ª parcela não passe de '+Math.round(COMPROM*100)+'% da renda bruta familiar. O banco ainda soma seguros obrigatórios (MIP e DFI) e taxa de administração, em geral de 5% a 10% a mais na parcela. <b>Estimativa, não proposta</b> — a taxa final depende da análise de crédito.</p></div>';
   var $=function(id){ return alvo.querySelector('#'+id); };
   ['imEnt','imFgts','imRenda'].forEach(function(id){ var el=$(id);
@@ -2963,7 +2988,7 @@ function simulador(alvo,im){
     else {
       var aberto=!!alvo._pedeAberto;
       pd.innerHTML='<div class="im-pede"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></div>'+
-        '<div class="tx"><b>Sua renda é menor que <i>'+brl0(rendaMin)+'</i>? Ainda dá.</b>'+
+        '<div class="tx"><b>Sua renda é menor que <i>'+brl0(rendaMin)+'</i>? <em>Ainda dá.</em></b>'+
         '<span>Mostro na hora a entrada que faz este imóvel caber no seu bolso.</span></div>'+
         '<button type="button" class="bt" data-foco-renda aria-expanded="'+aberto+'" aria-controls="imPedeBox">'+(aberto?'Fechar':'Calcular com minha renda')+'</button>'+
         '<div class="im-pede-box" id="imPedeBox"'+(aberto?'':' hidden')+'><label for="imPedeIn">Renda familiar mensal <small>(sua ou somada com quem vai comprar junto)</small></label>'+
@@ -3024,21 +3049,26 @@ function shortStay(alvo,im){
     '<div class="im-ss-cen" role="group" aria-label="Cenário">'+['conservador','realista','otimista'].map(function(c){
       return '<button type="button" data-c="'+c+'"><span class="n">'+LBL[c]+'</span><span class="v"></span><span class="p">'+DESC[c]+'</span></button>';}).join('')+'</div>'+
     '<div class="im-ss-kpis" id="ssKpis"></div>'+
-    '<details class="im-ss-ajuste"><summary>Ajustar custos da operação</summary><div class="im-ctrl">'+
-      '<div><label for="ssAdm">Administração (%)</label><input id="ssAdm" type="number" min="0" max="60" step="0.5" value="'+adm+'"></div>'+
+    '<details class="im-ss-ajuste"><summary>Ajustar limpeza e internet + luz</summary><div class="im-ctrl">'+
       '<div><label for="ssLimp">Limpeza (% da receita)</label><input id="ssLimp" type="number" min="0" max="40" step="0.1" value="'+limp+'"></div>'+
       '<div><label for="ssOper">Internet + luz (R$/mês)</label><input id="ssOper" type="text" inputmode="numeric" value="R$ '+oper.toLocaleString('pt-BR')+'"></div>'+
-      '<div><label for="ssCond">Condomínio + IPTU (R$/mês)</label><input id="ssCond" type="text" inputmode="numeric" placeholder="R$ (informe)" value="'+(condIni?'R$ '+condIni.toLocaleString('pt-BR'):'')+'"></div>'+
     '</div></details>'+
-    '<table id="ssTab"></table>'+
+    '<table id="ssTab">'+
+      '<tr><td id="ssLRec"></td><td id="ssVRec"></td></tr>'+
+      '<tr class="ed"><td>(−) Administração <label class="ss-in pct"><input id="ssAdm" type="text" inputmode="decimal" value="'+adm+'" aria-label="Taxa de administração em %"><i>% da receita bruta</i></label></td><td id="ssVAdm"></td></tr>'+
+      '<tr><td id="ssLLimp"></td><td id="ssVLimp"></td></tr>'+
+      '<tr><td>(−) Internet + luz</td><td id="ssVOper"></td></tr>'+
+      '<tr class="ed"><td>(−) Condomínio + IPTU <label class="ss-in rs"><input id="ssCond" type="text" inputmode="numeric" placeholder="R$ informe" value="'+(condIni?'R$ '+condIni.toLocaleString('pt-BR'):'')+'" aria-label="Condomínio + IPTU por mês"><i>/mês</i></label></td><td id="ssVCond"></td></tr>'+
+      '<tr class="total"><td>Líquido estimado por mês</td><td id="ssVLiq"></td></tr>'+
+    '</table>'+
     '<div id="ssParc"></div>'+
     '<p class="nota nota-dest"><b>Como calculamos</b> Receita por hóspede ao mês da unidade de referência (6 hóspedes, administrada pela MV Host) × hóspedes que o imóvel comporta. Limpeza e internet + luz seguem a média real da operação. '+
-    'O relatório de referência não mostra a comissão da MV Host: se a receita for bruta, informe a administração em “Ajustar custos”. '+
+    'O relatório de referência não mostra a comissão da MV Host: se a receita for bruta, informe a taxa na linha “Administração”. '+
     '<b>Estimativa, não garantia de rentabilidade</b> — o resultado depende de ocupação, sazonalidade, decoração e gestão.</p></div>';
   var $=function(id){ return alvo.querySelector('#'+id); };
   var moneyIn=function(el){ el.addEventListener('input',function(){ var n=num(el.value); el.value=n?'R$ '+n.toLocaleString('pt-BR'):''; calc(); }); };
   moneyIn($('ssOper')); moneyIn($('ssCond'));
-  $('ssAdm').oninput=function(){ calc(); }; $('ssLimp').oninput=function(){ calc(); };
+  $('ssAdm').oninput=function(){ var v=$('ssAdm').value.replace(/[^\d,.]/g,''); if(v!==$('ssAdm').value) $('ssAdm').value=v; calc(); }; $('ssLimp').oninput=function(){ calc(); };
   alvo.querySelectorAll('.im-ss-chips button').forEach(function(b){ b.onclick=function(){ hosp=+b.dataset.h; calc(); }; });
   alvo.querySelectorAll('.im-ss-cen button').forEach(function(b){ b.onclick=function(){ cen=b.dataset.c; calc(); }; });
   document.addEventListener('im:parcela',parc);
@@ -3053,7 +3083,7 @@ function shortStay(alvo,im){
       :'O líquido estimado de <b>'+brl0(liq)+'</b> cobre cerca de <b>'+Math.round(pc)+'%</b> da 1ª parcela do financiamento simulado (<b>'+brl0(p)+'</b>). Como a parcela SAC diminui todo mês, essa cobertura aumenta com o tempo.')+'</span></div>';
   }
   function calc(){
-    adm=Math.max(0,parseFloat($('ssAdm').value)||0); limp=Math.max(0,parseFloat($('ssLimp').value)||0);
+    adm=Math.min(100,Math.max(0,parseFloat(String($('ssAdm').value).replace(',','.'))||0)); limp=Math.max(0,parseFloat($('ssLimp').value)||0);
     oper=num($('ssOper').value); var cond=num($('ssCond').value);
     var rph=MVS.rph[cen], rec=rph*hosp, vAdm=rec*adm/100, vLimp=rec*limp/100, liq=rec-vAdm-vLimp-oper-cond;
     var yieldA=preco?liq*12/preco*100:0, payback=liq>0?preco/(liq*12):0, dia=rec/30;
@@ -3067,13 +3097,12 @@ function shortStay(alvo,im){
       '<div><small>Líquido estimado</small><b>'+brl0(liq)+'<em>/mês</em></b><span>'+brl0(liq*12)+' por ano</span></div>'+
       '<div><small>Rentabilidade anual</small><b>'+(liq>0?pctf(yieldA):'—')+'</b><span>líquido × 12 ÷ valor do imóvel</span></div>'+
       '<div><small>Retorno do investimento</small><b>'+(payback?payback.toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos':'—')+'</b><span>sem considerar valorização</span></div>';
-    $('ssTab').innerHTML=
-      '<tr><td>Receita bruta ('+hosp+' hóspedes · cenário '+LBL[cen].toLowerCase()+')</td><td>'+brl(rec)+'</td></tr>'+
-      (adm?'<tr><td>(−) Administração ('+adm.toLocaleString('pt-BR')+'%)</td><td>'+brl(-vAdm)+'</td></tr>':'')+
-      '<tr><td>(−) Limpeza ('+limp.toLocaleString('pt-BR')+'% da receita)</td><td>'+brl(-vLimp)+'</td></tr>'+
-      '<tr><td>(−) Internet + luz</td><td>'+brl(-oper)+'</td></tr>'+
-      '<tr><td>(−) Condomínio + IPTU'+(cond?'':' <span class="im-pend">informe em “Ajustar custos”</span>')+'</td><td>'+brl(-cond)+'</td></tr>'+
-      '<tr class="total"><td>Líquido estimado por mês</td><td>'+brl(liq)+'</td></tr>';
+    $('ssLRec').textContent='Receita bruta ('+hosp+' hóspedes · cenário '+LBL[cen].toLowerCase()+')'; $('ssVRec').textContent=brl(rec);
+    $('ssVAdm').textContent=brl(-vAdm);
+    $('ssLLimp').textContent='(−) Limpeza ('+limp.toLocaleString('pt-BR')+'% da receita)'; $('ssVLimp').textContent=brl(-vLimp);
+    $('ssVOper').textContent=brl(-oper);
+    $('ssVCond').textContent=brl(-cond); $('ssCond').parentNode.classList.toggle('pend',!cond);
+    $('ssVLiq').textContent=brl(liq);
     parc();
   }
   calc();
@@ -3121,7 +3150,10 @@ function carregarJsPDF(){
   });
 }
 function txt(t){ return String(t==null?'':t).replace(/−/g,'-').replace(/≈/g,'aprox.').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/→/g,'->').replace(/m²/g,'m2').replace(/²/g,'2').replace(/\s+/g,' ').trim(); }
-function linhas(tab){ return tab?[].map.call(tab.querySelectorAll('tr'),function(tr){ return {c:[].map.call(tr.querySelectorAll('td'),function(td){ var cl=td.cloneNode(true); [].forEach.call(cl.querySelectorAll('.im-pend'),function(x){x.remove();}); return txt(cl.textContent); }),forte:/forte|total/.test(tr.className),total:/total/.test(tr.className)}; }):[]; }
+function linhas(tab){ return tab?[].map.call(tab.querySelectorAll('tr'),function(tr){ return {c:[].map.call(tr.querySelectorAll('td'),function(td){ var cl=td.cloneNode(true); [].forEach.call(cl.querySelectorAll('.im-pend'),function(x){x.remove();});
+        [].forEach.call(td.querySelectorAll('.ss-in'),function(lb,k){ var inp=lb.querySelector('input'), v=(inp&&inp.value||'').trim(), alvo=cl.querySelectorAll('.ss-in')[k];
+          if(alvo) alvo.textContent=v?(lb.classList.contains('pct')?' ('+v.replace('.',',')+'%)':' ('+v+'/mês)'):''; });
+        return txt(cl.textContent); }),forte:/forte|total/.test(tr.className),total:/total/.test(tr.className)}; }):[]; }
 function imgJPEG(src){
   return new Promise(function(ok){
     var im=new Image(); im.onload=function(){ try{ var w=1200,h=Math.round(w*im.naturalHeight/im.naturalWidth), c=document.createElement('canvas'); c.width=w; c.height=h;
@@ -3243,7 +3275,8 @@ function montarPDF(jsPDF,foto,im){
     espaco(56); titulo('Quanto ele pode render por temporada?','Estimativa de aluguel por diária (Airbnb, Booking)'+(hOn?' com '+hOn.textContent+' hóspedes':'')+(cOn?', cenário '+cOn.querySelector('.n').textContent.toLowerCase():'')+'.');
     var kp=[].map.call(ss.querySelectorAll('#ssKpis > div'),function(d){ return [d.querySelector('small').textContent,d.querySelector('b').textContent.replace('/mês',' /mês')]; });
     espaco(22); var c4=(CW-6)/4; kp.slice(0,4).forEach(function(k2,i){ var X=M+i*(c4+2); fill(i===1?NAVY:CREAM); doc.roundedRect(X,y,c4,18,2,2,'F'); F('bold',6.6); cor(i===1?GOLDL:MUT); doc.text(txt(k2[0]).toUpperCase(),X+3,y+5.5); F('bold',12.5); cor(i===1?[255,255,255]:NAVY); doc.text(txt(k2[1]),X+3,y+13.5); }); y+=22;
-    var stab=ss.querySelector('#ssTab'); if(stab) [].forEach.call(stab.querySelectorAll('tr'),function(tr){ var td=tr.querySelectorAll('td'); if(td.length<2||/^Receita bruta/i.test(td[0].textContent)) return; var tot=tr.classList.contains('total')||/Líquido/i.test(td[0].textContent); item(td[0].textContent.replace(/\s*informe em .*$/i,'').trim(),'',td[1].textContent,tot); });
+    var stab=ss.querySelector('#ssTab'); if(stab) [].forEach.call(stab.querySelectorAll('tr'),function(tr){ var td=tr.querySelectorAll('td'); if(td.length<2||/^Receita bruta/i.test(td[0].textContent)) return; var tot=tr.classList.contains('total')||/Líquido/i.test(td[0].textContent); var rot=td[0].cloneNode(true); [].forEach.call(rot.querySelectorAll('.ss-in'),function(lb){ var v=(lb.querySelector('input').value||'').trim(); lb.textContent=v&&lb.classList.contains('pct')?' ('+v.replace('.',',')+'%)':''; });
+      item(rot.textContent.replace(/\s*informe em .*$/i,'').replace(/\s+/g,' ').trim(),'',td[1].textContent,tot); });
     y+=3; [].forEach.call(ss.querySelectorAll('#ssParc .im-renda'),function(d){ caixa(d.textContent,d.classList.contains('ok')?'ok':undefined); });
     par('Estimativa com base no desempenho real de uma unidade administrada, proporcional à capacidade do imóvel. Não é garantia: depende de ocupação, temporada, decoração e gestão.',7.5,MUT); }
 
