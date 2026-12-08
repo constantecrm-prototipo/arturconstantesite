@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Investir no Centro do Rio | Artur Constante</title>
 <meta name="description" content="Descubra por que o Centro do Rio de Janeiro é uma das maiores oportunidades de investimento imobiliário da cidade.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com https://maps.google.com https://www.facebook.com https://td.doubleclick.net https://www.googletagmanager.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://script.google.com https://script.googleusercontent.com https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com https://maps.google.com https://www.facebook.com https://td.doubleclick.net https://www.googletagmanager.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <meta name="author" content="Artur Constante · CRECI/RJ 58.783">
@@ -2543,6 +2543,8 @@ window.areaTxt=function(a,b){ a=+a||0; b=+b||0; if(!a) return ''; return b>a?'De
    Para trocar de planilha, mude só o ID abaixo. A planilha precisa estar como
    "Qualquer pessoa com o link: Leitor" e ter a aba "Imoveis".               */
 var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Imoveis', CACHE_IMOVEIS='ac_imoveis_v1';
+/* Endereço do App da Web do script "Fotos do site": com ele, as fotos das pastas do Drive aparecem no site na hora */
+var FOTOS_API='';
 (function(){
   var grid=document.querySelector('.cx-opp-body .cx-cards'); if(!grid) return;
   /* fotos que já estão embutidas no site (usadas quando a planilha não tem foto) */
@@ -2602,9 +2604,21 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     grid.innerHTML=ativos.map(card).join('');
     return true;
   }
+  /* fotos lidas direto das pastas do Drive (quando FOTOS_API está configurado) */
+  var FOTOS=null; try{ FOTOS=JSON.parse(localStorage.getItem('ac_fotos_v1')||'null'); }catch(e){}
+  var dl=function(id){ return 'https://drive.google.com/file/d/'+id+'/view'; };
+  function comFotos(lista){ if(!FOTOS) return lista; return lista.map(function(o){ var f=FOTOS[String(o.codigo||'').trim().toUpperCase()]; if(!f||!f.length) return o;
+    var n={}; for(var k in o) n[k]=o[k]; n.foto_capa=dl(f[0]); n.fotos_extras=f.slice(1).map(dl).join('; '); return n; }); }
+  var atual=null, ultMontado='';
+  var recarregar=function(){ var go=function(){ if(window.__flRecarregar) window.__flRecarregar(); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); };
+  function aplicar(depois){ if(!atual) return; var l=comFotos(atual), t=JSON.stringify(l); if(t===ultMontado) return; ultMontado=t; if(montar(l)&&depois) recarregar(); }
+  if(FOTOS_API){
+    window.__acFotos=function(d){ if(!d||typeof d!=='object') return; FOTOS=d; try{ localStorage.setItem('ac_fotos_v1',JSON.stringify(d)); }catch(e){} aplicar(true); };
+    var sf=document.createElement('script'); sf.async=true; sf.src=FOTOS_API+(FOTOS_API.indexOf('?')<0?'?':'&')+'callback=__acFotos&_='+Math.floor(Date.now()/60000); document.head.appendChild(sf);
+  }
   /* 1) abre na hora com a última versão salva */
   var cache=null; try{ cache=JSON.parse(localStorage.getItem(CACHE_IMOVEIS)||'null'); }catch(e){}
-  if(cache&&Array.isArray(cache.lista)) montar(cache.lista);
+  if(cache&&Array.isArray(cache.lista)){ atual=cache.lista; aplicar(false); }
   /* 2) busca a versão atual da planilha */
   function semLista(){ if(grid.querySelector('.cx-carregando')) montar([]); }
   setTimeout(semLista,9000);
@@ -2612,11 +2626,8 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
   var url='https://docs.google.com/spreadsheets/d/'+PLANILHA_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(PLANILHA_ABA)+'&_='+Math.floor(Date.now()/60000);
   fetch(url).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){
     var lista=paraObjetos(csv(t)); if(!lista){ semLista(); return; }
-    var novo=JSON.stringify(lista); if(cache&&JSON.stringify(cache.lista)===novo) return;
     try{ localStorage.setItem(CACHE_IMOVEIS,JSON.stringify({lista:lista,em:Date.now()})); }catch(e){}
-    if(!montar(lista)) return;
-    var go=function(){ if(window.__flRecarregar) window.__flRecarregar(); };
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+    atual=lista; aplicar(true);
   }).catch(function(){ /* sem internet ou planilha fechada: mantém o que já está na tela */ semLista(); });
 })();
 </script>
