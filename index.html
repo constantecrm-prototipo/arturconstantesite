@@ -1449,6 +1449,7 @@ body.modal-aberto .zap-float{display:none}
 .im-planta .nota{font-size:11.5px;color:#6c6f76;margin:6px 0 0}
 @media(max-width:640px){.im-planta .fluxo{grid-template-columns:1fr}}
 /* pagamento na planta: bloco azul destacado */
+.im-adm .pl-bar i.b{white-space:nowrap}
 .im-box.im-planta{background:radial-gradient(110% 90% at 0 0,#2a6bc4 0,rgba(42,107,196,0) 55%),linear-gradient(150deg,#0f2f63 0%,#14407f 55%,#0d2550 100%);border:1px solid #2b5fa8;color:#dce7f6;box-shadow:0 18px 40px rgba(13,37,80,.3)}
 .im-planta .pl-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .im-planta h3{color:#fff!important;margin:0!important}
@@ -2530,9 +2531,11 @@ window.__entregaData=function(t){ t=String(t||'').trim().toLowerCase(); if(!t) r
   if(m=t.match(/^(\d{4})$/)) return {m:12,a:+m[1]}; return null; };
 window.__entregaTxt=function(t){ var d=window.__entregaData(t); return d?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.m-1]+'/'+d.a:''; };
 window.__mesesAteEntrega=function(t){ var d=window.__entregaData(t); if(!d) return 0; var h=new Date(); return Math.max(1,(d.a-h.getFullYear())*12+(d.m-(h.getMonth()+1))); };
+window.__ehAdm=function(v){ return /^\s*(s|sim|x|1|true)/i.test(String(v==null?'':v)); };
+window.__mesesAdm=function(t){ return window.__mesesAteEntrega(t)||36; }; /* obra por administração sem data de entrega: referência de 36 meses */
 window.__arrec=function(v){ var n=parseFloat(String(v==null?'':v).replace('%','').replace(',','.')); if(isNaN(n)||n<=0) return window.PLANTA_ARREC; return n>1?n/100:n; };
 /* fluxo da tabela do imóvel */
-window.__fluxoPlanta=function(preco,entrega,arrec){ var m=window.__mesesAteEntrega(entrega); if(!m||!preco) return null; var a=window.__arrec(arrec);
+window.__fluxoPlanta=function(preco,entrega,arrec,adm){ var m=adm?window.__mesesAdm(entrega):window.__mesesAteEntrega(entrega); if(!m||!preco) return null; var a=adm?1:window.__arrec(arrec);
   var sinal=preco*window.PLANTA_SINAL, obra=preco*a-sinal, chaves=preco*(1-a);
   return {meses:m,entrega:window.__entregaTxt(entrega),arrec:a,sinal:sinal,obra:obra,mensal:obra/m,chaves:chaves,chavesCorr:chaves*Math.pow(1+window.PLANTA_INCC/100,m/12)}; };
 </script>
@@ -2573,7 +2576,7 @@ var FOTOS_API='';
     return /^https:\/\//.test(u)?u:''; }
   window.__linkFoto=linkFoto;
   function card(o){
-    var qN=String(o.quartos||'').match(/\d+/g)||[], cod=o.codigo, q=qN.length?+qN[0]:'', qMax=qN.length>1?+qN[1]:0, area=num(o.area_m2), areaMax=num(o.area_max_m2||o.area_m2_max||''), preco=num(o.valor), precoMax=num(o.valor_max||o.valor_ate||''), entr=(o.entrega||o.entrega_chaves||'').trim(), arr=(o.arrecadacao||o.arrecadacao_obra||'').trim(), ent=entr?Math.round(preco*window.PLANTA_SINAL):(num(o.entrada)||Math.round(preco*0.2));
+    var qN=String(o.quartos||'').match(/\d+/g)||[], cod=o.codigo, q=qN.length?+qN[0]:'', qMax=qN.length>1?+qN[1]:0, area=num(o.area_m2), areaMax=num(o.area_max_m2||o.area_m2_max||''), preco=num(o.valor), precoMax=num(o.valor_max||o.valor_ate||''), entr=(o.entrega||o.entrega_chaves||'').trim(), arr=(o.arrecadacao||o.arrecadacao_obra||'').trim(), adm=window.__ehAdm(o.administracao||o.obra_administracao||o.obra_por_administracao), ent=(entr||adm)?Math.round(preco*window.PLANTA_SINAL):(num(o.entrada)||Math.round(preco*0.2));
     var foto=linkFoto(o.foto_capa)||FOTO_LOCAL[cod]||VAZIA, extras=(o.fotos_extras||'').split(/[;\n,]+/).map(linkFoto).filter(Boolean);
     var semSS=/^\s*n(ao|ão|o)?\s*$/i.test(o.short_stay||'');
     /* diferenciais: aceita etiquetas (separadas por ; , ou quebra de linha) e também texto corrido, que vira descrição */
@@ -2587,14 +2590,15 @@ var FOTOS_API='';
         if(tags.map(function(t){return t.toLowerCase();}).indexOf(x.toLowerCase())<0) tags.push(x); });
     });
     var desc=descs.map(function(d){ return /[.!?…]$/.test(d)?d:d+'.'; }).join(' ');
+    if(adm){ tags=tags.filter(function(t){ return !/administra/i.test(t); }); tags.unshift('Obra por administração'); }
     var tipo=o.tipo||(q===0?'Studio':'Apartamento'), quartosTxt=q===''?'':(qMax>q?(q===0?'Studio a ':q+' a ')+qMax+' quartos':(q===0?'Studio':q+(q===1?' quarto':' quartos')));
     var dd=function(k,v){ return v?' data-'+k+'="'+esc(v)+'"':''; };
     return '<a class="cx-card rv in" href="#contato" data-codigo="'+esc(cod)+'" data-tipo="'+esc(tipo)+'"'+dd('bairro',o.bairro)+dd('endereco',o.endereco)+dd('status',o.situacao)+dd('area',area||'')+dd('preco-max',precoMax>preco?precoMax:'')+dd('area-max',areaMax>area?areaMax:'')+
       dd('suites',num(o.suites)||'')+dd('banheiros',num(o.banheiros)||'')+dd('vagas',o.vagas!==''&&o.vagas!=null?String(num(o.vagas)):'')+
-      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('marca',!/^n/i.test(String(o.marca_dagua||'').trim())?'sim':'')+dd('construtora',(o.construtora||o.incorporadora||'').trim())+dd('desc',desc)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
+      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('marca',!/^n/i.test(String(o.marca_dagua||'').trim())?'sim':'')+dd('construtora',(o.construtora||o.incorporadora||'').trim())+dd('desc',desc)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',adm?100:(arr?Math.round(window.__arrec(arr)*100):''))+dd('admin',adm?'sim':'')+'>'+
       '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(!/^n/i.test(String(o.marca_dagua||'').trim())&&foto&&!/^data:/.test(foto)?window.__wm:'')+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+(cod?'<span class="cx-cod">'+esc(cod)+'</span>':'')+'</div>'+
       '<div class="tx">'+((o.construtora||o.incorporadora||'').trim()?'<small class="cx-cons">'+esc((o.construtora||o.incorporadora).trim())+'</small>':'')+'<h3>'+esc(o.nome)+'</h3><div class="meta">'+(area?'<span>'+SVG_AREA+window.areaTxt(area,areaMax)+'</span>':'')+(area&&quartosTxt?'<u></u>':'')+(quartosTxt?'<span>'+SVG_Q+quartosTxt+'</span>':'')+'</div>'+
-      '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
+      '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+((entr||adm)?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
       '<div class="tags">'+tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+(tags.length>3?'<i class="tg-mais">+'+(tags.length-3)+'</i>':'')+'</div></div></a>';
   }
   function montar(lista){
@@ -2880,7 +2884,7 @@ function ler(card){
     card:card, codigo:d.codigo||slug(card.querySelector('h3').textContent).toUpperCase(), nome:card.querySelector('h3').textContent.trim(), foto:card.querySelector('.ph img').src,
     preco:num(card.querySelector('.pr b').textContent), ent:num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
     area:+d.area||num(a), precoMax:+d.precoMax||0, areaMax:+d.areaMax||0, quartos:q, tipo:d.tipo||'', bairro:d.bairro||'', status:d.status||(card.querySelector('.bd')||{}).textContent||'',
-    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, desc:d.desc||'', marca:d.marca==='sim', construtora:d.construtora||'', shortStay:d.ss!=='nao',
+    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, desc:d.desc||'', marca:d.marca==='sim', admin:d.admin==='sim', construtora:d.construtora||'', shortStay:d.ss!=='nao',
     tags:[].map.call(card.querySelectorAll('.tags span'),function(x){return x.textContent.trim();})
   };
 }
@@ -3006,6 +3010,7 @@ function menuShare(b,url,texto){
 }
 
 function plantaFicha(alvo,im){
+  if(im.admin) return admFicha(alvo,im);
   var f=window.__fluxoPlanta&&window.__fluxoPlanta(im.preco,im.entrega,im.arrec); if(!f){ alvo.innerHTML=''; return; }
   var A=Math.round(f.arrec*100), card=im.card, cb=card&&card.dataset.cabe, sub=card&&card.querySelector('.cbx');
   alvo.innerHTML='<div class="im-box im-planta"><div class="pl-hd"><h3>Pagamento na planta</h3><span class="pl-selo">Lançamento</span></div><p class="sub">Entrega prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses). O sinal fica entre <b>8% e 10%</b>, mais <b>'+(A-10)+'%</b> diluídos em mensais até a entrega das chaves. Os <b>'+(100-A)+'%</b> restantes são financiados quando o imóvel estiver pronto.</p>'+
@@ -3019,8 +3024,25 @@ function plantaFicha(alvo,im){
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
 
+/* ---------- obra por administração: tudo quitado até as chaves, sem financiamento ---------- */
+function admFicha(alvo,im){
+  var f=window.__fluxoPlanta(im.preco,im.entrega,100,true); if(!f){ alvo.innerHTML=''; return; }
+  var card=im.card, cb=card&&card.dataset.cabe, sub=card&&card.querySelector('.cbx'), semData=!window.__mesesAteEntrega(im.entrega), rRef=f.mensal/0.30;
+  alvo.innerHTML='<div class="im-box im-planta im-adm"><div class="pl-hd"><h3>Obra por administração</h3><span class="pl-selo">Quitação até as chaves</span></div>'+
+    '<p class="sub">Nesta modalidade o imóvel é construído a preço de custo e precisa estar <b>100% quitado até a entrega das chaves</b>'+(semData?' (referência de <b>'+f.meses+' meses</b> de obra)':', prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses)')+'. <b>Não há financiamento bancário</b>: o sinal fica entre <b>8% e 10%</b> e os <b>90%</b> restantes são pagos durante a obra.</p>'+
+    '<div class="pl-bar" aria-hidden="true"><i class="a" style="flex:10">10%</i><i class="b" style="flex:90">90% durante a obra</i></div>'+
+    '<ol class="fluxo"><li><small>Sinal (8% a 10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
+    '<li><small>Durante a obra (90%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
+    '<li><small>Na entrega das chaves</small><b>Quitado</b><span>sem saldo para financiar</span></li></ol>'+
+    '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Renda de referência: '+brl0(rRef)+' por mês</b><span>É a renda para a mensal de '+brl0(f.mensal)+' ocupar até 30% do orçamento da família. Dá para reduzir a mensal concentrando valores em <b>intermediárias</b> (semestrais, anuais, no 13º) ou dando um sinal maior.</span></div></div>'+
+    (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel cabe no seu bolso.</p>')+
+    '<p class="nota">Valores estimados. Na obra por administração o preço é o custo real da construção: as parcelas costumam ser reajustadas pelo INCC e, se o custo subir, pode haver aportes extras aprovados pelos compradores. Confira a previsão orçamentária com a construtora.</p></div>';
+  var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
+}
+
 /* ---------- simulador de financiamento (SAC) ---------- */
 function simulador(alvo,im){
+  if(im.admin){ alvo.innerHTML=''; return; } /* obra por administração: não há financiamento */
   var preco=im.preco, entMin=im.ent||Math.round(preco*0.2), sfhOk=preco<=TETO_SFH;
   var prazo=420, juros=Math.max(JUROS_MIN,JUROS_PAD);
   var money=function(n){ return n?'R$ '+Math.round(n).toLocaleString('pt-BR'):''; };
@@ -3344,7 +3366,7 @@ function montarPDF(jsPDF,foto,im,nomeCli){
   var itbi=tabV(C,/ITBI/), esc=tabV(C,/Escritura/), reg=tabV(C,/Registro/), docT=tabV(C,/documenta/i)||(itbi+esc+reg);
   var fgEl=g('imFgts'), fgts=fgEl&&!fgEl.disabled?num(fgEl.value):0, renda=num((g('imRenda')||{}).value||'');
   var prz=g('imPrz'), prazoTxt=prz?prz.options[prz.selectedIndex].text:'35 anos', jur=g('imJur'), jurTxt=jur?String(jur.value).replace('.',',')+'% ao ano':'';
-  var entProp=Math.max(ent-fgts,0), maos=entProp+docT, planta=painel.querySelector('.im-planta');
+  var entProp=Math.max(ent-fgts,0), maos=entProp+docT, planta=painel.querySelector('.im-planta'), adm=!!(planta&&planta.classList.contains('im-adm'));
 
   topo();
   if(nomeCli){ var tNm=txt('Simulação preparada para '+nomeCli); F('bold',8.2); var wNm=doc.getTextWidth(tNm)+10; fill([245,236,217]); doc.roundedRect(M,y-4.2,wNm,6.6,3.3,3.3,'F'); cor([110,82,30]); doc.text(tNm,M+5,y+.3); y+=8.5; }
@@ -3362,7 +3384,8 @@ function montarPDF(jsPDF,foto,im,nomeCli){
 
   /* frase */
   var plLi=planta?planta.querySelectorAll('.fluxo li'):[], plB=function(k){ return plLi[k]?plLi[k].querySelector('b').textContent:''; };
-  var frase=planta&&plLi.length>2?'Na planta, você começa com '+plB(0)+' de sinal, paga '+plB(1)+' durante a obra e, na entrega das chaves, o banco financia o restante, com parcelas a partir de '+brl0(p1)+' por mês. A renda da família precisa ser de pelo menos '+brl0(rMin)+'.'
+  var frase=adm&&plLi.length>2?'Na obra por administração, você começa com '+plB(0)+' de sinal e paga '+plB(1)+' durante a obra até quitar o imóvel na entrega das chaves. Não há financiamento bancário: o valor final acompanha o custo real da construção.'
+    :planta&&plLi.length>2?'Na planta, você começa com '+plB(0)+' de sinal, paga '+plB(1)+' durante a obra e, na entrega das chaves, o banco financia o restante, com parcelas a partir de '+brl0(p1)+' por mês. A renda da família precisa ser de pelo menos '+brl0(rMin)+'.'
     :'Para comprar este imóvel você precisa ter cerca de '+brl0(maos)+' em mãos'+(fgts?' (além de '+brl0(fgts)+' de FGTS)':'')+', paga a partir de '+brl0(p1)+' por mês e a renda da família precisa ser de pelo menos '+brl0(rMin)+'.';
   F('normal',11); var fl=doc.splitTextToSize(txt(frase),CW-14), fh=fl.length*5.2+13; espaco(fh+4); fill(NAVY); doc.roundedRect(M,y,CW,fh,2.5,2.5,'F');
   F('bold',7); cor(GOLDL); doc.text('ESTE IMÓVEL EM UMA FRASE',M+7,y+6.5); F('normal',11); cor([255,255,255]); doc.text(fl,M+7,y+12.5,{lineHeightFactor:1.35}); y+=fh+5;
@@ -3384,6 +3407,18 @@ function montarPDF(jsPDF,foto,im,nomeCli){
   segs.forEach(function(sg){ if(!sg[0]) return; var w=bw*sg[0]/som; fill(sg[1]); doc.rect(xx,y+19.5,w-.6,5.5,'F'); if(w>18){ F('bold',7); cor(sg[1]===GOLDL?NAVY:[255,255,255]); doc.text(sg[2],xx+w/2,y+23.2,{align:'center'}); } xx+=w; });
   F('normal',7.6); cor(INK); var lx=bx; [[(planta?'Sinal ':'Entrada ')+(preco?Math.round(ent/preco*100)+'%':''),entProp,NAVY],['FGTS',fgts,BLUEL],['ITBI e cartório',docT,GOLDL]].forEach(function(l){ if(!l[1]) return; fill(l[2]); doc.rect(lx,y+27,2.6,2.6,'F'); var t=l[0]+' '+brl0(l[1]); doc.text(txt(t),lx+4,y+29.2); lx+=doc.getTextWidth(txt(t))+10; }); y+=35;
   }
+  /* 2 e 3 na obra por administração: mensal da obra e renda de referência */
+  if(adm){ var mens=num(plB(1)), rRef=mens/0.30, sbA=planta.querySelector('.pl-flex span');
+    espaco(30); fill([255,255,255]); doc.roundedRect(M,y,CW,28,2,2,'FD'); bola(2,M+7,y+7.5);
+    F('bold',8.5); cor(MUT); doc.text('Quanto vou pagar por mês?',M+13,y+8.6);
+    F('bold',16); cor(NAVY); doc.text(brl0(mens),M+13,y+16.2); var wA=doc.getTextWidth(brl0(mens)); F('normal',9); cor(MUT); doc.text('por mês até as chaves',M+15+wA,y+16.2);
+    F('normal',8); cor(INK); doc.text(doc.splitTextToSize(txt('Referência com mensais iguais. Dá para reduzir a mensal com intermediárias (semestrais, anuais, no 13º) ou com um sinal maior. Depois das chaves não sobra saldo: o imóvel já está quitado.'),CW-20),M+13,y+21.5,{lineHeightFactor:1.3}); y+=31;
+    espaco(26); fill(SOFT); doc.roundedRect(M,y,CW,24,2,2,'F'); bola(3,M+7,y+7.5);
+    F('bold',8.5); cor(MUT); doc.text('Que renda é recomendada?',M+13,y+8.6);
+    F('bold',15); cor(NAVY); doc.text(brl0(rRef)+' por mês',M+13,y+15.8);
+    F('normal',8); cor(INK); doc.text(doc.splitTextToSize(txt('É a renda da família para a mensal da obra ocupar até 30% do orçamento. Sem banco envolvido, a aprovação é feita direto com a construtora.'),CW-20),M+13,y+20); y+=28;
+    caixa('Atenção: na obra por administração o preço é o custo real da construção. As parcelas costumam ser reajustadas pelo INCC e, se o custo subir, pode haver aportes extras aprovados pelos compradores. Confira a previsão orçamentária com a construtora.');
+  } else {
   /* 2. parcela */
   espaco(32); fill([255,255,255]); doc.roundedRect(M,y,CW,30,2,2,'FD'); bola(2,M+7,y+7.5);
   F('bold',8.5); cor(MUT); doc.text('Quanto vou pagar por mês?',M+13,y+8.6);
@@ -3404,6 +3439,7 @@ function montarPDF(jsPDF,foto,im,nomeCli){
     if(aj){ var d=aj.querySelectorAll('.dest>div'), eN=d[0]?d[0].querySelector('b').textContent:'', eM=d[0]&&d[0].querySelector('i')?d[0].querySelector('i').textContent:'', pA=d[1]?d[1].querySelector('b').textContent.replace('/mês',''):'';
       F('bold',8.5); cor([107,74,18]); doc.text(txt('Entrada necessária para a sua renda: '+eN+(eM?' ('+eM+')':'')+'  ·  1ª parcela: '+pA+'/mês'),M+13,y+31); } }
   y+=hR+4;
+  }
 
   /* short stay */
   var ss=painel.querySelector('.im-ss');
@@ -3422,7 +3458,7 @@ function montarPDF(jsPDF,foto,im,nomeCli){
     item('Escritura','Documento de compra feito no cartório de notas.',brl0(esc));
     item('Registro','Passa o imóvel oficialmente para o seu nome.',brl0(reg));
     item('Total de documentação','',brl0(docT),true); y+=2;
-    var sfh=g('imSfh'); caixa(sfh&&sfh.checked?'Já calculado com 50% de desconto em escritura e registro (primeira compra financiada pelo SFH).':'Primeira compra financiada pelo SFH? Escritura e registro têm 50% de desconto.','info'); }
+    var sfh=g('imSfh'); if(!adm) caixa(sfh&&sfh.checked?'Já calculado com 50% de desconto em escritura e registro (primeira compra financiada pelo SFH).':'Primeira compra financiada pelo SFH? Escritura e registro têm 50% de desconto.','info'); }
 
   /* contato */
   var zap='https://wa.me/'+(typeof WHATSAPP!=='undefined'?WHATSAPP:'5521972558848')+'?text='+encodeURIComponent('Desejo informações sobre o imóvel '+im.codigo);
@@ -4120,13 +4156,13 @@ function fatorParc(n){ return 1/n+Math.pow(1+st.juros/100,1/12)-1; }
 function avaliar(p,entMin,c,planta){
   var n=st.prazo, fgOk=p<=TETO_SFH?(st.fgts||0):0, doc=docDe(p);
   if(planta){ /* sinal 10% + completar a arrecadação até as chaves (opcional: parte do saldo depois das chaves) + financiar o resto */
-    var M=planta.meses, K=planta.pos||0, A=planta.arrec, cor=Math.pow(1+INCC/100,M/12);
+    var M=planta.meses, K=planta.admin?0:(planta.pos||0), A=planta.admin?1:planta.arrec, cor=Math.pow(1+INCC/100,M/12);
     n=Math.max(PRAZO_MIN,Math.min(st.prazo,prazoMax()-M));
     var compat=window.__refRenda(c.parcela,st.prazo,st.juros), pc=compat?compat.imovel:0;
     var finMaxP=c.parcela>0?c.parcela/fatorParc(n)/cor:0, sinal=p*PLANTA_SINAL, saldo=p*(A-PLANTA_SINAL), chaves=Math.max(p*(1-A)-fgOk,0);
     var extra=Math.max(st.ent-sinal,0)-doc, docFalta=Math.max(-extra,0), saldoCli=Math.max(saldo-Math.max(extra,0),0);
     var mObra=saldoCli/(M+K)+docFalta/M, mPos=K?saldoCli/(M+K):0;
-    var f1=Math.max(0,sinal-st.ent), f2=Math.max(0,mObra-planta.mensal)*M, f3=Math.max(0,chaves-finMaxP), f4=p>pc?(p-pc)*(1-LTV):0;
+    var f1=Math.max(0,sinal-st.ent), f2=Math.max(0,mObra-planta.mensal)*M, f3=Math.max(0,chaves-finMaxP), f4=(!planta.admin&&p>pc)?(p-pc)*(1-LTV):0;
     var fin=chaves*cor, parc=fin*fatorParc(n);
     return {falta:f1+f2+f3+f4,f1:f1,f2:f2,f3:f3,f4:f4,compat:pc,doc:doc,fin:fin,parc:parc,fg:Math.min(fgOk,p*(1-A)),n:n,sinal:sinal,obra:p*A,saldo:saldo,mensalNec:mObra,mPos:mPos,pos:K,depois:parc+mPos,meses:M,arrec:A};
   }
@@ -4138,6 +4174,7 @@ function avaliar(p,entMin,c,planta){
 }
 function capacidade(c,planta){ var lo=0,hi=Math.max(c.preco*3,200000); for(var k=0;k<40;k++){ var m=(lo+hi)/2; if(avaliar(m,0,c,planta).falta<=0.5) lo=m; else hi=m; } return Math.floor(lo/1000)*1000; }
 function plantaCfg(c,card){ var mm=c.parcela; /* compromisso: durante a obra, até o valor da parcela que a renda permite */
+  if(card&&card.dataset.admin) return {meses:window.__mesesAdm(card.dataset.entrega),arrec:1,mensal:mm,pos:0,admin:true,entrega:card.dataset.entrega||''};
   if(card&&card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)) return {meses:window.__mesesAteEntrega(card.dataset.entrega),arrec:window.__arrec(card.dataset.arrecadacao),mensal:mm,pos:st.plPos||0,entrega:card.dataset.entrega};
   return {meses:st.plObra||36,arrec:(st.plArrec||30)/100,mensal:mm,pos:st.plPos||0}; }
 var PLANTA_SINAL=window.PLANTA_SINAL||0.10;
@@ -4153,9 +4190,9 @@ window.__marcarCards=function(){
       if(b) b.remove(); if(l) l.remove();
       return; }
     var preco=num(card.querySelector('.pr b').textContent), em=num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()), sit=(card.dataset.status||'');
-    var cls, rot, sub, temEnt=!!(card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega));
-    if(temEnt){ var cf=plantaCfg(c,card), ap=avaliar(preco,0,c,cf), et=window.__entregaTxt(card.dataset.entrega);
-      if(ap.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mensalNec)+'/mês</b> até '+et:'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'; }
+    var cls, rot, sub, temEnt=!!(card.dataset.admin||(card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)));
+    if(temEnt){ var cf=plantaCfg(c,card), ap=avaliar(preco,0,c,cf), et=window.__entregaTxt(card.dataset.entrega)||'a entrega';
+      if(ap.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mensalNec)+'/mês</b> até '+et:(cf.admin?'Seu dinheiro já quita o imóvel <b>até as chaves</b> ('+et+')':'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'); }
       else if(ap.falta<=preco*0.10){ cls='esforco'; rot='Cabe com esforço'; sub='Faltam <b>≈ '+brl0(ap.falta)+'</b> até a entrega ('+et+')'; }
       else { cls='acima'; rot='Acima do seu limite'; sub='Faltam ≈ '+brl0(ap.falta)+' até a entrega'; } }
     else { var a=avaliar(preco,em,c);
