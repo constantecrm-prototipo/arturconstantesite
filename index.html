@@ -1354,6 +1354,7 @@ body.modal-aberto .zap-float{display:none}
 .td-card:hover{border-color:#b08d57;box-shadow:0 10px 26px rgba(30,36,50,.10);transform:translateY(-2px)}
 .td-card .ph{position:relative;display:block;aspect-ratio:16/10;background:#eef0f2}
 .td-card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.td-card .ph .wm{transform:translate(-50%,-50%) scale(.42)}
 .td-card .ph em{position:absolute;left:8px;top:8px;background:#fff;color:#0e1a2b;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:3px}
 .td-card .tx{display:block;padding:12px 13px 14px}
 .td-card .tx small{display:block;font-size:10.5px;color:#8b8d93;letter-spacing:.04em}
@@ -4515,7 +4516,7 @@ function dados(){
   return [].map.call(document.querySelectorAll('.cx-opp-body .cx-card'),function(c,ix){
     var sp=[].map.call(c.querySelectorAll('.meta span'),function(x){return x.textContent.trim();}), img=c.querySelector('.ph img');
     return {ix:ix,nome:c.querySelector('h3').textContent.trim(),cod:c.dataset.codigo||'',bairro:c.dataset.bairro||'',tipo:c.dataset.tipo||'',status:c.dataset.status||'',
-      foto:img?img.src:'',preco:num(c.querySelector('.pr b').textContent),ent:num(((c.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),meta:sp.join(' · '),cb:(c.querySelector('.ph .cb')||{}).textContent||'',cabe:c.dataset.cabe||''};
+      foto:img?img.src:'',preco:num(c.querySelector('.pr b').textContent),ent:num(((c.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),meta:sp.join(' · '),cb:(c.querySelector('.ph .cb')||{}).textContent||'',cabe:c.dataset.cabe||'',wm:!!c.querySelector('.ph .wm')};
   });
 }
 var L=dados();
@@ -4528,7 +4529,7 @@ function desenhar(){
   var r=L.filter(function(i){ return (!q||norm(i.nome+' '+i.cod+' '+i.bairro).indexOf(q)>-1)&&(!b||i.bairro===b)&&(!t||i.tipo===t)&&(!v||i.preco<=v); });
   if(o) r.sort(function(a,c){ var k=o[0]==='p'?'preco':'ent', d=+o.slice(1); return (a[k]-c[k])*d; });
   $('tdG').innerHTML=r.map(function(i){ return '<button type="button" class="td-card" data-nome="'+i.nome.replace(/"/g,'&quot;')+'">'+
-    '<span class="ph">'+(i.foto?'<img src="'+i.foto+'" alt="" loading="lazy">':'')+(i.status?'<em>'+i.status+'</em>':'')+(i.cb?'<span class="cb cb-'+i.cabe+'">'+i.cb+'</span>':'')+'</span>'+
+    '<span class="ph">'+(i.foto?'<img src="'+i.foto+'" alt="" loading="lazy">':'')+(i.foto&&i.wm?window.__wm:'')+(i.status?'<em>'+i.status+'</em>':'')+(i.cb?'<span class="cb cb-'+i.cabe+'">'+i.cb+'</span>':'')+'</span>'+
     '<span class="tx"><small>'+[i.cod,i.bairro].filter(Boolean).join(' · ')+'</small><b>'+i.nome+'</b><span class="mt">'+i.meta+'</span>'+
     '<span class="pr"><b>'+brl0(i.preco)+'</b>'+(i.ent?'<i>entrada a partir de '+brl0(i.ent)+'</i>':'')+'</span></span></button>'; }).join('');
   $('tdVazio').hidden=r.length>0;
