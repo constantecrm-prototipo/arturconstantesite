@@ -69,6 +69,12 @@ nav .brand-lock{margin-left:0}
 .nv-tg{display:none;width:44px;height:44px;border:1px solid rgba(201,166,107,.45);border-radius:8px;background:rgba(11,13,16,.35);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .nv-tg span{display:block;width:20px;height:2px;background:#e6c887;border-radius:2px;transition:transform .25s,opacity .25s}
 nav.nv-open .nv-tg span:nth-child(1){transform:translateY(7px) rotate(45deg)}nav.nv-open .nv-tg span:nth-child(2){opacity:0}nav.nv-open .nv-tg span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* computador: marca à esquerda, links e botão de ação à direita */
+@media(min-width:981px){
+  nav .brand-lock{order:-1;margin:0}
+  .nv-menu{margin-left:auto;margin-right:0;padding-right:0;border-right:0}
+  .nv-cta{margin-left:14px}
+}
 @media(max-width:980px){
   .nv-tg{display:flex}
   nav .brand-lock{margin-left:auto}
