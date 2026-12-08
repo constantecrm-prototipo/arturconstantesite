@@ -216,7 +216,7 @@ body{padding-top:var(--navh,96px)}
 .im-mapa{margin:0 0 28px}.im-mapa h3{font-family:var(--serif,Georgia,serif);font-size:24px;font-weight:600;color:#0e1a2b;margin:0 0 10px}
 .im-end{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:#38414d;margin:0 0 12px}.im-end small{color:#8b8d93;font-size:12.5px}
 .im-end svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:#0e1a2b;stroke-width:1.8}
-.im-mapa-fr{position:relative;border-radius:12px;overflow:hidden;border:1px solid #e6dfd3;background:#eef0ec;aspect-ratio:16/9;min-height:220px}
+.im-mapa-fr{width:100%;position:relative;border-radius:12px;overflow:hidden;border:1px solid #e6dfd3;background:#eef0ec;aspect-ratio:16/9;min-height:220px}
 .im-mapa-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .im-mapa-fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;background:repeating-linear-gradient(35deg,transparent 0 46px,rgba(14,26,43,.05) 46px 48px),repeating-linear-gradient(-55deg,transparent 0 70px,rgba(14,26,43,.05) 70px 73px),#eef0ec}
 .im-mapa-fb svg{width:40px;height:40px;fill:#c2412d;stroke:#fff;stroke-width:1.2}.im-mapa-fb b{font-size:14px;color:#0e1a2b;font-weight:600;max-width:420px}.im-mapa-fb span{font-size:12.5px;color:#6c6f76}
@@ -750,6 +750,8 @@ body{padding-top:var(--navh,96px)}
 .an-cen button.real b{color:#e6c887;font-size:19px}
 .an-cen button.real i{color:#c9d2de!important;font-weight:600}
 .an-cen-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 10px}
+.an-planta .fluxo em b{display:inline;font-size:inherit;color:inherit}
+@media(max-width:600px){.an-cen-h{flex-direction:column;align-items:flex-start;gap:2px}}
 .an-cen-h b{font-family:var(--serif);font-size:20px;color:#0e1a2b}.an-cen-h span{font-size:12px;color:#14181f}
 .an-cen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 18px}
 .an-cen button{text-align:left;padding:13px 14px;border:1px solid #e3ddd2;border-radius:10px;background:#fff;cursor:pointer;font-family:var(--sans);transition:.2s}
@@ -1495,6 +1497,26 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
 .ag-ok:hover{background:#17283f}.ag-ok:disabled{opacity:.6;cursor:wait}
 .ag-priv{font-size:12.5px;color:#6c6f76;margin:10px 0 0;text-align:center}
 .ag-feito{text-align:center;padding:10px 4px}
+/* barra fixa da ficha no celular */
+.im-barra{display:none}
+@media(max-width:600px){
+  .im-barra{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e6dfd3;box-shadow:0 -6px 18px rgba(14,26,43,.08)}
+  .im-barra>*{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:99px;font:700 15px var(--sans);text-decoration:none;border:0;cursor:pointer}
+  .im-barra svg{width:19px;height:19px}
+  .im-barra-ag{background:#c9a66b;color:#0e1a2b}.im-barra-ag svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .im-barra-zap{background:#1f8f55;color:#fff!important}.im-barra-zap svg{fill:currentColor}
+  .im-topo .im-cod{display:none}
+  #imPainel{overflow:clip}
+  /* textos pequenos dos cards e toques maiores */
+  body .cx-card .tags{gap:6px}
+  body .cx-card .tags span{font-size:11px;padding:5px 9px}
+  body .cx-card .tags .tg-mais{font-size:11px;padding:5px 2px}
+  body .cx-card .cx-cons{font-size:10.5px}
+  body .cx-card .pr small{font-size:11.5px}
+  body .cx-link{padding:10px 0 6px}
+  body footer.ft{line-height:2.3}
+  body footer.ft{padding-bottom:96px}
+}
 .ag-check{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1f8f55;margin-bottom:8px}
 .ag-check svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ag-feito h3{margin:0 0 8px}.ag-q{background:#f6f1e8;border-radius:10px;padding:10px;display:inline-block;min-width:260px}.ag-end{font-size:13px;color:#6c6f76}
@@ -2039,7 +2061,7 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
       </div>
     </aside>
     <div class="cx-results">
-      <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Buscar por nome, construtora ou código" autocomplete="off" aria-label="Buscar por nome, construtora ou código do imóvel"><datalist id="flnomes"></datalist></div>
+      <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Nome, construtora ou código" autocomplete="off" aria-label="Buscar por nome, construtora ou código do imóvel"><datalist id="flnomes"></datalist></div>
       <div class="fl-cabe" id="flcabe">
         <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela. Quanto maior a entrada, menor a renda exigida.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
         <div class="com" hidden><span>Sua análise: imóveis de até <b id="flcabeV"></b><small id="flcabeS"></small></span>
@@ -2998,7 +3020,9 @@ function abrir(card,semHash){
       '</div>'+
       '<div id="imNomeBox"></div>'+
       '<p class="im-aviso">Valores, prazos e condições sujeitos a alteração sem aviso prévio. <b>Simulações são estimativas e não constituem proposta de crédito.</b></p>'+
-    '</div>';
+    '</div>'+
+    '<div class="im-barra"><button type="button" class="im-barra-ag" id="imBarraAg"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agendar visita</button>'+
+      '<a class="im-barra-zap" target="_blank" rel="noopener" href="'+fichaUrl+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.7 15l-1.3 5 5.1-1.3A10 10 0 1 0 12 2z"/></svg>WhatsApp</a></div>';
   plantaFicha(document.getElementById('imPlanta'),raw);
   agendaFicha(document.getElementById('imAgenda'),raw);
   simulador(document.getElementById('imSim'),raw);
@@ -3023,6 +3047,7 @@ function abrir(card,semHash){
       alvo.classList.remove('im-pisca'); void alvo.offsetWidth; alvo.classList.add('im-pisca');
       setTimeout(function(){ var f=sim.querySelector('#imEnt'); if(f&&f.focus) f.focus({preventScroll:true}); },700); }; })();
   document.getElementById('imPdf').onclick=baixarPDF;
+  document.getElementById('imBarraAg').onclick=function(){ document.getElementById('imIrAg').click(); };
   document.getElementById('imIrAg').onclick=function(){ var b=document.querySelector('#imAgenda .im-box'); if(!b) return; b.scrollIntoView({behavior:'smooth',block:'start'}); b.classList.remove('im-pisca'); void b.offsetWidth; b.classList.add('im-pisca'); };
   rolagem=scrollY; fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden';
   if(!semHash){ try{ history.pushState({im:slug(raw.nome)},'','#imovel-'+slug(raw.nome)); }catch(e){} }
