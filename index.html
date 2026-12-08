@@ -1450,6 +1450,48 @@ body.modal-aberto .zap-float{display:none}
 @media(max-width:640px){.im-planta .fluxo{grid-template-columns:1fr}}
 /* pagamento na planta: bloco azul destacado */
 .im-adm .pl-bar i.b{white-space:nowrap}
+.im-titbts{flex:none;display:flex;flex-direction:column}.im-titbts .im-irsim{width:100%}
+@media(max-width:600px){.im-titbts{width:100%;flex-direction:row;gap:8px}.im-titbts .im-irsim{flex:1;margin-top:0}}
+.im-irag{background:#c9a66b;color:#0e1a2b;margin-top:8px}.im-irag:hover{background:#d8b77c}.im-irag small{color:#3b3222}
+.im-irag svg{background:rgba(14,26,43,.12);stroke:#0e1a2b}
+.im-agenda{border:1px solid #e6dfd3;background:#fffdf9}
+.im-agenda h3{margin:0 0 2px}
+.ag-grade{display:flex;align-items:flex-start;gap:6px;margin-top:14px}
+.ag-nav{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#f1ebe0;color:#0e1a2b;cursor:pointer;display:grid;place-items:center;margin-top:4px}
+.ag-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ag-nav:disabled{opacity:.35;cursor:default}
+.ag-cols{flex:1;display:grid;gap:6px;min-width:0}
+.ag-col{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.ag-dia{padding:2px 0 6px}.ag-dia b{display:block;font-size:14px;color:#0e1a2b}.ag-dia small{font-size:12px;color:#6c6f76}
+.ag-h{height:38px;border-radius:99px;border:1.5px solid #e2d6bf;background:#f8f2e6;color:#0e1a2b;font:600 14px var(--sans);cursor:pointer;display:grid;place-items:center;transition:.15s}
+button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
+.ag-h.on{background:#0e1a2b;border-color:#0e1a2b;color:#fff}
+.ag-h.ag-x{border-color:transparent;background:none;color:#b9b3a8;cursor:default}
+.ag-h.ag-load{border-color:transparent;background:linear-gradient(90deg,#f3eee5 25%,#ebe4d6 50%,#f3eee5 75%);background-size:200% 100%;animation:agLoad 1.2s infinite linear}
+@keyframes agLoad{to{background-position:-200% 0}}
+.ag-form{margin-top:16px;border-top:1px solid #ece5d8;padding-top:16px}
+.ag-sel{display:flex;align-items:center;gap:12px;background:#f6f1e8;border-radius:10px;padding:12px 14px}
+.ag-sel svg{flex:none;width:22px;height:22px;fill:none;stroke:#b08d57;stroke-width:2;stroke-linecap:round}
+.ag-sel div{flex:1}.ag-sel b{display:block;color:#0e1a2b;font-size:15px}.ag-sel span{font-size:13px;color:#5b6470}
+.ag-mudar{border:0;background:none;color:#8a6a35;font:600 13px var(--sans);cursor:pointer;text-decoration:underline}
+.ag-campos{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:14px}
+.ag-campos label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#0e1a2b}
+.ag-campos label:first-child{grid-column:1/-1}
+.ag-campos input{height:44px;border:1.5px solid #e2ddd3;border-radius:10px;padding:0 12px;font:15px var(--sans);color:#0e1a2b;background:#fff}
+.ag-campos input:focus{outline:none;border-color:#b08d57}
+.ag-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ag-erro{color:#c0392b;font-size:13.5px;font-weight:600;margin:10px 0 0}
+.ag-ok{width:100%;margin-top:14px;height:50px;border:0;border-radius:99px;background:#0e1a2b;color:#fff;font:700 15px var(--sans);cursor:pointer}
+.ag-ok:hover{background:#17283f}.ag-ok:disabled{opacity:.6;cursor:wait}
+.ag-priv{font-size:12.5px;color:#6c6f76;margin:10px 0 0;text-align:center}
+.ag-feito{text-align:center;padding:10px 4px}
+.ag-check{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1f8f55;margin-bottom:8px}
+.ag-check svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ag-feito h3{margin:0 0 8px}.ag-q{background:#f6f1e8;border-radius:10px;padding:10px;display:inline-block;min-width:260px}.ag-end{font-size:13px;color:#6c6f76}
+.ag-fbts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.ag-fbts a{padding:11px 18px;border-radius:99px;font:600 14px var(--sans);text-decoration:none}
+.ag-gcal{background:#0e1a2b;color:#fff}.ag-zap{border:1.5px solid #c9a66b;color:#0e1a2b}
+@media(max-width:600px){.ag-campos{grid-template-columns:1fr}.ag-h{height:36px;font-size:13px}.ag-grade{gap:4px}.ag-nav{width:30px;height:30px}}
 .im-box.im-planta{background:radial-gradient(110% 90% at 0 0,#2a6bc4 0,rgba(42,107,196,0) 55%),linear-gradient(150deg,#0f2f63 0%,#14407f 55%,#0d2550 100%);border:1px solid #2b5fa8;color:#dce7f6;box-shadow:0 18px 40px rgba(13,37,80,.3)}
 .im-planta .pl-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .im-planta h3{color:#fff!important;margin:0!important}
@@ -2546,8 +2588,12 @@ window.areaTxt=function(a,b){ a=+a||0; b=+b||0; if(!a) return ''; return b>a?'De
    Para trocar de planilha, mude só o ID abaixo. A planilha precisa estar como
    "Qualquer pessoa com o link: Leitor" e ter a aba "Imoveis".               */
 var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Imoveis', CACHE_IMOVEIS='ac_imoveis_v1';
-/* Endereço do App da Web do script "Fotos do site": com ele, as fotos das pastas do Drive aparecem no site na hora */
-var FOTOS_API='';
+/* Endereço do App da Web do script "Fotos do site" (termina em /exec). Com ele:
+   - as fotos das pastas do Drive aparecem no site na hora;
+   - o agendamento de visitas mostra só os horários livres da sua agenda e confirma por e-mail.
+   Sem ele, o agendamento manda o pedido pelo WhatsApp. */
+var APP_WEB='';
+var FOTOS_API=APP_WEB;
 (function(){
   var grid=document.querySelector('.cx-opp-body .cx-cards'); if(!grid) return;
   /* fotos que já estão embutidas no site (usadas quando a planilha não tem foto) */
@@ -2919,7 +2965,8 @@ function abrir(card,semHash){
       '<div class="im-topo"><div class="im-local">'+[im.tipo,im.bairro].filter(Boolean).join(' · ')+'<span class="im-cod">Código '+im.codigo+'</span></div>'+
       '<button type="button" class="im-share-top" id="imShareTop"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><i>Compartilhar</i></button></div>'+
       '<div class="im-titrow"><h2 id="imTitulo">'+im.nome+'</h2>'+
-      '<button type="button" class="im-irsim" id="imIrSim"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Simular o financiamento<small>deste imóvel</small></span></button></div>'+
+      '<div class="im-titbts"><button type="button" class="im-irsim" id="imIrSim"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Simular o financiamento<small>deste imóvel</small></span></button>'+
+      '<button type="button" class="im-irsim im-irag" id="imIrAg"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg><span>Agendar visita<small>escolha dia e horário</small></span></button></div></div>'+
       '<div class="im-precos"><div class="im-preco"><small>'+(im.precoMax>im.preco?'Valor a partir de':'Valor do imóvel')+'</small>'+brl0(im.preco)+(im.precoMax>im.preco?'<i class="im-ate">até '+brl0(im.precoMax)+'</i>':'')+'</div>'+
         (im.ent?'<div class="im-ent"><small>'+(im.entrega?'Sinal (10%)':'Entrada a partir de')+'</small><b>'+brl0(im.ent)+'</b></div>':'')+(im.entrega?'<div class="im-ent"><small>Entrega das chaves</small><b>'+window.__entregaTxt(im.entrega)+'</b></div>':'')+'</div>'+
       '<dl class="im-dados">'+
@@ -2929,6 +2976,7 @@ function abrir(card,semHash){
       '<p class="im-resumo">'+(im.resumo||resumoPadrao(im))+'</p>'+
       (im.tags.length?'<ul class="im-caracts">'+im.tags.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'')+
       localBox(raw)+
+      '<div id="imAgenda"></div>'+
       '<div id="imPlanta"></div>'+
       '<div id="imSim"></div>'+
       '<div id="imShort"></div>'+
@@ -2942,6 +2990,7 @@ function abrir(card,semHash){
       '<p class="im-aviso">Valores, prazos e condições sujeitos a alteração sem aviso prévio. <b>Simulações são estimativas e não constituem proposta de crédito.</b></p>'+
     '</div>';
   plantaFicha(document.getElementById('imPlanta'),raw);
+  agendaFicha(document.getElementById('imAgenda'),raw);
   simulador(document.getElementById('imSim'),raw);
   if(raw.shortStay) shortStay(document.getElementById('imShort'),raw);
   calculadora(document.getElementById('imCustos'),raw.preco);
@@ -2964,6 +3013,7 @@ function abrir(card,semHash){
       alvo.classList.remove('im-pisca'); void alvo.offsetWidth; alvo.classList.add('im-pisca');
       setTimeout(function(){ var f=sim.querySelector('#imEnt'); if(f&&f.focus) f.focus({preventScroll:true}); },700); }; })();
   document.getElementById('imPdf').onclick=baixarPDF;
+  document.getElementById('imIrAg').onclick=function(){ var b=document.querySelector('#imAgenda .im-box'); if(!b) return; b.scrollIntoView({behavior:'smooth',block:'start'}); b.classList.remove('im-pisca'); void b.offsetWidth; b.classList.add('im-pisca'); };
   rolagem=scrollY; fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden';
   if(!semHash){ try{ history.pushState({im:slug(raw.nome)},'','#imovel-'+slug(raw.nome)); }catch(e){} }
   document.getElementById('imFechar').focus();
@@ -3023,6 +3073,93 @@ function plantaFicha(alvo,im){
     '<p class="nota">Valores estimados com mensais iguais e correção pelo INCC (≈ 5% ao ano) sobre o saldo. A distribuição final é combinada com a construtora.</p></div>';
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
+
+/* ---------- agendamento de visitas (12h às 17h, a partir de amanhã) ---------- */
+var AG_HORAS=[12,13,14,15,16], AG_DIAS=21, agCache=null, agCacheEm=0;
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function agYmd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function agDias(){ var out=[], h=new Date(); h.setHours(12,0,0,0); for(var k=1;k<=AG_DIAS;k++){ var d=new Date(h.getTime()+k*86400000); out.push(d); } return out; }
+var AG_SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], AG_SEML=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'], AG_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function agQuando(d,h){ return AG_SEML[d.getDay()].replace(/^./,function(c){return c.toUpperCase();})+', '+d.getDate()+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][d.getMonth()]+' às '+String(h).padStart(2,'0')+':00'; }
+function agendaFicha(alvo,im){
+  var dias=agDias(), pag=0, sel=null, livres=null, carregando=!!APP_WEB;
+  var porTela=function(){ return window.matchMedia&&matchMedia('(max-width:600px)').matches?3:5; };
+  alvo.innerHTML='<div class="im-box im-agenda"><div class="ag-hd"><div><h3>Agende sua visita</h3><p class="sub">Todos os dias, das 12h às 17h. Escolha o melhor horário para conhecer o '+esc(im.nome)+'.</p></div></div>'+
+    '<div class="ag-grade"><button type="button" class="ag-nav" data-d="-1" aria-label="Dias anteriores"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ag-cols"></div><button type="button" class="ag-nav" data-d="1" aria-label="Próximos dias"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>'+
+    '<div class="ag-form" hidden></div></div>';
+  var cols=alvo.querySelector('.ag-cols'), form=alvo.querySelector('.ag-form');
+  function livre(d,h){ if(!APP_WEB) return true; if(!livres) return null; var l=livres[agYmd(d)]; return !!(l&&l.indexOf(h)>=0); }
+  function grade(){
+    var n=porTela(), max=Math.ceil(dias.length/n)-1; pag=Math.max(0,Math.min(pag,max));
+    alvo.querySelector('[data-d="-1"]').disabled=pag===0; alvo.querySelector('[data-d="1"]').disabled=pag>=max;
+    cols.style.gridTemplateColumns='repeat('+n+',1fr)';
+    cols.innerHTML=dias.slice(pag*n,pag*n+n).map(function(d){ var y=agYmd(d);
+      return '<div class="ag-col"><div class="ag-dia"><b>'+AG_SEM[d.getDay()]+'</b><small>'+d.getDate()+' '+AG_MES[d.getMonth()]+'</small></div>'+
+        AG_HORAS.map(function(h){ var st=livre(d,h);
+          if(st===null) return '<span class="ag-h ag-load"></span>';
+          if(!st) return '<span class="ag-h ag-x">–</span>';
+          var on=sel&&sel.y===y&&sel.h===h; return '<button type="button" class="ag-h'+(on?' on':'')+'" data-y="'+y+'" data-h="'+h+'" aria-pressed="'+on+'">'+String(h).padStart(2,'0')+':00</button>'; }).join('')+'</div>'; }).join('');
+    [].forEach.call(cols.querySelectorAll('button.ag-h'),function(b){ b.onclick=function(){ var d=dias.filter(function(x){ return agYmd(x)===b.dataset.y; })[0]; sel={y:b.dataset.y,h:+b.dataset.h,d:d}; grade(); abrirForm(); }; });
+  }
+  [].forEach.call(alvo.querySelectorAll('.ag-nav'),function(b){ b.onclick=function(){ pag+=+b.dataset.d; grade(); }; });
+  function abrirForm(){
+    var nm=window.__nomeCli?window.__nomeCli():'', dd={}; try{ dd=JSON.parse(localStorage.getItem('ac_visita')||'{}')||{}; }catch(e){}
+    form.hidden=false;
+    form.innerHTML='<div class="ag-sel"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><b>'+agQuando(sel.d,sel.h)+'</b><span>'+esc(im.nome)+(im.codigo?' · '+esc(im.codigo):'')+'</span></div><button type="button" class="ag-mudar">Mudar horário</button></div>'+
+      '<div class="ag-campos"><label>Nome completo<input id="agNome" type="text" autocomplete="name" value="'+esc(dd.nome||nm)+'"></label>'+
+      '<label>WhatsApp<input id="agZap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" value="'+esc(dd.zap||'')+'"></label>'+
+      '<label>E-mail<input id="agEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="'+esc(dd.email||'')+'"></label>'+
+      '<input id="agSite" type="text" tabindex="-1" autocomplete="off" class="ag-hp" aria-hidden="true"></div>'+
+      '<p class="ag-erro" hidden></p>'+
+      '<button type="button" class="ag-ok" id="agOk">Confirmar agendamento</button>'+
+      '<p class="ag-priv">Você recebe a confirmação por e-mail e, no dia, o Artur confirma com você pelo WhatsApp. Seus dados são usados só para esta visita.</p>';
+    var zap=form.querySelector('#agZap');
+    zap.addEventListener('input',function(){ var n=zap.value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11); zap.value=n.length>6?'('+n.slice(0,2)+') '+n.slice(2,n.length>10?7:6)+'-'+n.slice(n.length>10?7:6):n.length>2?'('+n.slice(0,2)+') '+n.slice(2):n; });
+    form.querySelector('.ag-mudar').onclick=function(){ sel=null; form.hidden=true; grade(); alvo.querySelector('.ag-grade').scrollIntoView({behavior:'smooth',block:'center'}); };
+    form.querySelector('#agOk').onclick=enviar;
+    [].forEach.call(form.querySelectorAll('.ag-campos input'),function(x){ x.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); enviar(); } }); });
+    setTimeout(function(){ form.scrollIntoView({behavior:'smooth',block:'center'}); var f=form.querySelector('#agNome'); if(f&&!f.value) f.focus({preventScroll:true}); },60);
+  }
+  function enviar(){
+    var g=function(id){ return form.querySelector('#'+id); }, nome=g('agNome').value.trim(), zap=g('agZap').value.replace(/\D/g,''), email=g('agEmail').value.trim(), er=form.querySelector('.ag-erro');
+    var falha=function(m,el){ er.textContent=m; er.hidden=false; if(el) el.focus(); };
+    if(nome.length<3) return falha('Informe seu nome.',g('agNome'));
+    if(zap.length<10) return falha('Informe seu WhatsApp com DDD.',g('agZap'));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return falha('Informe um e-mail válido para receber a confirmação.',g('agEmail'));
+    er.hidden=true; try{ localStorage.setItem('ac_visita',JSON.stringify({nome:nome,zap:g('agZap').value,email:email})); }catch(e){} if(window.__setNome) window.__setNome(nome);
+    var quando=agQuando(sel.d,sel.h);
+    if(!APP_WEB){ /* sem o App da Web: o pedido vai pelo WhatsApp */
+      var msg='Olá, Artur! Quero agendar uma visita ao '+im.nome+(im.codigo?' (código '+im.codigo+')':'')+' em '+quando.toLowerCase().replace(/^./,function(c){return c.toUpperCase();})+'.\nNome: '+nome+'\nWhatsApp: '+g('agZap').value+'\nE-mail: '+email;
+      window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');
+      return feito('Falta só enviar a mensagem','Abrimos o WhatsApp com o seu pedido de visita pronto. É só tocar em enviar que o Artur confirma o horário com você.');
+    }
+    var bt=g('agOk'); bt.disabled=true; bt.textContent='Agendando…';
+    fetch(APP_WEB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'agendar',nome:nome,whatsapp:zap,email:email,codigo:im.codigo||'',imovel:im.nome,dia:sel.y,hora:sel.h,site:g('agSite').value})})
+      .then(function(r){ return r.json(); }).then(function(r){
+        if(r&&r.ok){ agCache=null; return feito('Visita agendada!','Enviamos a confirmação para <b>'+esc(email)+'</b>. No dia, o Artur fala com você pelo WhatsApp para confirmar.'+(r.endereco?'<br><span class="ag-end">'+esc(r.endereco)+'</span>':'')); }
+        bt.disabled=false; bt.textContent='Confirmar agendamento';
+        if(r&&r.erro==='ocupado'){ falha('Esse horário acabou de ser reservado. Escolha outro, por favor.'); sel=null; carregar(true); return; }
+        if(r&&r.erro==='limite') return falha('Você já tem visitas agendadas. Para marcar mais, fale com o Artur pelo WhatsApp.');
+        falha('Confira seus dados e tente de novo.');
+      }).catch(function(){ bt.disabled=false; bt.textContent='Confirmar agendamento'; falha('Não consegui agendar agora. Tente de novo ou fale com o Artur pelo WhatsApp.'); });
+  }
+  function feito(t,m){
+    var ini=sel.y.replace(/-/g,'')+'T'+String(sel.h).padStart(2,'0')+'0000', fim=sel.y.replace(/-/g,'')+'T'+String(sel.h+1).padStart(2,'0')+'0000';
+    var gcal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Visita · '+im.nome)+'&dates='+ini+'/'+fim+'&ctz=America/Sao_Paulo&details='+encodeURIComponent('Visita com o corretor Artur Constante. WhatsApp +55 21 97255-8848')+(im.endereco?'&location='+encodeURIComponent(im.endereco):'');
+    alvo.querySelector('.im-agenda').innerHTML='<div class="ag-feito"><span class="ag-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>'+t+'</h3><p class="ag-q"><b>'+agQuando(sel.d,sel.h)+'</b><br>'+esc(im.nome)+'</p><p>'+m+'</p>'+
+      '<div class="ag-fbts"><a class="ag-gcal" href="'+gcal+'" target="_blank" rel="noopener">Adicionar à minha agenda</a><a class="ag-zap" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noopener">Falar com o Artur</a></div></div>';
+  }
+  function carregar(forca){
+    if(!APP_WEB){ grade(); return; }
+    if(!forca&&agCache&&Date.now()-agCacheEm<120000){ livres=agCache; grade(); return; }
+    livres=null; grade();
+    fetch(APP_WEB+'?acao=horarios&_='+Date.now()).then(function(r){ return r.json(); }).then(function(r){ if(!r||!r.dias) throw 0; agCache=livres=r.dias; agCacheEm=Date.now();
+      var n=porTela(), k=0; while(k<dias.length&&!(livres[agYmd(dias[k])]||[]).length) k++; if(!sel) pag=Math.floor(Math.min(k,dias.length-1)/n); grade(); })
+      .catch(function(){ APP_WEB_FALHOU=true; livres={}; dias.forEach(function(d){ livres[agYmd(d)]=AG_HORAS.slice(); }); grade(); });
+  }
+  carregar();
+}
+var APP_WEB_FALHOU=false;
 
 /* ---------- obra por administração: tudo quitado até as chaves, sem financiamento ---------- */
 function admFicha(alvo,im){
