@@ -1481,6 +1481,9 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
 .ag-campos input{height:44px;border:1.5px solid #e2ddd3;border-radius:10px;padding:0 12px;font:15px var(--sans);color:#0e1a2b;background:#fff}
 .ag-campos input:focus{outline:none;border-color:#b08d57}
 .ag-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ag-aviso{display:flex;gap:10px;align-items:flex-start;background:#fdecea;border:1.5px solid #e74c3c;border-radius:10px;padding:11px 13px;margin-top:14px;font-size:13.5px;line-height:1.45;color:#b42318}
+.ag-aviso svg{flex:none;width:20px;height:20px;fill:none;stroke:#c0392b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.ag-verm{color:#c0392b}
 .ag-erro{color:#c0392b;font-size:13.5px;font-weight:600;margin:10px 0 0}
 .ag-ok{width:100%;margin-top:14px;height:50px;border:0;border-radius:99px;background:#0e1a2b;color:#fff;font:700 15px var(--sans);cursor:pointer}
 .ag-ok:hover{background:#17283f}.ag-ok:disabled{opacity:.6;cursor:wait}
@@ -3075,17 +3078,20 @@ function plantaFicha(alvo,im){
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
 
-/* ---------- agendamento de visitas (12h às 17h, a partir de amanhã) ---------- */
-var AG_HORAS=[12,13,14,15,16], AG_DIAS=21, agCache=null, agCacheEm=0;
+/* ---------- agendamento de visitas (10h, 12h, 14h e 16h, a partir de amanhã) ---------- */
+var AG_HORAS=[10,12,14,16], AG_DIAS=21, AG_DIAS_FDS=12, agCache=null, agCacheEm=0;
+/* Centro e Zona Sul: visitas todos os dias. Demais bairros (Barra, Recreio, Zona Norte, Zona Oeste...): só sábado e domingo. */
+var AG_BAIRROS_TODO_DIA=/^(centro|lapa|santo cristo|sa[uú]de|gamboa|cidade nova|santa teresa|catumbi|est[aá]cio|rio comprido|cinel[aâ]ndia|pra[cç]a mau[aá]|porto maravilha|flamengo|gl[oó]ria|catete|laranjeiras|cosme velho|botafogo|urca|humait[aá]|jardim bot[aâ]nico|lagoa|g[aá]vea|leblon|ipanema|copacabana|leme|s[aã]o conrado|vidigal)\b/i;
+function agSoFds(bairro){ bairro=String(bairro||'').trim(); return !!bairro&&!AG_BAIRROS_TODO_DIA.test(bairro); }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function agYmd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function agDias(){ var out=[], h=new Date(); h.setHours(12,0,0,0); for(var k=1;k<=AG_DIAS;k++){ var d=new Date(h.getTime()+k*86400000); out.push(d); } return out; }
+function agDias(soFds){ var out=[], h=new Date(); h.setHours(12,0,0,0); for(var k=1;k<=60&&out.length<(soFds?AG_DIAS_FDS:AG_DIAS);k++){ var d=new Date(h.getTime()+k*86400000); if(!soFds||d.getDay()===0||d.getDay()===6) out.push(d); } return out; }
 var AG_SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], AG_SEML=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'], AG_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function agQuando(d,h){ return AG_SEML[d.getDay()].replace(/^./,function(c){return c.toUpperCase();})+', '+d.getDate()+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][d.getMonth()]+' às '+String(h).padStart(2,'0')+':00'; }
 function agendaFicha(alvo,im){
-  var dias=agDias(), pag=0, sel=null, livres=null, carregando=!!APP_WEB;
+  var soFds=agSoFds(im.bairro), dias=agDias(soFds), pag=0, sel=null, livres=null, carregando=!!APP_WEB;
   var porTela=function(){ return window.matchMedia&&matchMedia('(max-width:600px)').matches?3:5; };
-  alvo.innerHTML='<div class="im-box im-agenda"><div class="ag-hd"><div><h3>Agende sua visita</h3><p class="sub">Todos os dias, das 12h às 17h. Escolha o melhor horário para conhecer o '+esc(im.nome)+'.</p></div></div>'+
+  alvo.innerHTML='<div class="im-box im-agenda"><div class="ag-hd"><div><h3>Agende sua visita</h3><p class="sub">'+(soFds?'Visitas em '+esc(im.bairro)+' aos <b>sábados e domingos</b>':'Visitas <b>todos os dias</b>')+', às 10h, 12h, 14h ou 16h (1 hora cada). Escolha o melhor horário para conhecer o '+esc(im.nome)+'.</p></div></div>'+
     '<div class="ag-grade"><button type="button" class="ag-nav" data-d="-1" aria-label="Dias anteriores"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ag-cols"></div><button type="button" class="ag-nav" data-d="1" aria-label="Próximos dias"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>'+
     '<div class="ag-form" hidden></div></div>';
   var cols=alvo.querySelector('.ag-cols'), form=alvo.querySelector('.ag-form');
@@ -3112,8 +3118,9 @@ function agendaFicha(alvo,im){
       '<label>E-mail<input id="agEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="'+esc(dd.email||'')+'"></label>'+
       '<input id="agSite" type="text" tabindex="-1" autocomplete="off" class="ag-hp" aria-hidden="true"></div>'+
       '<p class="ag-erro" hidden></p>'+
+      '<div class="ag-aviso"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></svg><span><b>Importante:</b> sua visita será confirmada por <b>e-mail</b> e pelo <b>WhatsApp</b>. Confira se os seus dados estão corretos: <b>sem os dados certos e sem a sua confirmação, a visita será cancelada.</b></span></div>'+
       '<button type="button" class="ag-ok" id="agOk">Confirmar agendamento</button>'+
-      '<p class="ag-priv">Você recebe a confirmação por e-mail e, no dia, o Artur confirma com você pelo WhatsApp. Seus dados são usados só para esta visita.</p>';
+      '<p class="ag-priv">Seus dados são usados só para esta visita.</p>';
     var zap=form.querySelector('#agZap');
     zap.addEventListener('input',function(){ var n=zap.value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11); zap.value=n.length>6?'('+n.slice(0,2)+') '+n.slice(2,n.length>10?7:6)+'-'+n.slice(n.length>10?7:6):n.length>2?'('+n.slice(0,2)+') '+n.slice(2):n; });
     form.querySelector('.ag-mudar').onclick=function(){ sel=null; form.hidden=true; grade(); alvo.querySelector('.ag-grade').scrollIntoView({behavior:'smooth',block:'center'}); };
@@ -3132,20 +3139,21 @@ function agendaFicha(alvo,im){
     if(!APP_WEB){ /* sem o App da Web: o pedido vai pelo WhatsApp */
       var msg='Olá, Artur! Quero agendar uma visita ao '+im.nome+(im.codigo?' (código '+im.codigo+')':'')+' em '+quando.toLowerCase().replace(/^./,function(c){return c.toUpperCase();})+'.\nNome: '+nome+'\nWhatsApp: '+g('agZap').value+'\nE-mail: '+email;
       window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');
-      return feito('Falta só enviar a mensagem','Abrimos o WhatsApp com o seu pedido de visita pronto. É só tocar em enviar que o Artur confirma o horário com você.');
+      return feito('Falta só enviar a mensagem','Abrimos o WhatsApp com o seu pedido de visita pronto. Toque em enviar: o Artur confirma o horário com você pelo WhatsApp e por e-mail.<br><b class="ag-verm">Sem a sua confirmação, a visita será cancelada.</b>');
     }
     var bt=g('agOk'); bt.disabled=true; bt.textContent='Agendando…';
     fetch(APP_WEB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'agendar',nome:nome,whatsapp:zap,email:email,codigo:im.codigo||'',imovel:im.nome,dia:sel.y,hora:sel.h,site:g('agSite').value})})
       .then(function(r){ return r.json(); }).then(function(r){
-        if(r&&r.ok){ agCache=null; return feito('Visita agendada!','Enviamos a confirmação para <b>'+esc(email)+'</b>. No dia, o Artur fala com você pelo WhatsApp para confirmar.'+(r.endereco?'<br><span class="ag-end">'+esc(r.endereco)+'</span>':'')); }
+        if(r&&r.ok){ agCache=null; return feito('Visita agendada!','Enviamos a confirmação para <b>'+esc(email)+'</b>. <b>Abra o e-mail e clique em "Confirmar presença"</b>. No dia, o Artur também confirma com você pelo WhatsApp.<br><b class="ag-verm">Sem a sua confirmação, a visita será cancelada.</b>'+(r.endereco?'<br><span class="ag-end">'+esc(r.endereco)+'</span>':'')); }
         bt.disabled=false; bt.textContent='Confirmar agendamento';
         if(r&&r.erro==='ocupado'){ falha('Esse horário acabou de ser reservado. Escolha outro, por favor.'); sel=null; carregar(true); return; }
+        if(r&&r.erro==='dia') return falha('Para este bairro as visitas são só aos sábados e domingos. Escolha outro dia, por favor.');
         if(r&&r.erro==='limite') return falha('Você já tem visitas agendadas. Para marcar mais, fale com o Artur pelo WhatsApp.');
         falha('Confira seus dados e tente de novo.');
       }).catch(function(){ bt.disabled=false; bt.textContent='Confirmar agendamento'; falha('Não consegui agendar agora. Tente de novo ou fale com o Artur pelo WhatsApp.'); });
   }
   function feito(t,m){
-    var ini=sel.y.replace(/-/g,'')+'T'+String(sel.h).padStart(2,'0')+'0000', fim=sel.y.replace(/-/g,'')+'T'+String(sel.h+1).padStart(2,'0')+'0000';
+    var ini=sel.y.replace(/-/g,'')+'T'+String(sel.h).padStart(2,'0')+'0000', fim=sel.y.replace(/-/g,'')+'T'+String(sel.h+1).padStart(2,'0')+'0000'; /* visita de 1 hora */
     var gcal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Visita · '+im.nome)+'&dates='+ini+'/'+fim+'&ctz=America/Sao_Paulo&details='+encodeURIComponent('Visita com o corretor Artur Constante. WhatsApp +55 21 97255-8848')+(im.endereco?'&location='+encodeURIComponent(im.endereco):'');
     alvo.querySelector('.im-agenda').innerHTML='<div class="ag-feito"><span class="ag-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>'+t+'</h3><p class="ag-q"><b>'+agQuando(sel.d,sel.h)+'</b><br>'+esc(im.nome)+'</p><p>'+m+'</p>'+
       '<div class="ag-fbts"><a class="ag-gcal" href="'+gcal+'" target="_blank" rel="noopener">Adicionar à minha agenda</a><a class="ag-zap" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noopener">Falar com o Artur</a></div></div>';
