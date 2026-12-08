@@ -39,6 +39,14 @@ nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:spac
   background:linear-gradient(to bottom,rgba(0,0,0,.65),transparent);transition:background .3s}
 nav.solid{background:rgba(11,13,16,.88);backdrop-filter:blur(10px)}
 .brand-lock{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;margin-left:auto}
+.wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;color:#fff;opacity:.62;pointer-events:none;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.35);white-space:nowrap}
+.wm-ac{display:flex;align-items:baseline;font-family:var(--serif);font-size:54px;line-height:1}.wm-ac i{font-style:normal}.wm-ac i+i{margin-left:-.16em}
+.wm-sep{width:1.5px;height:56px;background:#fff}
+.wm-tx{display:flex;flex-direction:column;font-family:var(--serif);font-size:26px;line-height:1.1}
+.wm-tx small{font-family:var(--sans);font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;margin-top:5px}
+.wm-tx em{font-style:normal;font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;margin-top:6px;padding:3px 8px;border:1px solid #fff;border-radius:3px;align-self:flex-start}
+.cx-card .ph .wm{transform:translate(-50%,-50%) scale(.5)}
+@media(max-width:520px){.im-galeria .wm{transform:translate(-50%,-50%) scale(.62)}}
 .brand-ac{display:flex;align-items:baseline;font-family:var(--serif);font-weight:400;font-size:50px;line-height:1;color:#c9a66b;letter-spacing:0}
 .brand-ac i{font-style:normal}
 .brand-ac i+i{margin-left:-.16em}
@@ -2506,6 +2514,7 @@ document.getElementById('y').textContent=new Date().getFullYear();
 window.__nomeCli=function(){ try{ var n=localStorage.getItem('ac_nome'); if(n) return n; var a=JSON.parse(localStorage.getItem('ac_analise')||'null'); if(a&&a.nome&&String(a.nome).trim()) return window.__setNome(a.nome); }catch(e){} return ''; };
 window.__setNome=function(n){ n=String(n||'').trim().split(/\s+/)[0]||''; n=n?n.charAt(0).toUpperCase()+n.slice(1):''; try{ if(n) localStorage.setItem('ac_nome',n); else localStorage.removeItem('ac_nome'); }catch(e){} return n; };
 window.__arq=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,''); };
+window.__wm='<div class="wm" aria-hidden="true"><span class="wm-ac"><i>A</i><i>C</i></span><span class="wm-sep"></span><span class="wm-tx">Artur Constante<small>Corretor de Imóveis</small><em>CRECI/RJ 58.783</em></span></div>';
 window.PLANTA_SINAL=0.10; window.PLANTA_ARREC=0.30; window.PLANTA_INCC=5;
 window.__entregaData=function(t){ t=String(t||'').trim().toLowerCase(); if(!t) return null;
   var MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12}, m;
@@ -2574,8 +2583,8 @@ var PLANILHA_ID='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ', PLANILHA_ABA='Im
     var dd=function(k,v){ return v?' data-'+k+'="'+esc(v)+'"':''; };
     return '<a class="cx-card rv in" href="#contato" data-codigo="'+esc(cod)+'" data-tipo="'+esc(tipo)+'"'+dd('bairro',o.bairro)+dd('endereco',o.endereco)+dd('status',o.situacao)+dd('area',area||'')+dd('preco-max',precoMax>preco?precoMax:'')+dd('area-max',areaMax>area?areaMax:'')+
       dd('suites',num(o.suites)||'')+dd('banheiros',num(o.banheiros)||'')+dd('vagas',o.vagas!==''&&o.vagas!=null?String(num(o.vagas)):'')+
-      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('construtora',(o.construtora||o.incorporadora||'').trim())+dd('desc',desc)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
-      '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+(cod?'<span class="cx-cod">'+esc(cod)+'</span>':'')+'</div>'+
+      dd('condominio',num(o.condominio)?brl0(num(o.condominio)):'')+dd('iptu',num(o.iptu)?brl0(num(o.iptu)):'')+dd('resumo',o.resumo)+dd('ss',semSS?'nao':'')+dd('marca',!/^n/i.test(String(o.marca_dagua||'').trim())?'sim':'')+dd('construtora',(o.construtora||o.incorporadora||'').trim())+dd('desc',desc)+dd('fotos',extras.join('|'))+dd('entrega',window.__entregaTxt(entr))+dd('arrecadacao',arr?Math.round(window.__arrec(arr)*100):'')+'>'+
+      '<div class="ph"><img alt="'+esc(o.nome)+'" src="'+esc(foto)+'" loading="lazy">'+(!/^n/i.test(String(o.marca_dagua||'').trim())&&foto&&!/^data:/.test(foto)?window.__wm:'')+(o.situacao?'<span class="bd">'+esc(o.situacao)+'</span>':'')+(entr&&window.__entregaTxt(entr)?'<span class="et">Entrega '+window.__entregaTxt(entr)+'</span>':'')+(cod?'<span class="cx-cod">'+esc(cod)+'</span>':'')+'</div>'+
       '<div class="tx">'+((o.construtora||o.incorporadora||'').trim()?'<small class="cx-cons">'+esc((o.construtora||o.incorporadora).trim())+'</small>':'')+'<h3>'+esc(o.nome)+'</h3><div class="meta">'+(area?'<span>'+SVG_AREA+window.areaTxt(area,areaMax)+'</span>':'')+(area&&quartosTxt?'<u></u>':'')+(quartosTxt?'<span>'+SVG_Q+quartosTxt+'</span>':'')+'</div>'+
       '<div class="pr"><div>'+(precoMax>preco?'<em class="pr-de">A partir de</em><span class="pr-l"><b>'+brl0(preco)+'</b><em class="pr-ate">até '+brl0(precoMax)+'</em></span>':'<b>'+brl0(preco)+'</b>')+'<small>'+(entr?'Sinal (10%) de ':'Entrada a partir de ')+brl0(ent)+'</small></div><span class="go">'+SVG_GO+'</span></div>'+
       '<div class="tags">'+tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+(tags.length>3?'<i class="tg-mais">+'+(tags.length-3)+'</i>':'')+'</div></div></a>';
@@ -2854,7 +2863,7 @@ function ler(card){
     card:card, codigo:d.codigo||slug(card.querySelector('h3').textContent).toUpperCase(), nome:card.querySelector('h3').textContent.trim(), foto:card.querySelector('.ph img').src,
     preco:num(card.querySelector('.pr b').textContent), ent:num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()),
     area:+d.area||num(a), precoMax:+d.precoMax||0, areaMax:+d.areaMax||0, quartos:q, tipo:d.tipo||'', bairro:d.bairro||'', status:d.status||(card.querySelector('.bd')||{}).textContent||'',
-    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, desc:d.desc||'', construtora:d.construtora||'', shortStay:d.ss!=='nao',
+    entrega:d.entrega||'', arrec:d.arrecadacao||'', fotos:(d.fotos||'').split('|').filter(Boolean), suites:d.suites||'', endereco:d.endereco||'', banheiros:d.banheiros||'', vagas:d.vagas||'', condominio:d.condominio||'', iptu:d.iptu||'', resumo:resumo, desc:d.desc||'', marca:d.marca==='sim', construtora:d.construtora||'', shortStay:d.ss!=='nao',
     tags:[].map.call(card.querySelectorAll('.tags span'),function(x){return x.textContent.trim();})
   };
 }
@@ -2882,7 +2891,7 @@ function abrir(card,semHash){
   var fichaUrl=window.__fichaCliente?window.__fichaCliente('Desejo informações sobre o imóvel '+raw.codigo+' ('+raw.nome+').',[raw]):'';
   painel.innerHTML=
     '<button class="im-fechar" id="imFechar" aria-label="Fechar">&times;</button>'+
-    '<div class="im-galeria"><img class="im-fundo" id="imFotoBg" src="'+im.foto+'" alt="" aria-hidden="true"><img id="imFotoP" src="'+im.foto+'" alt="'+im.nome+'">'+(im.status?'<span class="im-tag">'+im.status+'</span>':'')+(im.codigo?'<span class="im-codtag">'+im.codigo+'</span>':'')+
+    '<div class="im-galeria"><img class="im-fundo" id="imFotoBg" src="'+im.foto+'" alt="" aria-hidden="true"><img id="imFotoP" src="'+im.foto+'" alt="'+im.nome+'">'+(im.marca?window.__wm:'')+(im.status?'<span class="im-tag">'+im.status+'</span>':'')+(im.codigo?'<span class="im-codtag">'+im.codigo+'</span>':'')+
       (im.fotos.length?'<button type="button" class="im-seta im-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="im-seta im-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="im-cont" id="imFotoN">1 / '+(im.fotos.length+1)+'</span>':'')+'</div>'+
     (im.fotos.length?'<div class="im-thumbs">'+[im.foto].concat(im.fotos).map(function(f,i){ return '<button type="button" class="'+(i?'':'on')+'" data-f="'+f+'"><img src="'+f+'" alt="" loading="lazy"></button>'; }).join('')+'</div>':'')+
     '<div class="im-conteudo">'+
