@@ -1469,6 +1469,7 @@ body.modal-aberto .zap-float{display:none}
 .im-agenda{border:1px solid #e6dfd3;background:#fffdf9}
 .im-agenda h3{margin:0 0 2px}
 .im-dobra:not(.aberto)>.im-dobra-corpo{display:none}
+.im-custos-junto>.im-box{margin:22px 0 0!important;padding:22px 0 0!important;border:0!important;border-top:1px solid #ece5d8!important;border-radius:0!important;box-shadow:none!important;background:none!important}
 .im-dobra-hd{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .im-dobra-hd .dh-t{flex:1;min-width:0}
 .im-dobra-hd .dh-t b{display:block;font-family:var(--serif,Georgia,serif);font-size:23px;font-weight:600;line-height:1.2;color:inherit}
@@ -3038,13 +3039,13 @@ function abrir(card,semHash){
       '</dl>'+
       '<p class="im-resumo">'+(im.resumo||resumoPadrao(im))+'</p>'+
       (im.tags.length?'<ul class="im-caracts">'+im.tags.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'')+
+      '<div id="imSim"></div>'+
+      '<div id="imCustos"></div>'+
+      window.__avisoSimHTML()+
       localBox(raw)+
       '<div id="imAgenda" hidden></div>'+
       '<div id="imPlanta"></div>'+
-      '<div id="imSim"></div>'+
       '<div id="imShort"></div>'+
-      '<div id="imCustos"></div>'+
-      window.__avisoSimHTML()+
       '<div class="im-acoes">'+
         '<a class="im-btn zap" target="_blank" rel="noopener" href="'+fichaUrl+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.7 15l-1.3 5 5.1-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 2 .9 2.1c.1.1.1.3 0 .5s-.1.3-.3.5l-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.300 1.7 2.100 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1l2 1c.2.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>Falar sobre este imóvel</a>'+
         '<button class="im-btn pdf" id="imPdf" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><i style="font-style:normal">Baixar PDF</i></button>'+
@@ -3144,13 +3145,13 @@ function plantaFicha(alvo,im){
 /* ---------- seções da ficha minimizadas: só o título e um convite; abre ao clicar ---------- */
 var DOBRA_CONVITE={
   imPlanta:function(b){ return b.classList.contains('im-adm')?'Veja como fica o sinal e as mensais até quitar nas chaves':'Veja quanto você paga de sinal, durante a obra e nas chaves'; },
-  imSim:function(){ return 'Simule as parcelas com a sua entrada, prazo e renda'; },
+  imSim:function(){ return 'Simule as parcelas com a sua entrada, prazo e renda e veja os custos de ITBI, escritura e registro'; },
   imShort:function(){ return 'Veja quanto este imóvel pode render por mês em locação por temporada'; },
   imCustos:function(){ return 'Veja ITBI, escritura e registro para comprar este imóvel'; }
 };
 function dobrar(cont){
   var box=cont&&cont.querySelector(':scope > .im-box'); if(!box||box.classList.contains('im-dobra')) return;
-  var h=box.querySelector('h3'), tit=h?h.textContent:'', corpo=document.createElement('div'), hd=document.createElement('button');
+  var h=box.querySelector('h3'), tit=cont.id==='imSim'?'Simulação de financiamento e custos':(h?h.textContent:''), corpo=document.createElement('div'), hd=document.createElement('button');
   corpo.className='im-dobra-corpo'; while(box.firstChild) corpo.appendChild(box.firstChild);
   hd.type='button'; hd.className='im-dobra-hd';
   hd.innerHTML='<span class="dh-t"><b>'+tit+'</b><small>'+DOBRA_CONVITE[cont.id](box)+'</small></span><span class="dh-v"><em>Clique para saber mais</em><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
@@ -3160,7 +3161,10 @@ function dobrar(cont){
   hd.onclick=function(){ var ab=!box.classList.contains('aberto'); cont.dataset.aberto=ab?'1':''; marca(ab); if(ab) setTimeout(function(){ box.scrollIntoView({behavior:'smooth',block:'start'}); },60); };
 }
 function dobras(){
-  ['imPlanta','imSim','imShort','imCustos'].forEach(function(id){ var c=document.getElementById(id); if(!c) return; dobrar(c);
+  /* o custo de aquisição entra dentro da mesma aba da simulação de financiamento */
+  var sim=document.getElementById('imSim'), cus=document.getElementById('imCustos');
+  if(sim&&cus&&sim.querySelector(':scope > .im-box')){ dobrar(sim); var corpo=sim.querySelector('.im-dobra-corpo'); if(corpo&&cus.parentNode!==corpo){ corpo.appendChild(cus); cus.classList.add('im-custos-junto'); } }
+  ['imPlanta','imSim','imShort','imCustos'].forEach(function(id){ var c=document.getElementById(id); if(!c||c.classList.contains('im-custos-junto')) return; dobrar(c);
     if(!c.__obs){ c.__obs=new MutationObserver(function(){ dobrar(c); }); c.__obs.observe(c,{childList:true}); } });
 }
 window.__abrirDobra=function(id){ var c=document.getElementById(id), b=c&&c.querySelector('.im-dobra'); if(b&&!b.classList.contains('aberto')){ c.dataset.aberto='1'; b.classList.add('aberto'); var e=b.querySelector('.im-dobra-hd em'); if(e) e.textContent='Recolher'; b.querySelector('.im-dobra-hd').setAttribute('aria-expanded',true); } };
