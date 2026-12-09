@@ -1658,6 +1658,27 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
 .hx2-ref .row .dest b{color:#b08d57}
 .hx2-ref .row span{font-size:10.5px;white-space:nowrap}.hx2-ref .row span b{display:block;font-size:13.5px;white-space:nowrap}
 @media(max-width:560px){.hx2-ref .row{flex-wrap:wrap;row-gap:8px;gap:5px}.hx2-ref .row span:nth-child(1),.hx2-ref .row span:nth-child(2){flex:1 1 40%}.hx2-ref .row span{font-size:9.5px}.hx2-ref .row span b{font-size:12.5px}.hx2-ref .row .dest{padding:3px 6px}}
+/* simulador mais leve */
+.an-gdica{display:block;font-family:var(--sans);font-size:13.5px;font-weight:400;color:#6b6457;margin-top:6px}
+.an-modo2{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px!important}
+.an-modo2>span{font-size:12.5px;color:#6b6457;margin-right:2px}
+.an-modo2 button{display:inline-block!important;padding:7px 14px!important;border-radius:99px!important;font-size:13px!important;font-weight:600;color:#0e1a2b;background:#fff!important;box-shadow:none!important}
+.an-modo2 button.on{background:#0e1a2b!important;color:#fff;border-color:#0e1a2b!important}
+.an-opts{display:flex!important;flex-wrap:wrap;gap:8px}
+.an-opts button{width:auto!important;padding:9px 15px!important;border-radius:99px!important;font-size:13.5px;font-weight:500;color:#0e1a2b}
+.an-opts button.on{background:#0e1a2b!important;color:#fff;box-shadow:none!important}
+.an-yn button{min-width:64px}
+.an-yn button.on,.an-cpf button.on{background:#0e1a2b!important;color:#fff!important;border-color:#0e1a2b!important}
+.an-revela{margin-top:10px}
+.an-revela[hidden]{display:none!important}
+.an-priv{font-size:11.5px!important;color:#8a8273!important}
+.an-ref-mini{display:block;padding:10px 14px!important}
+.an-ref-mini summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:#14181f}
+.an-ref-mini summary::-webkit-details-marker{display:none}
+.an-ref-mini summary b{display:inline!important;font-size:14.5px!important;margin:0!important;color:#0e1a2b}
+.an-ref-mini summary i{flex:none;font-style:normal;font-size:12px;font-weight:600;color:#24507f;text-decoration:underline}
+.an-ref-mini[open] summary i{visibility:hidden}
+.an-ref-mini>span{margin-top:8px;padding-top:8px;border-top:1px solid #dde5ef;color:#24364f;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -3954,7 +3975,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&aberto) fe
 'use strict';
 var TETO_SFH=2250000, COMPROM=0.30, LTV=0.80, JUROS=12.3;
 var fundo=document.getElementById('anFundo'), box=document.getElementById('an');
-var st={modo:'renda',valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',plMensal:0,plObra:36};
+var st={modo:'renda',valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36};
 var INCC=window.PLANTA_INCC||5, OBRAS=[24,30,36,42,48];
 /* regra dos bancos (SFH/Caixa): idade + prazo ≤ 80 anos e 6 meses; prazo máximo 420 meses; mínimo aceito aqui 60 meses */
 var IDADE_LIM_MESES=80*12+6, PRAZO_MAX=420, PRAZO_MIN=60;
@@ -4013,6 +4034,7 @@ var TIPS={
   juros:'Taxa anual média praticada hoje pelos bancos. Se você já tem uma proposta de banco, coloque a taxa dela para um resultado mais preciso.',
   sac:'Na <b>Tabela SAC</b> você paga a mesma amortização todo mês e os juros caem com o saldo — por isso a <b>parcela começa maior e diminui</b> ao longo do tempo.'
 };
+function yn(id,k,v){ return '<div class="an-chips an-yn" id="'+id+'" data-yn="'+k+'"><button type="button" data-v="nao"'+(v==='nao'?' class="on"':'')+'>Não</button><button type="button" data-v="sim"'+(v==='sim'?' class="on"':'')+'>Sim</button></div>'; }
 function tip(k){ return '<button type="button" class="an-q" data-tip="'+k+'" aria-label="O que é isso?">?</button>'; }
 function chips(k,vals){ return '<div class="an-chips" data-k="'+k+'">'+vals.map(function(v){ return '<button type="button" data-v="'+v+'"'+(st[k]===v?' class="on"':'')+'>'+(v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR')+' mil':brl0(v))+'</button>'; }).join('')+'</div>'; }
 var ETAPAS=['Renda e crédito','Entrada e FGTS','Idade e prazo','Seu objetivo','Resultado'], FIM=4;
@@ -4028,21 +4050,23 @@ function render(){
   while(st.etapa>0&&!okEtapa(st.etapa-1)) st.etapa--;
   var E=st.etapa;
   var passos='<ol class="an-passos">'+ETAPAS.map(function(t,ix){ return '<li class="'+(ix<E?'feito':ix===E?'atual':'')+'"><button type="button" data-go="'+ix+'"'+(ix<=E?'':' disabled')+'><span>'+(ix<E?'✓':ix+1)+'</span>'+t+'</button></li>'; }).join('')+'</ol>';
-  var g0='<section class="an-g" data-g="0"><p class="an-gq">1. '+(m==='parcela'?'Quanto você pode pagar por mês?':'Qual é a sua renda mensal?'+'<small class="an-gsub">Pode ser só a sua ou a soma da renda de todos que vão entrar no financiamento com você.</small>')+'</p>'+
-    '<div class="an-modo">'+
-      '<button type="button" data-m="renda" class="'+(m==='renda'?'on':'')+'"><span class="rd"></span><span><b>Minha renda</b><span>Calculamos a parcela máxima que os bancos aprovam (30%)</span></span></button>'+
-      '<button type="button" data-m="parcela" class="'+(m==='parcela'?'on':'')+'"><span class="rd"></span><span><b>Parcela que posso pagar</b><span>Informe quanto cabe no seu orçamento por mês</span></span></button>'+
+  var g0='<section class="an-g" data-g="0"><p class="an-gq">1. '+(m==='parcela'?'Quanto você pode pagar por mês?':'Qual é a sua renda mensal?'+'<small class="an-gdica">A sua, ou somada com quem vai comprar junto.</small>')+'</p>'+
+    '<div class="an-modo an-modo2"><span>Calcular pela</span>'+
+      '<button type="button" data-m="renda" class="'+(m==='renda'?'on':'')+'">Renda</button>'+
+      '<button type="button" data-m="parcela" class="'+(m==='parcela'?'on':'')+'">Parcela que cabe no bolso</button>'+
     '</div><div class="an-campos">'+
-      '<div class="full big"><label for="anV">'+(m==='parcela'?'Parcela mensal que você pode pagar':'Renda bruta mensal <span>(sua ou somada)</span>')+' '+tip(m==='parcela'?'parcela':'renda')+'</label><div class="an-tipbox" data-for="'+(m==='parcela'?'parcela':'renda')+'"></div>'+
-        '<input id="anV" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.valor)+'">'+(m==='parcela'?'':'<div class="hint">Informe a renda bruta (antes dos descontos). Se for comprar sozinho, só a sua; se outras pessoas vão entrar no financiamento com você, <b>some a renda de todas</b> — por exemplo, você e seu cônjuge.</div>')+'</div>'+
-      '<div class="full"><label for="anD">Outras parcelas fixas por mês <span>(carro, empréstimo, cartão parcelado — opcional)</span> '+tip('dividas')+'</label><div class="an-tipbox" data-for="dividas"></div><input id="anD" type="text" inputmode="numeric" placeholder="R$ 0 — deixe em branco se não tiver" value="'+money(st.dividas)+'"></div>'+
-      '<div class="full"><label>Como a renda é comprovada?</label><div class="an-opts" data-k="comp">'+Object.keys(COMPS).map(function(k){ return '<button type="button" data-v="'+k+'"'+(st.comp===k?' class="on"':'')+'><b>'+COMPS[k][0]+'</b><span>'+COMPS[k][1]+'</span></button>'; }).join('')+'</div></div>'+
-      '<div class="full"><label>Tem alguma restrição no CPF hoje? <span>(nome negativado, dívida em atraso)</span></label><div class="an-chips an-cpf" data-k="cpf">'+Object.keys(CPFS).map(function(k){ return '<button type="button" data-v="'+k+'"'+(st.cpf===k?' class="on"':'')+'>'+CPFS[k]+'</button>'; }).join('')+'</div><div class="hint">Essas respostas ficam só no seu aparelho e vão para o Artur apenas se você enviar a análise. Elas servem para mostrar a sua chance real de aprovação.</div></div>'+
-      (m==='parcela'?'<div class="full"><label for="anR">Renda familiar bruta mensal <span>(recomendado)</span> '+tip('renda')+'</label><div class="an-tipbox" data-for="renda"></div><input id="anR" type="text" inputmode="numeric" placeholder="R$ — some a renda de quem vai compor o financiamento" value="'+money(st.renda)+'"><div class="hint">Renda bruta de <b>todas as pessoas que vão comprar juntas</b>. Com ela, o sistema confere se a parcela está dentro do limite de 30% exigido pelos bancos.</div></div>':'')+
+      '<div class="full big"><label for="anV">'+(m==='parcela'?'Parcela mensal que você pode pagar':'Renda bruta mensal <span>(antes dos descontos)</span>')+' '+tip(m==='parcela'?'parcela':'renda')+'</label><div class="an-tipbox" data-for="'+(m==='parcela'?'parcela':'renda')+'"></div>'+
+        '<input id="anV" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.valor)+'">'+'</div>'+
+      '<div class="full"><label>Já paga outras parcelas todo mês? <span>(carro, empréstimo, cartão)</span> '+tip('dividas')+'</label><div class="an-tipbox" data-for="dividas"></div>'+yn('anYnD','div',st.dividas>0?'sim':st.temDiv)+
+        '<div class="an-revela"'+(st.dividas>0||st.temDiv==='sim'?'':' hidden')+'><input id="anD" type="text" inputmode="numeric" placeholder="Quanto, somando tudo? R$" value="'+money(st.dividas)+'"></div></div>'+
+      '<div class="full"><label>Como a renda é comprovada?</label><div class="an-opts" data-k="comp">'+Object.keys(COMPS).map(function(k){ return '<button type="button" data-v="'+k+'"'+(st.comp===k?' class="on"':'')+'>'+COMPS[k][0]+'</button>'; }).join('')+'</div></div>'+
+      '<div class="full"><label>Tem alguma restrição no CPF hoje? <span>(nome negativado, dívida em atraso)</span></label><div class="an-chips an-cpf" data-k="cpf">'+Object.keys(CPFS).map(function(k){ return '<button type="button" data-v="'+k+'"'+(st.cpf===k?' class="on"':'')+'>'+CPFS[k]+'</button>'; }).join('')+'</div><div class="hint an-priv">🔒 Suas respostas ficam só no seu aparelho.</div></div>'+
+      (m==='parcela'?'<div class="full"><label for="anR">Renda bruta mensal <span>(opcional, sua ou somada)</span> '+tip('renda')+'</label><div class="an-tipbox" data-for="renda"></div><input id="anR" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.renda)+'"></div>':'')+
     '</div></section>';
   var g1='<section class="an-g" data-g="1"><p class="an-gq">2. Quanto você tem para dar de entrada?</p><div class="an-campos">'+
-      '<div class="full"><label for="anE">Valor disponível para entrada <span>(recurso próprio, sem FGTS)</span> '+tip('entrada')+'</label><div class="an-tipbox" data-for="entrada"></div><input id="anE" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.ent)+'"><label class="an-sw an-sw-s"><input type="checkbox" id="anDocAb0"'+(st.docAbate!==false?' checked':'')+'><i></i><span>Descontar desse valor o ITBI e o cartório (cerca de 4% a 5% do imóvel)</span></label><div id="anRef"></div>'+'</div>'+
-      '<div class="full"><label for="anF">FGTS <span>(opcional)</span> '+tip('fgts')+'</label><div class="an-tipbox" data-for="fgts"></div><input id="anF" type="text" inputmode="numeric" placeholder="R$ 0 — deixe em branco se não for usar" value="'+money(st.fgts)+'"></div>'+
+      '<div class="full"><label for="anE">Dinheiro guardado para a entrada <span>(sem FGTS)</span> '+tip('entrada')+'</label><div class="an-tipbox" data-for="entrada"></div><input id="anE" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.ent)+'"><label class="an-sw an-sw-s"><input type="checkbox" id="anDocAb0"'+(st.docAbate!==false?' checked':'')+'><i></i><span>Separar daqui o ITBI e o cartório (cerca de 5%)</span></label><div id="anRef"></div>'+'</div>'+
+      '<div class="full"><label>Vai usar FGTS? '+tip('fgts')+'</label><div class="an-tipbox" data-for="fgts"></div>'+yn('anYnF','fg',st.fgts>0?'sim':st.temFg)+
+        '<div class="an-revela"'+(st.fgts>0||st.temFg==='sim'?'':' hidden')+'><input id="anF" type="text" inputmode="numeric" placeholder="Saldo que vai usar — R$" value="'+money(st.fgts)+'"></div></div>'+
     '</div></section>';
   var g2='<section class="an-g" data-g="2"><p class="an-gq">3. Qual é a sua data de nascimento?<small class="an-gsub">Se for financiar sozinho, informe a sua. Se mais pessoas do grupo familiar vão entrar no financiamento, informe a da pessoa mais velha.</small></p><div class="an-campos">'+
       '<div><label for="anN">Data de nascimento <span>(sua ou da pessoa mais velha)</span> '+tip('nasc')+'</label><div class="an-tipbox" data-for="nasc"></div><input id="anN" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" value="'+(st.nasc||'')+'"><div class="hint" id="anIdade">Financiando em grupo? Use a data da pessoa mais velha.</div></div>'+
@@ -4067,13 +4091,18 @@ function render(){
   [['anV','valor'],['anE','ent'],['anF','fgts'],['anR','renda'],['anD','dividas']].forEach(function(x){ var el=box.querySelector('#'+x[0]); if(!el) return;
     el.addEventListener('input',function(){ var n=num(el.value); el.value=money(n); st[x[1]]=n; marcaChips(); saida(); });
     el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); guiaProx(el,true); } }); });
+  box.querySelectorAll('.an-yn button').forEach(function(b){ b.onclick=function(){ var g=b.parentNode, k=g.dataset.yn, sim=b.dataset.v==='sim', wrap=g.parentNode.querySelector('.an-revela'), inp=wrap&&wrap.querySelector('input');
+    [].forEach.call(g.children,function(x){ x.classList.toggle('on',x===b); });
+    if(k==='div'){ st.temDiv=b.dataset.v; if(!sim) st.dividas=0; } else { st.temFg=b.dataset.v; if(!sim) st.fgts=0; }
+    if(wrap){ wrap.hidden=!sim; if(!sim&&inp) inp.value=''; }
+    saida(); if(sim&&inp){ guiaIr(inp); } else guiaProx(g); }; });
   var d0=box.querySelector('#anDocAb0'); if(d0) d0.onchange=function(){ st.docAbate=d0.checked; saida(); };
   box.querySelectorAll('.an-opts button,.an-cpf button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; st[k]=b.dataset.v; [].forEach.call(b.parentNode.children,function(x){ x.classList.toggle('on',x===b); }); saida(); guiaProx(b.parentNode); }; });
-  box.querySelectorAll('.an-chips:not(.an-cpf):not(.an-regs) button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k, id=k==='valor'?'anV':'anE', el=box.querySelector('#'+id);
+  box.querySelectorAll('.an-chips:not(.an-cpf):not(.an-regs):not(.an-yn) button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k, id=k==='valor'?'anV':'anE', el=box.querySelector('#'+id);
     el.value=String(b.dataset.v); el.dispatchEvent(new Event('input')); }; });
   box.querySelectorAll('.an-q').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); var t=b.closest('div').querySelector('.an-tipbox[data-for="'+b.dataset.tip+'"]');
     if(!t) return; var on=!t.classList.contains('on'); t.innerHTML=on?TIPS[b.dataset.tip]:''; t.classList.toggle('on',on); b.classList.toggle('on',on); }; });
-  box.querySelector('#anZero').onclick=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null}; try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); setTimeout(function(){ box.querySelector('#anV').focus(); },30); };
+  box.querySelector('#anZero').onclick=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null}; try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); setTimeout(function(){ box.querySelector('#anV').focus(); },30); };
   var nIn=box.querySelector('#anN');
   if(nIn){ nIn.addEventListener('input',function(){ var d=nIn.value.replace(/\D/g,'').slice(0,8), o=d;
     if(d.length>4) o=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4); else if(d.length>2) o=d.slice(0,2)+'/'+d.slice(2);
@@ -4094,8 +4123,8 @@ function render(){
   saida();
 }
 /* Guia: ao terminar um campo, leva a pessoa direto para o próximo que falta preencher */
-var GUIA_OPC={anD:1,anF:1,anR:1,anJ:1};
-function guiaLista(){ return [].slice.call(box.querySelectorAll('.an-g input[type=text],.an-g .an-opts,.an-g .an-cpf,.an-g .an-objs')).filter(function(x){ return x.offsetParent!==null; }); }
+var GUIA_OPC={anD:1,anF:1,anR:1,anJ:1,anYnD:1,anYnF:1};
+function guiaLista(){ return [].slice.call(box.querySelectorAll('.an-g input[type=text],.an-g .an-yn,.an-g .an-opts,.an-g .an-cpf,.an-g .an-objs')).filter(function(x){ return x.offsetParent!==null; }); }
 function guiaFeito(el){ return el.tagName==='INPUT'?!!el.value.trim():!!el.querySelector('.on'); }
 function guiaIr(el){
   box.querySelectorAll('.an-guia').forEach(function(x){ x.classList.remove('an-guia'); });
@@ -4116,7 +4145,7 @@ function guiaProx(de,enter){
   },enter?0:180);
 }
 function manterAberto(){ var ed=box.querySelector('.an-edit'); st.editAberto=!!(ed&&ed.open); }
-function marcaChips(){ box.querySelectorAll('.an-chips').forEach(function(c){ var k=c.dataset.k; [].forEach.call(c.children,function(b){ b.classList.toggle('on',+b.dataset.v===st[k]); }); }); }
+function marcaChips(){ box.querySelectorAll('.an-chips:not(.an-yn):not(.an-cpf):not(.an-regs)').forEach(function(c){ var k=c.dataset.k; [].forEach.call(c.children,function(b){ b.classList.toggle('on',+b.dataset.v===st[k]); }); }); }
 function prazoUI(){
   var box2=box.querySelector('#anPrazoBox'), idEl=box.querySelector('#anIdade'), max=prazoMax(), d=nascData(st.nasc);
   if(!st.nasc||st.nasc.length<10){ idEl.textContent='Financiando em grupo? Use a data da pessoa mais velha.'; idEl.className='hint'; box2.innerHTML=''; st.prazo=0; return; }
@@ -4422,7 +4451,7 @@ function plantaCfg(c,card){ var mm=c.parcela; /* compromisso: durante a obra, at
 var PLANTA_SINAL=window.PLANTA_SINAL||0.10;
 function analiseOk(){ return !!(st.valor&&st.ent&&st.prazo&&st.comp&&st.cpf); }
 function rendaMinPreco(p){ if(!(p>0)) return 0; var pv=p*LTV, i=Math.pow(1+JUROS/100,1/12)-1; return (pv/420+pv*i)/COMPROM; }
-window.__zerarAnalise=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null};
+window.__zerarAnalise=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null};
   try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); var sw=document.getElementById('flcabeOn'); if(sw&&sw.checked){ sw.checked=false; sw.dispatchEvent(new Event('change',{bubbles:true})); } window.__marcarCards(); };
 window.__marcarCards=function(){
   var cards=document.querySelectorAll('.cx-opp-body .cx-card'), ok=analiseOk(), c=ok?calc():null, pl=ok?plantaCfg(c):null;
@@ -4462,9 +4491,9 @@ window.__refRenda=function(parcela,prazo,juros){
 function refAtual(){ var c=calc(); var par=c.rendaInf?c.lim:(st.modo==='parcela'?st.valor:0); return window.__refRenda(par,st.prazo||420,st.juros); }
 function reguaEntrada(){
   var el=document.getElementById('anRef'); if(!el) return; var r=refAtual(); if(!r){ el.innerHTML=''; return; }
-  el.innerHTML='<div class="an-ref an-ref-info"><small>Referência ideal para a sua '+(st.modo==='renda'||st.renda?'renda':'parcela')+'</small>'+
-    '<b>'+brl0(r.entrada)+' <i>+ '+brl0(r.doc)+' de documentação = </i>'+brl0(r.total)+'</b>'+
-    '<span>É a entrada de 20% de um imóvel de até <b>'+brl0(r.imovel)+'</b>, que usa a parcela de '+brl0(r.parcela)+' por inteiro'+(st.prazo?'':' (considerando 35 anos)')+'.</span><span class="nota">Com uma entrada menor, o valor do financiamento também diminui. Já a <b>entrada ideal</b> aproveita o <b>potencial máximo que a sua renda comporta</b>.</span></div>';
+  var ab=el.querySelector('details[open]')?' open':'';
+  el.innerHTML='<details class="an-ref an-ref-info an-ref-mini"'+ab+'><summary><span>💡 Entrada ideal para a sua '+(st.modo==='renda'||st.renda?'renda':'parcela')+': <b>'+brl0(r.total)+'</b></span><i>entenda</i></summary>'+
+    '<span>São '+brl0(r.entrada)+' de entrada (20%) + '+brl0(r.doc)+' de documentação, para um imóvel de até <b>'+brl0(r.imovel)+'</b> com parcela de '+brl0(r.parcela)+(st.prazo?'':' (em 35 anos)')+'. Com menos entrada você também consegue comprar, só que um imóvel de valor menor.</span></details>';
 }
 function reguaBox(c){
   var r=refAtual(); if(!r) return '';
