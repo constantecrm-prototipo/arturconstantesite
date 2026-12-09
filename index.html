@@ -3162,9 +3162,10 @@ function dobrar(cont){
 }
 function dobras(){
   /* o custo de aquisição entra dentro da mesma aba da simulação de financiamento */
-  var sim=document.getElementById('imSim'), cus=document.getElementById('imCustos');
-  if(sim&&cus&&sim.querySelector(':scope > .im-box')){ dobrar(sim); var corpo=sim.querySelector('.im-dobra-corpo'); if(corpo&&cus.parentNode!==corpo){ corpo.appendChild(cus); cus.classList.add('im-custos-junto'); } }
-  ['imPlanta','imSim','imShort','imCustos'].forEach(function(id){ var c=document.getElementById(id); if(!c||c.classList.contains('im-custos-junto')) return; dobrar(c);
+  /* simulação de financiamento e custos ficam sempre abertos, no mesmo quadro */
+  var sim=document.getElementById('imSim'), cus=document.getElementById('imCustos'), sb=sim&&sim.querySelector(':scope > .im-box');
+  if(sb&&cus&&cus.parentNode!==sb){ sb.appendChild(cus); cus.classList.add('im-custos-junto'); }
+  ['imPlanta','imShort'].forEach(function(id){ var c=document.getElementById(id); if(!c||c.classList.contains('im-custos-junto')) return; dobrar(c);
     if(!c.__obs){ c.__obs=new MutationObserver(function(){ dobrar(c); }); c.__obs.observe(c,{childList:true}); } });
 }
 window.__abrirDobra=function(id){ var c=document.getElementById(id), b=c&&c.querySelector('.im-dobra'); if(b&&!b.classList.contains('aberto')){ c.dataset.aberto='1'; b.classList.add('aberto'); var e=b.querySelector('.im-dobra-hd em'); if(e) e.textContent='Recolher'; b.querySelector('.im-dobra-hd').setAttribute('aria-expanded',true); } };
