@@ -432,6 +432,9 @@ body{padding-top:var(--navh,96px)}
 .im-nome .err{margin:8px 0 0;font-size:13px;color:#c62828}
 .im-nome-ok{margin:12px 0 0;font-size:13.5px;color:#1f6b45;text-align:center}.im-nome-ok a{color:#1f5fae;font-weight:600}
 @media(max-width:520px){.im-nome .row{flex-direction:column}.im-nome button{width:100%}}
+.aviso-sim{margin:18px 0;border:1.5px solid #c62828;background:#fdecea;border-radius:12px;padding:14px 16px;color:#b71c1c;font-size:13.5px;line-height:1.55}
+.aviso-sim b{display:block;font-size:15px;font-weight:800;margin-bottom:6px;color:#b71c1c}
+.aviso-sim p{margin:0 0 8px;color:#b71c1c}.aviso-sim p.fim{margin:0;font-weight:700}
 .im-aviso{margin-top:16px;font-size:11.5px;font-weight:500;color:#c62828;line-height:1.5;text-align:center}.im-aviso b{font-weight:700}
 .cx-card{cursor:pointer}
 @media(max-width:720px){
@@ -1465,6 +1468,22 @@ body.modal-aberto .zap-float{display:none}
 .im-irag svg{background:rgba(14,26,43,.12);stroke:#0e1a2b}
 .im-agenda{border:1px solid #e6dfd3;background:#fffdf9}
 .im-agenda h3{margin:0 0 2px}
+.im-dobra:not(.aberto)>.im-dobra-corpo{display:none}
+.im-dobra-hd{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.im-dobra-hd .dh-t{flex:1;min-width:0}
+.im-dobra-hd .dh-t b{display:block;font-family:var(--serif,Georgia,serif);font-size:23px;font-weight:600;line-height:1.2;color:inherit}
+.im-dobra-hd .dh-t small{display:block;margin-top:4px;font-size:13.5px;opacity:.78;line-height:1.4}
+.im-dobra-hd .dh-v{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:9px 14px;border-radius:99px;background:rgba(201,166,107,.18);color:inherit}
+.im-dobra-hd .dh-v em{font-style:normal}
+.im-dobra-hd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.im-dobra.aberto .im-dobra-hd svg{transform:rotate(180deg)}
+.im-dobra.aberto .im-dobra-hd{margin-bottom:14px}
+.im-dobra.aberto .im-dobra-corpo>h3:first-child,.im-dobra.aberto .im-dobra-corpo>.pl-hd:first-child h3,.im-dobra.aberto .im-dobra-corpo>.im-ss-head:first-child h3{display:none}
+.im-dobra:not(.aberto){padding-top:18px;padding-bottom:18px}
+.im-dobra:not(.aberto):hover{box-shadow:0 6px 20px rgba(14,26,43,.09)}
+@media(max-width:600px){.im-dobra-hd{flex-wrap:wrap;gap:10px}.im-dobra-hd .dh-v{width:100%;justify-content:center}.im-dobra-hd .dh-t b{font-size:20px}}
+.im-agenda{position:relative}.ag-fechar{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#f1ebe0;color:#0e1a2b;font:400 22px/1 var(--sans);cursor:pointer}
+.ag-fechar:hover{background:#e6dccb}.im-agenda .ag-hd{padding-right:40px}
 .ag-grade{display:flex;align-items:flex-start;gap:6px;margin-top:14px}
 .ag-nav{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#f1ebe0;color:#0e1a2b;cursor:pointer;display:grid;place-items:center;margin-top:4px}
 .ag-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -2605,6 +2624,18 @@ window.__entregaData=function(t){ t=String(t||'').trim().toLowerCase(); if(!t) r
   if(m=t.match(/^(\d{4})$/)) return {m:12,a:+m[1]}; return null; };
 window.__entregaTxt=function(t){ var d=window.__entregaData(t); return d?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.m-1]+'/'+d.a:''; };
 window.__mesesAteEntrega=function(t){ var d=window.__entregaData(t); if(!d) return 0; var h=new Date(); return Math.max(1,(d.a-h.getFullYear())*12+(d.m-(h.getMonth()+1))); };
+window.AVISO_SIM={t:'Atenção: Simulação estimativa',p:['O resultado apresentado é uma estimativa e pode sofrer alterações conforme diversas variáveis, como perfil de crédito, comprometimento financeiro, entrada, taxa de juros que cada banco pratica e políticas de aprovação da instituição financeira.','Para obter valores mais precisos e verificar suas reais condições de financiamento, é necessária uma simulação personalizada, mediante análise dos seus dados pessoais e financeiros.','Esta simulação não representa uma proposta ou aprovação de crédito bancário.']};
+window.__avisoSimHTML=function(){ var a=window.AVISO_SIM; return '<div class="aviso-sim" role="note"><b>'+a.t+'</b>'+a.p.map(function(x,i){ return '<p'+(i===a.p.length-1?' class="fim"':'')+'>'+x+'</p>'; }).join('')+'</div>'; };
+/* PDF: quadro vermelho com o aviso. quebra(h) deve abrir nova página se faltar espaço; devolve o novo y */
+window.__avisoSimPDF=function(doc,M,CW,y,quebra){
+  var a=window.AVISO_SIM, lin=[]; doc.setFont('helvetica','normal'); doc.setFontSize(8.6);
+  a.p.forEach(function(x,i){ lin.push({b:i===a.p.length-1,l:doc.splitTextToSize(x,CW-12)}); });
+  var h=9+lin.reduce(function(s,o){ return s+o.l.length*3.9+2; },0)+3; y=quebra(h+4,y);
+  doc.setFillColor(253,236,234); doc.setDrawColor(198,40,40); doc.setLineWidth(.5); doc.roundedRect(M,y,CW,h,2,2,'FD');
+  doc.setTextColor(183,28,28); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.text(a.t,M+6,y+7);
+  var yy=y+12.5; lin.forEach(function(o){ doc.setFont('helvetica',o.b?'bold':'normal'); doc.setFontSize(8.6); doc.text(o.l,M+6,yy,{lineHeightFactor:1.3}); yy+=o.l.length*3.9+2; });
+  return y+h+4;
+};
 window.__ehAdm=function(v){ return /^\s*(s|sim|x|1|true)/i.test(String(v==null?'':v)); };
 window.__mesesAdm=function(t){ return window.__mesesAteEntrega(t)||36; }; /* obra por administração sem data de entrega: referência de 36 meses */
 window.__arrec=function(v){ var n=parseFloat(String(v==null?'':v).replace('%','').replace(',','.')); if(isNaN(n)||n<=0) return window.PLANTA_ARREC; return n>1?n/100:n; };
@@ -3008,18 +3039,18 @@ function abrir(card,semHash){
       '<p class="im-resumo">'+(im.resumo||resumoPadrao(im))+'</p>'+
       (im.tags.length?'<ul class="im-caracts">'+im.tags.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'')+
       localBox(raw)+
-      '<div id="imAgenda"></div>'+
+      '<div id="imAgenda" hidden></div>'+
       '<div id="imPlanta"></div>'+
       '<div id="imSim"></div>'+
       '<div id="imShort"></div>'+
       '<div id="imCustos"></div>'+
+      window.__avisoSimHTML()+
       '<div class="im-acoes">'+
         '<a class="im-btn zap" target="_blank" rel="noopener" href="'+fichaUrl+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.7 15l-1.3 5 5.1-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 2 .9 2.1c.1.1.1.3 0 .5s-.1.3-.3.5l-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.300 1.7 2.100 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1l2 1c.2.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>Falar sobre este imóvel</a>'+
         '<button class="im-btn pdf" id="imPdf" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><i style="font-style:normal">Baixar PDF</i></button>'+
         '<button class="im-btn share" id="imShare" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.5 13.4l7 3.9M15.5 6.7l-7 3.9"/></svg><i style="font-style:normal">Compartilhar</i></button>'+
       '</div>'+
       '<div id="imNomeBox"></div>'+
-      '<p class="im-aviso">Valores, prazos e condições sujeitos a alteração sem aviso prévio. <b>Simulações são estimativas e não constituem proposta de crédito.</b></p>'+
     '</div>'+
     '<div class="im-barra"><button type="button" class="im-barra-ag" id="imBarraAg"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agendar visita</button>'+
       '<a class="im-barra-zap" target="_blank" rel="noopener" href="'+fichaUrl+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.7 15l-1.3 5 5.1-1.3A10 10 0 1 0 12 2z"/></svg>WhatsApp</a></div>';
@@ -3028,6 +3059,7 @@ function abrir(card,semHash){
   simulador(document.getElementById('imSim'),raw);
   if(raw.shortStay) shortStay(document.getElementById('imShort'),raw);
   calculadora(document.getElementById('imCustos'),raw.preco);
+  dobras();
   document.getElementById('imFechar').onclick=function(){ fechar(); };
   (function(){ var ths=[].slice.call(painel.querySelectorAll('.im-thumbs button')), fp=document.getElementById('imFotoP'), cn=document.getElementById('imFotoN'), at=0;
     function ir(i){ if(!ths.length) return; at=(i+ths.length)%ths.length; var b=ths[at]; fp.src=b.dataset.f; var bg=document.getElementById('imFotoBg'); if(bg) bg.src=b.dataset.f; ths.forEach(function(x){ x.classList.toggle('on',x===b); });
@@ -3043,12 +3075,12 @@ function abrir(card,semHash){
   document.getElementById('imShare').onclick=compartilhar; document.getElementById('imShareTop').onclick=compartilhar;
   (function(){ var bs=document.getElementById('imIrSim'), sim=document.getElementById('imSim'); if(!bs) return;
     if(!sim||!sim.innerHTML.trim()){ bs.hidden=true; return; }
-    bs.onclick=function(){ var alvo=sim.querySelector('.im-box')||sim; alvo.scrollIntoView({behavior:'smooth',block:'start'});
+    bs.onclick=function(){ window.__abrirDobra('imSim'); var alvo=sim.querySelector('.im-box')||sim; alvo.scrollIntoView({behavior:'smooth',block:'start'});
       alvo.classList.remove('im-pisca'); void alvo.offsetWidth; alvo.classList.add('im-pisca');
       setTimeout(function(){ var f=sim.querySelector('#imEnt'); if(f&&f.focus) f.focus({preventScroll:true}); },700); }; })();
   document.getElementById('imPdf').onclick=baixarPDF;
   document.getElementById('imBarraAg').onclick=function(){ document.getElementById('imIrAg').click(); };
-  document.getElementById('imIrAg').onclick=function(){ var b=document.querySelector('#imAgenda .im-box'); if(!b) return; b.scrollIntoView({behavior:'smooth',block:'start'}); b.classList.remove('im-pisca'); void b.offsetWidth; b.classList.add('im-pisca'); };
+  document.getElementById('imIrAg').onclick=function(){ document.getElementById('imAgenda').hidden=false; var b=document.querySelector('#imAgenda .im-box'); if(!b) return; b.scrollIntoView({behavior:'smooth',block:'start'}); b.classList.remove('im-pisca'); void b.offsetWidth; b.classList.add('im-pisca'); };
   rolagem=scrollY; fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden';
   if(!semHash){ try{ history.pushState({im:slug(raw.nome)},'','#imovel-'+slug(raw.nome)); }catch(e){} }
   document.getElementById('imFechar').focus();
@@ -3109,6 +3141,30 @@ function plantaFicha(alvo,im){
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
 
+/* ---------- seções da ficha minimizadas: só o título e um convite; abre ao clicar ---------- */
+var DOBRA_CONVITE={
+  imPlanta:function(b){ return b.classList.contains('im-adm')?'Veja como fica o sinal e as mensais até quitar nas chaves':'Veja quanto você paga de sinal, durante a obra e nas chaves'; },
+  imSim:function(){ return 'Simule as parcelas com a sua entrada, prazo e renda'; },
+  imShort:function(){ return 'Veja quanto este imóvel pode render por mês em locação por temporada'; },
+  imCustos:function(){ return 'Veja ITBI, escritura e registro para comprar este imóvel'; }
+};
+function dobrar(cont){
+  var box=cont&&cont.querySelector(':scope > .im-box'); if(!box||box.classList.contains('im-dobra')) return;
+  var h=box.querySelector('h3'), tit=h?h.textContent:'', corpo=document.createElement('div'), hd=document.createElement('button');
+  corpo.className='im-dobra-corpo'; while(box.firstChild) corpo.appendChild(box.firstChild);
+  hd.type='button'; hd.className='im-dobra-hd';
+  hd.innerHTML='<span class="dh-t"><b>'+tit+'</b><small>'+DOBRA_CONVITE[cont.id](box)+'</small></span><span class="dh-v"><em>Clique para saber mais</em><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
+  box.classList.add('im-dobra'); box.appendChild(hd); box.appendChild(corpo);
+  var marca=function(ab){ box.classList.toggle('aberto',ab); hd.setAttribute('aria-expanded',ab); hd.querySelector('em').textContent=ab?'Recolher':'Clique para saber mais'; };
+  marca(!!cont.dataset.aberto);
+  hd.onclick=function(){ var ab=!box.classList.contains('aberto'); cont.dataset.aberto=ab?'1':''; marca(ab); if(ab) setTimeout(function(){ box.scrollIntoView({behavior:'smooth',block:'start'}); },60); };
+}
+function dobras(){
+  ['imPlanta','imSim','imShort','imCustos'].forEach(function(id){ var c=document.getElementById(id); if(!c) return; dobrar(c);
+    if(!c.__obs){ c.__obs=new MutationObserver(function(){ dobrar(c); }); c.__obs.observe(c,{childList:true}); } });
+}
+window.__abrirDobra=function(id){ var c=document.getElementById(id), b=c&&c.querySelector('.im-dobra'); if(b&&!b.classList.contains('aberto')){ c.dataset.aberto='1'; b.classList.add('aberto'); var e=b.querySelector('.im-dobra-hd em'); if(e) e.textContent='Recolher'; b.querySelector('.im-dobra-hd').setAttribute('aria-expanded',true); } };
+
 /* ---------- agendamento de visitas (10h, 12h, 14h e 16h, a partir de amanhã) ---------- */
 var AG_HORAS=[10,12,14,16], AG_DIAS=21, AG_DIAS_FDS=12, agCache=null, agCacheEm=0;
 /* Centro e Zona Sul: visitas todos os dias. Demais bairros (Barra, Recreio, Zona Norte, Zona Oeste...): só sábado e domingo. */
@@ -3122,10 +3178,11 @@ function agQuando(d,h){ return AG_SEML[d.getDay()].replace(/^./,function(c){retu
 function agendaFicha(alvo,im){
   var soFds=agSoFds(im.bairro), dias=agDias(soFds), pag=0, sel=null, livres=null, carregando=!!APP_WEB;
   var porTela=function(){ return window.matchMedia&&matchMedia('(max-width:600px)').matches?3:5; };
-  alvo.innerHTML='<div class="im-box im-agenda"><div class="ag-hd"><div><h3>Agende sua visita</h3><p class="sub">'+(soFds?'Visitas em '+esc(im.bairro)+' aos <b>sábados e domingos</b>':'Visitas <b>todos os dias</b>')+', às 10h, 12h, 14h ou 16h (1 hora cada). Escolha o melhor horário para conhecer o '+esc(im.nome)+'.</p></div></div>'+
+  alvo.innerHTML='<div class="im-box im-agenda"><div class="ag-hd"><button type="button" class="ag-fechar" aria-label="Fechar agenda">×</button><div><h3>Agende sua visita</h3><p class="sub">'+(soFds?'Visitas em '+esc(im.bairro)+' aos <b>sábados e domingos</b>':'Visitas <b>todos os dias</b>')+', às 10h, 12h, 14h ou 16h (1 hora cada). Escolha o melhor horário para conhecer o '+esc(im.nome)+'.</p></div></div>'+
     '<div class="ag-grade"><button type="button" class="ag-nav" data-d="-1" aria-label="Dias anteriores"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ag-cols"></div><button type="button" class="ag-nav" data-d="1" aria-label="Próximos dias"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>'+
     '<div class="ag-form" hidden></div></div>';
   var cols=alvo.querySelector('.ag-cols'), form=alvo.querySelector('.ag-form');
+  alvo.querySelector('.ag-fechar').onclick=function(){ alvo.hidden=true; var t=document.getElementById('imIrAg'); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); };
   function livre(d,h){ if(!APP_WEB) return true; if(!livres) return null; var l=livres[agYmd(d)]; return !!(l&&l.indexOf(h)>=0); }
   function grade(){
     var n=porTela(), max=Math.ceil(dias.length/n)-1; pag=Math.max(0,Math.min(pag,max));
@@ -3637,6 +3694,8 @@ function montarPDF(jsPDF,foto,im,nomeCli){
     item('Total de documentação','',brl0(docT),true); y+=2;
     var sfh=g('imSfh'); if(!adm) caixa(sfh&&sfh.checked?'Já calculado com 50% de desconto em escritura e registro (primeira compra financiada pelo SFH).':'Primeira compra financiada pelo SFH? Escritura e registro têm 50% de desconto.','info'); }
 
+  /* aviso de simulação estimativa */
+  y=window.__avisoSimPDF(doc,M,CW,y,function(h,yy){ y=yy; espaco(h); return y; });
   /* contato */
   var zap='https://wa.me/'+(typeof WHATSAPP!=='undefined'?WHATSAPP:'5521972558848')+'?text='+encodeURIComponent('Desejo informações sobre o imóvel '+im.codigo);
   var BH=30; if(y+BH+2>H-13){ doc.addPage(); topo(); } y+=2;
@@ -4259,6 +4318,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   titulo('Importante');
   par('Por que 30%? Pelas normas de crédito habitacional adotadas pela Caixa e pelos demais bancos, a parcela do financiamento pode comprometer no máximo 30% da renda bruta familiar. Outras dívidas fixas também entram nessa conta.',8.3,MUT);
   par('Valores de referência: juros, prazos e regras são uma média do mercado. Cada banco tem condições próprias e o resultado final depende da análise de crédito. Não inclui seguros obrigatórios (MIP/DFI) e taxa de administração.',8.3,MUT);
+  y+=2; y=window.__avisoSimPDF(doc,M,CW,y,function(h,yy){ y=yy; esp(h); return y; });
   /* contato + QR */
   var zap='https://wa.me/'+(typeof WHATSAPP!=='undefined'?WHATSAPP:'5521972558848')+'?text='+encodeURIComponent('Desejo informações sobre a minha análise de compra (imóvel de até '+brl0(c.preco)+').');
   var BH=34; if(y+BH+3>H-13){ doc.addPage(); topo(); } y+=2; fill(NAVY); doc.rect(M,y,CW,BH,'F');
@@ -4594,7 +4654,7 @@ function saida(){
       (lista.length>4?'<button type="button" class="qz-mais an-mais">'+(st.mais?'Mostrar menos':'Ver mais '+(lista.length-4)+' '+(lista.length-4===1?'opção':'opções'))+'</button>':'')
     :'<div class="an-vazio">Nenhum imóvel publicado no site cabe nesse orçamento agora — mas trabalho com outras opções. Me chama no WhatsApp que eu busco para você.</div>';
   var zapHref=window.__fichaCliente('Fiz minha análise no site'+(escolhidos.length?' e marquei os imóveis abaixo.':'.'),escolhidos);
-  html+='<a class="an-zap" target="_blank" rel="noopener" href="'+zapHref+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg>'+(escolhidos.length?'Enviar análise + '+escolhidos.length+' '+(escolhidos.length===1?'imóvel selecionado':'imóveis selecionados'):'Enviar minha análise para o Artur')+'</a>'+
+  html+=window.__avisoSimHTML()+'<a class="an-zap" target="_blank" rel="noopener" href="'+zapHref+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg>'+(escolhidos.length?'Enviar análise + '+escolhidos.length+' '+(escolhidos.length===1?'imóvel selecionado':'imóveis selecionados'):'Enviar minha análise para o Artur')+'</a>'+
     '<button type="button" class="an-pdf" id="anPdfBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Fazer o download da minha análise em PDF</button><div id="anLead"></div>'+
     (lista.length?'<p class="an-sel-n">'+(escolhidos.length?'Vão na mensagem apenas os imóveis marcados: '+escolhidos.map(function(i){return i.codigo;}).join(', ')+'.':'Nenhum imóvel marcado: a mensagem vai só com a sua análise.')+'</p>':'')+
     '<details class="an-det"'+(window.__anDet?' open':'')+'><summary>Ver o cálculo completo, item por item <span>o imóvel, as parcelas, a sua renda e o dinheiro que você precisa ter</span></summary>'+tecnico+'</details>'+
