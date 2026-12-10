@@ -11,6 +11,8 @@
 <meta name="author" content="Artur Constante · CRECI/RJ 58.783">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0e1a2b">
+<link rel="canonical" href="https://arturconstante.com/">
+<meta property="og:url" content="https://arturconstante.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Artur Constante · Corretor de Imóveis">
@@ -3139,9 +3141,13 @@ function localBox(im){
     '<div class="im-mapa-fr"><div class="im-mapa-fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b>'+e(txt)+'</b><span>Carregando o mapa…</span></div><iframe title="Mapa: '+e(im.nome)+'" src="https://www.google.com/maps?q='+Q+'&z='+(exato?16:14)+'&hl=pt-BR&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>'+
     '<a class="im-mapa-lk" href="https://www.google.com/maps/search/?api=1&query='+Q+'" target="_blank" rel="noopener">Abrir no Google Maps</a></section>';
 }
-function linkImovel(){ return location.href.split('#')[0]+'#imovel-'+slug(atual.nome); }
+/* páginas próprias de cada imóvel (geradas pelo GitHub Actions em /imovel/...): usadas no link de compartilhar */
+var PAGINAS=null;
+if(/^https?:/.test(location.protocol)){ fetch('/imovel/paginas.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&typeof d==='object') PAGINAS=d; }).catch(function(){}); }
+function paginaDe(im){ var c=im&&String(im.codigo||'').trim().toUpperCase(); return (PAGINAS&&c&&PAGINAS[c])?location.origin+PAGINAS[c]:''; }
+function linkImovel(){ return paginaDe(atual)||location.href.split('#')[0]+'#imovel-'+slug(atual.nome); }
 /* link da ficha do imóvel (usa o endereço onde o site estiver publicado; para fixar um domínio, preencha window.SITE_URL) */
-window.__urlImovel=function(im){ var base=window.SITE_URL||(/^https?:/.test(location.protocol)?location.origin+location.pathname:''); if(!base||!im) return '';
+window.__urlImovel=function(im){ var pg=paginaDe(im); if(pg) return pg; var base=window.SITE_URL||(/^https?:/.test(location.protocol)?location.origin+location.pathname:''); if(!base||!im) return '';
   return base.replace(/#.*$/,'')+'#imovel-'+(im.codigo?String(im.codigo).toLowerCase():slug(im.nome)); };
 function compartilhar(ev){
   if(!atual) return;
