@@ -202,6 +202,17 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.6vw,58px);lin
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:18px 0 6px;padding-top:16px;border-top:1px solid var(--line)}dt{color:var(--mut);font-size:13.5px}dd{font-weight:600;font-size:13.5px;color:var(--txt)}
 .aviso{font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.5}
 @media(min-width:960px){.ficha{position:sticky;top:120px}}
+/* simulações */
+.simul{margin-top:20px;scroll-margin-top:110px}
+.simul-hd{background:linear-gradient(135deg,var(--navy),#16253b);color:var(--paper);border-radius:14px 14px 0 0;padding:24px 26px}
+.simul-hd .olho{color:var(--gold)}.simul-hd h2{font-family:var(--serif);font-weight:600;font-size:28px;color:#fff;line-height:1.15;margin-bottom:8px}.simul-hd p{color:#c3c9d2;font-size:14.5px}
+.simul>div:not(.simul-hd){background:#fff;border:1px solid var(--line);border-top:0;padding:4px 22px}
+.simul>div:empty{display:none}
+.simul>div:last-child{border-radius:0 0 14px 14px;padding-bottom:20px}
+.simul .im-box{margin:18px 0}
+.simul+.cta-box{margin-top:20px}
+.simul .pl-hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:600px){.simul>div:not(.simul-hd){padding:2px 10px}.simul-hd{padding:20px 18px}.simul-hd h2{font-size:24px}}
 /* outros imóveis */
 .mais{margin-top:54px}
 .mais-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -229,6 +240,49 @@ footer.ft{display:grid;gap:20px;padding:54px max(5.5vw,calc((100% - 1320px) / 2)
 .ft-fine{border-top:1px solid rgba(201,164,92,.18);padding-top:20px;font-size:10.5px;color:#6f6c63}
 @media(max-width:820px){footer.ft{text-align:center;justify-items:center;line-height:2.3}.ft-info{justify-content:center;gap:24px}}
 `;
+
+
+// ---------- simulações: o mesmo código da ficha do site, tirado do index.html ----------
+// Assim a página do imóvel calcula exatamente igual ao site, e qualquer ajuste no site vale aqui também.
+function trecho(html, ini, fim) {
+  const a = html.indexOf(ini); if (a < 0) return '';
+  const b = html.indexOf(fim, a + ini.length); if (b < 0) return '';
+  return html.slice(a, b);
+}
+function cssDasFichas(css) {
+  // fica só com as regras da ficha (simulador, custos, planta, short stay, aviso)
+  const quer = /\.im-|#im[A-Z]|\.pl-|\.fluxo|aviso-sim|\.ss-|jur-min|\.cbx-/;
+  let out = '', i = 0;
+  while (i < css.length) {
+    const ab = css.indexOf('{', i); if (ab < 0) break;
+    const sel = css.slice(i, ab).trim();
+    let prof = 1, j = ab + 1;
+    while (j < css.length && prof) { if (css[j] === '{') prof++; else if (css[j] === '}') prof--; j++; }
+    const corpo = css.slice(ab + 1, j - 1);
+    if (/^@media/.test(sel)) { const dentro = cssDasFichas(corpo); if (dentro) out += sel + '{' + dentro + '}\n'; }
+    else if (!sel.startsWith('@') && quer.test(sel)) out += sel + '{' + corpo + '}\n';
+    i = j;
+  }
+  return out;
+}
+function kitDoSite() {
+  let html = '';
+  try { html = fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''); } catch (e) { return null; }
+  const partes = [
+    trecho(html, 'window.PLANTA_SINAL=', '</script>'),
+    trecho(html, '/* juros: piso de 9% ao ano', '/* ---------- lê os dados do card'),
+    trecho(html, 'function plantaFicha(', '/* ---------- seções da ficha minimizadas'),
+    trecho(html, '/* ---------- obra por administração', '/* ---------- PDF do imóvel'),
+  ];
+  if (partes.some(p => !p)) { console.warn('Aviso: não achei o código das simulações no index.html; as páginas saem sem simulação.'); return null; }
+  const js = '/* Gerado a partir do index.html do site. Não edite aqui. */\n(function(){\n' +
+    'function fechar(){}\nwindow.abrirAnalise=function(){ location.href="/#analise"; };\n' +
+    partes.map(t => t.replace(/<\/script>[\s\S]*?<script[^>]*>/g, '\n').replace(/\(function\(\)\{\s*'use strict';\s*\n/g, '')).join('\n') +
+    '\nwindow.__ficha={simulador:simulador,calculadora:calculadora,plantaFicha:plantaFicha,shortStay:shortStay};\n})();\n';
+  const css = cssDasFichas([...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n'));
+  return { js, css };
+}
+const KIT = kitDoSite();
 
 const SETA_E = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 const SETA_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -295,7 +349,13 @@ function pagina(o, todos = []) {
   ].filter(Boolean).join(' · ') + '. Simule a parcela e a renda necessária.';
   const msgWhats = `Olá, Artur! Tenho interesse no ${o.nome}${o.bairro ? ' (' + o.bairro + ')' : ''}. Vi aqui: ${url}`;
   const linkWhats = `https://wa.me/${WHATS}?text=${encodeURIComponent(msgWhats)}`;
-  const linkSimular = `/#imovel-${String(o.codigo).toLowerCase()}`;
+  const linkSimular = '#simulacao';
+  const ehAdm = sim(o.administracao);
+  const imJs = {
+    codigo: o.codigo, nome: o.nome, preco, precoMax, ent: num(o.entrada), area, areaMax, quartos: o.quartos || '', tipo: o.tipo || '', bairro: o.bairro || '',
+    status: o.situacao || '', entrega: o.entrega || '', arrec: o.arrecadacao || '', admin: ehAdm, shortStay: !/^\s*n/i.test(o.short_stay || ''), card: null, tags: []
+  };
+  const temSim = !!(KIT && preco);
 
   const dados = [
     ['Situação', o.situacao],
@@ -369,9 +429,12 @@ ${TOPO}
     <div>
       ${resumo ? `<section class="box"><p class="olho">O empreendimento</p><h2>Sobre o ${esc(o.nome)}</h2><p>${esc(resumo)}</p></section>` : ''}
       ${tags.length ? `<section class="box"><p class="olho">Destaques</p><h2>Diferenciais</h2><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></section>` : ''}
-      <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Cabe no seu bolso?</h2>
-        <p>Em poucos minutos você vê a parcela estimada, a entrada e a renda necessária para este imóvel, de acordo com o seu perfil. Sem compromisso.</p>
-        <a class="bt ouro" href="${esc(linkSimular)}">Simular este imóvel →</a>
+      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Cabe no seu bolso?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p></div>
+        <div id="imSim"></div><div id="imCustos"></div><div id="imPlanta"></div><div id="imShort"></div><div id="imAviso"></div>
+      </section>` : ''}
+      <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Quer saber tudo o que você pode comprar?</h2>
+        <p>Na análise completa você informa renda, entrada e FGTS uma vez só e vê quais imóveis cabem no seu bolso, com parcela, entrada e renda de cada um. Sem compromisso.</p>
+        <a class="bt ouro" href="/#analise">Fazer minha análise gratuita →</a>
       </section>
     </div>
     <aside class="box ficha">
@@ -379,15 +442,24 @@ ${TOPO}
       <p class="preco">${esc(precoTxt)}${precoMax > preco && preco ? `<small>até ${esc(brl(precoMax))}</small>` : ''}</p>
       <dl>${dados.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <a class="bt wa" href="${esc(linkWhats)}" target="_blank" rel="noopener">${ICO_WA}Falar com o Artur no WhatsApp</a>
-      <a class="bt borda" href="${esc(linkSimular)}">Simular parcela e renda</a>
+      ${temSim ? `<a class="bt borda" href="#simulacao">Simular parcela e renda ↓</a>` : ''}
       <p class="aviso">Código ${esc(o.codigo)}. Preço, condições e disponibilidade sujeitos a alteração sem aviso prévio. Imagens ilustrativas.</p>
     </aside>
   </div>
   ${outros.length ? `<section class="mais"><div class="mais-top"><h2>${tituloOutros}</h2><a class="mais-todos" href="/#oportunidades">Ver todos os imóveis →</a></div><div class="cards">${outros.map(cartao).join('')}</div></section>` : ''}
 </div></main>
-<div class="barra"><a class="bt wa" href="${esc(linkWhats)}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a><a class="bt ouro" href="${esc(linkSimular)}">Simular</a></div>
+<div class="barra"><a class="bt wa" href="${esc(linkWhats)}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a><a class="bt ouro" href="${temSim ? '#simulacao' : '/#analise'}">Simular</a></div>
 ${RODAPE}
 <script>${JS}</script>
+${temSim ? `<link rel="stylesheet" href="/assets/ficha.css">
+<script src="/assets/ficha.js"></script>
+<script>(function(){ var F=window.__ficha; if(!F) return; var im=${JSON.stringify(imJs).replace(/</g, '\\u003c')}, g=function(i){ return document.getElementById(i); };
+  try{ F.simulador(g('imSim'),im); }catch(e){}
+  try{ if(!im.admin) F.calculadora(g('imCustos'),im.preco); }catch(e){}
+  try{ F.plantaFicha(g('imPlanta'),im); }catch(e){}
+  try{ if(im.shortStay&&!im.admin) F.shortStay(g('imShort'),im); }catch(e){}
+  try{ if(window.__avisoSimHTML) g('imAviso').innerHTML=window.__avisoSimHTML(); }catch(e){}
+})();</script>` : ''}
 </body>
 </html>
 `;
@@ -407,6 +479,11 @@ const ativos = lista.filter(o => o.ativo === '' || sim(o.ativo));
 if (ativos.length < 10) throw new Error(`Só ${ativos.length} imóveis ativos: algo errado na leitura da planilha. Nada foi publicado.`);
 
 fs.rmSync(path.join(SAIDA, 'imovel'), { recursive: true, force: true });
+if (KIT) {
+  fs.mkdirSync(path.join(SAIDA, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(SAIDA, 'assets', 'ficha.js'), KIT.js);
+  fs.writeFileSync(path.join(SAIDA, 'assets', 'ficha.css'), KIT.css);
+}
 const usados = new Set();
 for (const o of ativos) {
   const rel = urlDoImovel(o);
