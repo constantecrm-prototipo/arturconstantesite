@@ -4756,6 +4756,7 @@ document.querySelectorAll('.nx-in').forEach(function(nx){ nx.addEventListener('i
 fundo.addEventListener('click',function(e){ if(e.target===fundo) fechar(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&fundo.classList.contains('aberto')) fechar(); });
 window.abrirAnalise=abrir;
+if(location.hash==='#analise'){ setTimeout(function(){ abrir(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },300); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ window.__marcarCards(); }); else setTimeout(window.__marcarCards,0);
 /* ---------- FICHA PADRÃO: toda mensagem de WhatsApp sai neste formato ---------- */
 window.__analiseResumo=function(){
