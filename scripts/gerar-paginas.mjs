@@ -19,6 +19,17 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const num = t => { const d = String(t || '').replace(/[^\d]/g, ''); return d ? +d : 0; };
 const brl = n => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
 const sim = v => /^(sim|s|yes|x|1|true)$/i.test(String(v || '').trim());
+// selos de perfil: só aparecem com regras_verificadas = sim (convenção e regimento do condomínio conferidos)
+const perfisDe = o => {
+  if (!/^(sim|s|x|1|true|ok|verificad[oa]s?)$/i.test(String(o.regras_verificadas || o.regras_condominio || o.condominio_verificado || '').trim())) return [];
+  const out = new Set();
+  String(o.perfil || o.perfil_imovel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[;,/\n|+]+|\s+e\s+/).forEach(p => {
+    p = p.trim(); const k = /resid|morad|morar/.test(p) ? 'residencial' : /invest|renda|aluguel/.test(p) ? 'investimento' : /tempor|short|airbnb|curta/.test(p) ? 'temporada' : '';
+    if (k) out.add(k); });
+  return ['residencial', 'investimento', 'temporada'].filter(k => out.has(k));
+};
+const ROT_SELO = { residencial: 'Residencial', investimento: 'Investimento', temporada: 'Locação por temporada' };
+const ICO_SELO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
 const slug = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const urlDoImovel = o => `/imovel/${slug(o.nome)}-${String(o.codigo).toLowerCase()}/`;
 
@@ -104,6 +115,11 @@ function rodapeDoSite() {
 const RODAPE = rodapeDoSite();
 
 const CSS = `
+.selos-pg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 4px}.selos-pg small{font-size:12px;color:#b9c2cf}
+.selo{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 8px;border-radius:99px;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid}
+.selo svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.selo-residencial{color:#24507f;background:#eef3f9;border-color:#c9d7e8}.selo-investimento{color:#7a5a1f;background:#fbf4e6;border-color:#e6d2a6}.selo-temporada{color:#0e5a63;background:#e8f4f3;border-color:#b9dcd8}
+.ss-pendente{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#fff8e8;border:1px solid #ecd9a8;color:#5c4a1c;font-size:13px;line-height:1.5}
 :root{--gold:#c9a66b;--gold-2:#e6c887;--ink:#0b0d10;--navy:#0e1a2b;--paper:#f4efe6;--cream:#f6f1ea;--line:#e6dfd3;--txt:#1b2432;--mut:#6c6f76;
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -339,6 +355,7 @@ function pagina(o, todos = []) {
   const capaOG = linkFoto(o.foto_capa, 1200);
   const comWm = !/^\s*n/i.test(o.marca_dagua || '');
   const { tags, descs } = etiquetas(o);
+  const perfis = perfisDe(o);
   const local = [o.bairro, 'Rio de Janeiro'].filter(Boolean).join(', ');
   const precoTxt = precoDe(o);
   const resumo = o.resumo || descs.join(' ');
@@ -421,6 +438,7 @@ ${TOPO}
   <div class="eyebrow">${o.situacao ? `<span class="bd ouro">${esc(o.situacao)}</span>` : ''}${sim(o.administracao) ? '<span class="bd">Obra por administração</span>' : ''}</div>
   <h1>${esc(o.nome)}</h1>
   <p class="sub">${esc([o.tipo, local].filter(Boolean).join(' em '))}${o.construtora ? ' · ' + esc(o.construtora) : ''}</p>
+  ${perfis.length ? `<div class="selos-pg">${perfis.map(k => `<span class="selo selo-${k}">${ICO_SELO}${ROT_SELO[k]}</span>`).join('')}<small>Regras do condomínio verificadas por Artur Constante</small></div>` : ''}
   <p class="preco-topo"><small>${preco && precoMax > preco ? 'Valores' : 'Valor'}</small>${esc(precoTxt)}</p>
   ${galeria}
 </div></header>
@@ -457,7 +475,7 @@ ${temSim ? `<link rel="stylesheet" href="/assets/ficha.css">
   try{ F.simulador(g('imSim'),im); }catch(e){}
   try{ if(!im.admin) F.calculadora(g('imCustos'),im.preco); }catch(e){}
   try{ F.plantaFicha(g('imPlanta'),im); }catch(e){}
-  try{ if(im.shortStay&&!im.admin) F.shortStay(g('imShort'),im); }catch(e){}
+  try{ if(im.shortStay&&!im.admin){ F.shortStay(g('imShort'),im); ${perfis.includes('temporada') ? '' : `var sxp=g('imShort'); if(sxp&&sxp.firstChild) sxp.insertAdjacentHTML('afterbegin','<p class="ss-pendente"><b>Antes de comprar para temporada:</b> a locação de curta duração depende da convenção e do regimento do condomínio, que podem proibir esse uso. Eu confiro as regras deste prédio para você antes da compra.</p>');`} } }catch(e){}
   try{ if(window.__avisoSimHTML) g('imAviso').innerHTML=window.__avisoSimHTML(); }catch(e){}
 })();</script>` : ''}
 </body>
