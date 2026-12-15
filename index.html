@@ -1317,6 +1317,12 @@ body.modal-aberto .zap-float{display:none}
 .hx2-card .nx-in:focus{border-color:#c9a66b;box-shadow:0 0 0 3px rgba(201,166,107,.18)}
 .hx2-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 16px;border-radius:6px;background:#b08d57;color:#0e1a2b!important;font:600 14px var(--sans);text-decoration:none;transition:.2s}
 .hx2-btn:hover{background:#c9a66b}
+.hx2-btn.pulsa{animation:hxPulsa 1.6s ease-in-out infinite}
+.hx2-btn.pulsa i{animation:hxSeta 1.6s ease-in-out infinite}
+.hx2-btn.pulsa:hover{animation:none;transform:scale(1.02)}
+@keyframes hxPulsa{0%{box-shadow:0 0 0 0 rgba(230,200,135,.65);transform:scale(1)}50%{transform:scale(1.025);background:#c9a66b}70%{box-shadow:0 0 0 14px rgba(230,200,135,0)}100%{box-shadow:0 0 0 0 rgba(230,200,135,0);transform:scale(1)}}
+@keyframes hxSeta{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.hx2-btn.pulsa,.hx2-btn.pulsa i{animation:none}}
 .hx2-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hx2-btn i{font-style:normal;font-size:17px;margin-left:2px}
 .hx2-ok{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:12px;color:#d9dee6}
@@ -4931,6 +4937,7 @@ window.abrirTodosImoveis=abrir;
   var f=function(n){ return 'R$ '+Math.round(n).toLocaleString('pt-BR'); }, k=function(n){ return n>=1e6?'R$ '+(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+Math.round(n/1000).toLocaleString('pt-BR')+' mil'; };
   i.addEventListener('input',function(){ var r=+String(i.value).replace(/\D/g,'')/ (/,\d{2}$/.test(i.value)?100:1);
     var ref=r>=1500&&window.__refRenda?window.__refRenda(r*0.30,420):null;
+    var bt=document.querySelector('.hx2-btn'); if(bt) bt.classList.toggle('pulsa',!!ref);
     if(!ref){ o.innerHTML=''; o.classList.remove('on'); return; }
     o.innerHTML='<small>A realidade da sua renda</small><div class="row"><span>Parcela até<b>'+f(ref.parcela)+'</b></span><span>Imóvel até<b>'+k(ref.imovel)+'</b></span>'+
       '<span class="ent">Entrada compatível<b>'+k(ref.entrada)+'</b></span><i>+</i><span>Documentação<b>'+k(ref.doc)+'</b></span><i>=</i><span class="dest">Total<b>'+k(ref.total)+'</b></span></div>'+
