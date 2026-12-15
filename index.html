@@ -1425,6 +1425,15 @@ body.modal-aberto .zap-float{display:none}
 .an-cont.an-guia{animation:anGuiaBt 1.2s ease-out 3}
 @keyframes anGuia{0%{box-shadow:0 0 0 0 rgba(176,141,87,.55)}70%{box-shadow:0 0 0 9px rgba(176,141,87,0)}100%{box-shadow:0 0 0 0 rgba(176,141,87,0)}}
 @keyframes anGuiaBt{0%{box-shadow:0 0 0 0 rgba(176,141,87,.6)}70%{box-shadow:0 0 0 10px rgba(176,141,87,0)}100%{box-shadow:0 0 0 0 rgba(176,141,87,0)}}
+/* pulso contínuo que mostra o próximo passo da análise */
+.an-campos input.an-pulsa{border-color:#b08d57!important;animation:anPulsaIn 1.6s ease-in-out infinite}
+.an-pulsa>button:not(.on){animation:anPulsaCh 1.6s ease-in-out infinite;border-color:#b08d57!important}
+.an-cont.an-pulsa{animation:anPulsaBt 1.6s ease-in-out infinite;background:#b08d57;color:#0e1a2b}
+.an-cont.an-pulsa:hover{animation:none;transform:scale(1.03)}
+@keyframes anPulsaIn{0%{box-shadow:0 0 0 0 rgba(201,166,107,.6)}70%{box-shadow:0 0 0 11px rgba(201,166,107,0)}100%{box-shadow:0 0 0 0 rgba(201,166,107,0)}}
+@keyframes anPulsaCh{0%{box-shadow:0 0 0 0 rgba(201,166,107,.6);transform:scale(1)}50%{transform:scale(1.04)}70%{box-shadow:0 0 0 9px rgba(201,166,107,0)}100%{box-shadow:0 0 0 0 rgba(201,166,107,0);transform:scale(1)}}
+@keyframes anPulsaBt{0%{box-shadow:0 0 0 0 rgba(201,166,107,.7);transform:scale(1)}50%{transform:scale(1.04)}70%{box-shadow:0 0 0 14px rgba(201,166,107,0)}100%{box-shadow:0 0 0 0 rgba(201,166,107,0);transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.an-pulsa,.an-pulsa>button{animation:none!important}}
 .an-opts button b{display:block;font-size:13px;color:#0e1a2b}.an-opts button span{font-size:11.5px;color:#14181f}
 .an-opts button.on{border-color:#0e1a2b;background:#f4f1ea;box-shadow:inset 0 0 0 1px #0e1a2b}
 @media(max-width:640px){.an-opts{grid-template-columns:1fr 1fr}}
@@ -4150,10 +4159,23 @@ function render(){
   guiaLista().forEach(function(x){ if(x.tagName==='INPUT') x.setAttribute('enterkeyhint','next'); });
   box.addEventListener('focusin',function(e){ if(!e.target.closest('.an-guia')) box.querySelectorAll('.an-guia').forEach(function(x){ x.classList.remove('an-guia'); }); });
   saida();
+  guiaPulso();
+  if(!box.__pulso){ box.__pulso=1; ['input','click','change'].forEach(function(ev){ box.addEventListener(ev,function(){ setTimeout(guiaPulso,0); }); }); }
 }
 /* Guia: ao terminar um campo, leva a pessoa direto para o próximo que falta preencher */
 var GUIA_OPC={anD:1,anF:1,anR:1,anJ:1,anYnD:1,anYnF:1};
 function guiaLista(){ return [].slice.call(box.querySelectorAll('.an-g input[type=text],.an-g .an-yn,.an-g .an-opts,.an-g .an-cpf,.an-g .an-objs')).filter(function(x){ return x.offsetParent!==null; }); }
+/* Pulso: marca sempre o próximo campo/botão a preencher na etapa atual; quando tudo está ok, pulsa o Continuar */
+function guiaPulso(){
+  box.querySelectorAll('.an-pulsa').forEach(function(x){ x.classList.remove('an-pulsa'); });
+  if(st.etapa>=FIM) return;
+  var L=guiaLista(), ok=okEtapa(st.etapa), alvo=null;
+  for(var k=0;k<L.length&&!alvo;k++){ if(guiaFeito(L[k])) continue;
+    if(GUIA_OPC[L[k].id]&&((ok&&/^an[RJ]$/.test(L[k].id))||L.slice(k+1).some(guiaFeito))) continue;
+    alvo=L[k]; }
+  if(!alvo&&ok) alvo=box.querySelector('#anCont');
+  if(alvo) alvo.classList.add('an-pulsa');
+}
 function guiaFeito(el){ return el.tagName==='INPUT'?!!el.value.trim():!!el.querySelector('.on'); }
 function guiaIr(el){
   box.querySelectorAll('.an-guia').forEach(function(x){ x.classList.remove('an-guia'); });
@@ -4752,7 +4774,7 @@ function verFicha(nome){
   var obs=new MutationObserver(function(){ if(!im.classList.contains('aberto')){ obs.disconnect(); setTimeout(function(){ fundo.classList.add('aberto'); document.body.style.overflow='hidden'; },0); } });
   obs.observe(im,{attributes:true,attributeFilter:['class']});
 }
-function abrir(pre){ if(window.__nomeCli()) st.nome=window.__nomeCli(); if(!st.nome){ try{ var L=JSON.parse(localStorage.getItem('ac_lead')||'null'); if(L&&L.nome) st.nome=L.nome; }catch(e){} } if(pre&&pre.renda){ st.modo='renda'; st.valor=pre.renda; st.etapa=1; } else if(st.etapa==null){ st.etapa=(st.valor&&st.ent&&st.prazo&&st.obj&&st.nome)?FIM:0; } render(); fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden'; setTimeout(function(){ var v=box.querySelector('.an-g input'); if(v&&!v.value) v.focus(); },60); }
+function abrir(pre){ if(window.__nomeCli()) st.nome=window.__nomeCli(); if(!st.nome){ try{ var L=JSON.parse(localStorage.getItem('ac_lead')||'null'); if(L&&L.nome) st.nome=L.nome; }catch(e){} } if(pre&&pre.renda){ st.modo='renda'; st.valor=pre.renda; st.etapa=1; } else if(st.etapa==null){ st.etapa=(st.valor&&st.ent&&st.prazo&&st.obj&&st.nome)?FIM:0; } render(); fundo.classList.add('aberto'); fundo.scrollTop=0; document.body.style.overflow='hidden'; setTimeout(function(){ guiaPulso(); var v=box.querySelector('.an-g input'); if(v&&!v.value) v.focus(); },60); }
 function fechar(){ fundo.classList.remove('aberto'); document.body.style.overflow=''; }
 document.querySelectorAll('[data-analise]').forEach(function(b){ b.addEventListener('click',function(e){ e.preventDefault();
   var f=b.closest('.nx-form'), ip=f&&f.querySelector('.nx-in'), v=ip?num(ip.value):0; abrir(v?{renda:v}:null); }); });
