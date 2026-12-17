@@ -2680,7 +2680,7 @@ document.getElementById('y').textContent=new Date().getFullYear();
 </script>
 <script>
 /* ================= PLANTA: regra do fluxo =================
-   Sinal de 8% a 10% (as contas usam 10%) + 20% diluídos em mensais até a entrega das chaves
+   Sinal de 10% + 20% diluídos em mensais até a entrega das chaves
    = 30% pagos à construtora. Os 70% restantes são financiados quando o imóvel fica pronto. */
 /* nome do cliente (primeiro nome), compartilhado entre análise e simulação do imóvel */
 window.__nomeCli=function(){ try{ var n=localStorage.getItem('ac_nome'); if(n) return n; var a=JSON.parse(localStorage.getItem('ac_analise')||'null'); if(a&&a.nome&&String(a.nome).trim()) return window.__setNome(a.nome); }catch(e){} return ''; };
@@ -3234,9 +3234,9 @@ function plantaFicha(alvo,im){
   if(im.admin) return admFicha(alvo,im);
   var f=window.__fluxoPlanta&&window.__fluxoPlanta(im.preco,im.entrega,im.arrec); if(!f){ alvo.innerHTML=''; return; }
   var A=Math.round(f.arrec*100), card=im.card, cb=card&&card.dataset.cabe, sub=card&&card.querySelector('.cbx');
-  alvo.innerHTML='<div class="im-box im-planta"><div class="pl-hd"><h3>Pagamento na planta</h3><span class="pl-selo">Lançamento</span></div><p class="sub">Entrega prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses). O sinal fica entre <b>8% e 10%</b>, mais <b>'+(A-10)+'%</b> diluídos em mensais até a entrega das chaves. Os <b>'+(100-A)+'%</b> restantes são financiados quando o imóvel estiver pronto.</p>'+
+  alvo.innerHTML='<div class="im-box im-planta"><div class="pl-hd"><h3>Pagamento na planta</h3><span class="pl-selo">Lançamento</span></div><p class="sub">Entrega prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses). São <b>10% de sinal</b>, mais <b>'+(A-10)+'%</b> diluídos em mensais até a entrega das chaves. Os <b>'+(100-A)+'%</b> restantes são financiados quando o imóvel estiver pronto.</p>'+
     '<div class="pl-bar" aria-hidden="true"><i class="a" style="flex:10">10%</i><i class="b" style="flex:'+(A-10)+'">'+(A-10)+'%</i><i class="c" style="flex:'+(100-A)+'">'+(100-A)+'%</i></div>'+
-    '<ol class="fluxo"><li><small>Sinal (8% a 10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
+    '<ol class="fluxo"><li><small>Sinal (10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
     '<li><small>Até a entrega ('+(A-10)+'%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
     '<li><small>Depois da obra ('+(100-A)+'%)</small><b>'+brl0(f.chaves)+'</b><span>financiamento ou FGTS · ≈ '+brl0(f.chavesCorr)+' com INCC</span></li></ol>'+
     '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Os '+(A-10)+'% até as chaves são negociáveis do seu jeito</b><span>Não precisa ser em mensais iguais: dá para combinar mensais menores com <b>intermediárias</b> (semestrais, anuais, no 13º, nas férias ou quando entrar um bônus), ou concentrar mais no início. O valor por mês aqui é só uma referência com parcelas iguais.</span></div></div>'+
@@ -3371,9 +3371,9 @@ function admFicha(alvo,im){
   var f=window.__fluxoPlanta(im.preco,im.entrega,100,true); if(!f){ alvo.innerHTML=''; return; }
   var card=im.card, cb=card&&card.dataset.cabe, sub=card&&card.querySelector('.cbx'), semData=!window.__mesesAteEntrega(im.entrega), rRef=f.mensal/0.30;
   alvo.innerHTML='<div class="im-box im-planta im-adm"><div class="pl-hd"><h3>Obra por administração</h3><span class="pl-selo">Quitação até as chaves</span></div>'+
-    '<p class="sub">Nesta modalidade o imóvel é construído a preço de custo e precisa estar <b>100% quitado até a entrega das chaves</b>'+(semData?' (referência de <b>'+f.meses+' meses</b> de obra)':', prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses)')+'. <b>Não há financiamento bancário</b>: o sinal fica entre <b>8% e 10%</b> e os <b>90%</b> restantes são pagos durante a obra.</p>'+
+    '<p class="sub">Nesta modalidade o imóvel é construído a preço de custo e precisa estar <b>100% quitado até a entrega das chaves</b>'+(semData?' (referência de <b>'+f.meses+' meses</b> de obra)':', prevista para <b>'+f.entrega+'</b> ('+f.meses+' meses)')+'. <b>Não há financiamento bancário</b>: são <b>10% de sinal</b> e os <b>90%</b> restantes são pagos durante a obra.</p>'+
     '<div class="pl-bar" aria-hidden="true"><i class="a" style="flex:10">10%</i><i class="b" style="flex:90">90% durante a obra</i></div>'+
-    '<ol class="fluxo"><li><small>Sinal (8% a 10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
+    '<ol class="fluxo"><li><small>Sinal (10%)</small><b>'+brl0(f.sinal)+'</b><span>na assinatura</span></li>'+
     '<li><small>Durante a obra (90%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
     '<li><small>Na entrega das chaves</small><b>Quitado</b><span>sem saldo para financiar</span></li></ol>'+
     '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Renda de referência: '+brl0(rRef)+' por mês</b><span>É a renda para a mensal de '+brl0(f.mensal)+' ocupar até 30% do orçamento da família. Dá para reduzir a mensal concentrando valores em <b>intermediárias</b> (semestrais, anuais, no 13º) ou dando um sinal maior.</span></div></div>'+
@@ -3385,13 +3385,13 @@ function admFicha(alvo,im){
 /* ---------- simulador de financiamento (SAC) ---------- */
 function simulador(alvo,im){
   if(im.admin){ alvo.innerHTML=''; return; } /* obra por administração: não há financiamento */
-  var preco=im.preco, entMin=im.ent||Math.round(preco*0.2), sfhOk=preco<=TETO_SFH;
+  var preco=im.preco, naPl=!!(im.entrega&&window.__mesesAteEntrega(im.entrega)), arrPl=naPl?window.__arrec(im.arrec):0, entMin=naPl?Math.round(preco*arrPl):(im.ent||Math.round(preco*0.2)), sfhOk=preco<=TETO_SFH;
   var prazo=420, juros=Math.max(JUROS_MIN,JUROS_PAD);
   var money=function(n){ return n?'R$ '+Math.round(n).toLocaleString('pt-BR'):''; };
   alvo.innerHTML='<div class="im-box"><h3>Simulação de financiamento</h3>'+
-    '<p class="sub">Estimativa pela Tabela SAC: a parcela começa maior e diminui todo mês. Altere entrada, FGTS e prazo para ver a renda mínima mudar.</p>'+
+    '<p class="sub">'+(naPl?'Na planta, você paga <b>10% de sinal</b> e <b>'+Math.round(arrPl*100-10)+'% durante a obra</b>. Os <b>'+Math.round(100-arrPl*100)+'%</b> que faltam são financiados nas chaves, conforme a sua renda. Estimativa pela Tabela SAC, em valores de hoje: o saldo é corrigido pelo INCC até a entrega.':'Estimativa pela Tabela SAC: a parcela começa maior e diminui todo mês. Altere entrada, FGTS e prazo para ver a renda mínima mudar.')+'</p>'+
     '<div class="im-ctrl">'+
-      '<div><label for="imEnt">Entrada</label><input id="imEnt" type="text" inputmode="numeric" value="'+money(entMin)+'"></div>'+
+      '<div><label for="imEnt">'+(naPl?'Pago até as chaves ('+Math.round(arrPl*100)+'%)':'Entrada')+'</label><input id="imEnt" type="text" inputmode="numeric" value="'+money(entMin)+'"></div>'+
       '<div><label for="imFgts">FGTS</label><input id="imFgts" type="text" inputmode="numeric" placeholder="'+(sfhOk?'R$ (opcional)':'Não se aplica')+'"'+(sfhOk?'':' disabled')+'></div>'+
       '<div><label for="imPrz">Prazo</label><select id="imPrz">'+[120,180,240,300,360,420].map(function(v){return '<option value="'+v+'"'+(v===prazo?' selected':'')+'>'+(v/12)+' anos</option>';}).join('')+'</select></div>'+
       '<div><label for="imJur">Juros ao ano (%)</label><input id="imJur" type="number" step="0.1" min="9" max="30" value="'+juros+'"></div>'+
@@ -3424,7 +3424,7 @@ function simulador(alvo,im){
     /* dica de entrada removida */
     var msg='', ico={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',no:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg>'};
     var alterar='<button type="button" class="im-alt" data-alt-renda>Alterar renda</button>';
-    if(!entOk&&ent>0) msg+='<div class="im-renda no">'+ico.no+'<span>A entrada mínima deste imóvel é <b>'+brl0(entMin)+'</b>.'+(sfhOk?' O FGTS pode complementar o valor que faltar.':'')+'</span></div>';
+    if(!entOk&&ent>0) msg+='<div class="im-renda no">'+ico.no+'<span>'+(naPl?'Até as chaves, o mínimo deste imóvel é ':'A entrada mínima deste imóvel é ')+'<b>'+brl0(entMin)+'</b>.'+(sfhOk?' O FGTS pode complementar o valor que faltar.':'')+'</span></div>';
     if(renda>0){
       if(renda>=rendaMin-0.5){
         msg+='<div class="im-renda ok">'+ico.ok+'<span><b class="t">Este imóvel cabe na sua renda!</b>Sua renda de <b>'+brl0(renda)+'</b> atende à renda mínima de <b>'+brl0(rendaMin)+'</b>. A 1ª parcela de <b>'+brl0(c.primeira)+'</b> fica em '+Math.round(c.primeira/renda*100)+'% da sua renda. '+alterar+'</span></div>';
@@ -3434,19 +3434,19 @@ function simulador(alvo,im){
         var recA=Math.min(faltaEnt+fgts,preco), pvA=Math.max(preco-recA,0), cA=sac(pvA,prazo,juros), rminA=cA.primeira/COMPROM, perto=rendaMin<=renda*1.15, aVista=pvA<=0;
         msg+='<div class="im-renda quase"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>'+
           '<b class="t">'+(perto?'Quase lá! Dá para ajustar.':'Tem solução: dá para ajustar.')+'</b>'+
-          'Com a entrada atual, a parcela pede uma renda de <b>'+brl0(rendaMin)+'</b>. Como <b>toda renda pode ser compatível</b> quando a entrada cobre a diferença, refiz a conta para os seus <b>'+brl0(renda)+'</b>'+
+          (naPl?'Financiando os '+Math.round(100-arrPl*100)+'% nas chaves':'Com a entrada atual')+', a parcela pede uma renda de <b>'+brl0(rendaMin)+'</b>. Como <b>toda renda pode ser compatível</b> quando a entrada cobre a diferença, refiz a conta para os seus <b>'+brl0(renda)+'</b>'+
           (aVista?': neste imóvel, isso significaria a compra à vista.':'. Veja como fica abaixo.')+
           (cabe35?' Outra saída é alongar o prazo para 35 anos.':'')+' Também dá para somar a renda de cônjuge ou familiar. '+alterar+'</span></div>';
         if(!aVista){
           var lin=function(r,a,b,d){ return '<tr'+(d?' class="d"':'')+'><th>'+r+'</th><td>'+a+'</td><td>'+b+'</td></tr>'; };
           msg+='<div class="im-ajuste"><div class="hd"><span>Simulação ajustada à sua renda de <b>'+brl0(renda)+'</b></span></div>'+
-            '<div class="dest"><div><small>Entrada necessária'+(fgts?' (além do FGTS)':'')+'</small><b>'+brl0(faltaEnt)+'</b>'+(aMais>0?'<i>+'+brl0(aMais)+' do que a atual</i>':'')+'</div>'+
+            '<div class="dest"><div><small>'+(naPl?'Precisa pagar até as chaves':'Entrada necessária')+(fgts?' (além do FGTS)':'')+'</small><b>'+brl0(faltaEnt)+'</b>'+(aMais>0?'<i>+'+brl0(aMais)+' do que a atual</i>':'')+'</div>'+
             '<div><small>1ª parcela</small><b>'+brl0(cA.primeira)+'<em>/mês</em></b><i>'+Math.round(cA.primeira/renda*100)+'% da sua renda</i></div></div>'+
             '<table><thead><tr><th></th><td>Hoje</td><td>Ajustado</td></tr></thead><tbody>'+
-            lin('Entrada',brl0(ent),brl0(faltaEnt),true)+(fgts?lin('FGTS',brl0(fgts),brl0(fgts)):'')+
+            lin(naPl?'Pago até as chaves':'Entrada',brl0(ent),brl0(faltaEnt),true)+(fgts?lin('FGTS',brl0(fgts),brl0(fgts)):'')+
             lin('Valor financiado',brl0(pv),brl0(pvA))+lin('1ª parcela',brl0(c.primeira),brl0(cA.primeira),true)+lin('Última parcela',brl0(c.ultima),brl0(cA.ultima))+
             lin('Renda mínima',brl0(rendaMin),brl0(rminA),true)+'</tbody></table>'+
-            '<button type="button" class="im-ajuste-bt" data-usar-ent="'+Math.round(faltaEnt)+'">Usar esta entrada na simulação</button></div>';
+            '<button type="button" class="im-ajuste-bt" data-usar-ent="'+Math.round(faltaEnt)+'">Usar este valor na simulação</button></div>';
         }
       }
     }
@@ -3476,7 +3476,7 @@ function simulador(alvo,im){
     window.__imParcela=c.primeira; document.dispatchEvent(new CustomEvent('im:parcela',{detail:c.primeira}));
     $('imTab').innerHTML=
       '<tr><td>Valor do imóvel</td><td>'+brl(preco)+'</td></tr>'+
-      '<tr><td>Entrada</td><td>'+brl(ent)+'</td></tr>'+
+      '<tr><td>'+(naPl?'Pago até as chaves':'Entrada')+'</td><td>'+brl(ent)+'</td></tr>'+
       (fgts?'<tr><td>FGTS</td><td>'+brl(fgts)+'</td></tr>':'')+
       '<tr><td>Valor financiado</td><td>'+brl(pv)+'</td></tr>'+
       '<tr class="forte"><td>1ª parcela</td><td>'+brl(c.primeira)+'</td></tr>'+
@@ -4184,7 +4184,7 @@ function render(){
     el.value=String(b.dataset.v); el.dispatchEvent(new Event('input')); }; });
   box.querySelectorAll('.an-q').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); var t=b.closest('div').querySelector('.an-tipbox[data-for="'+b.dataset.tip+'"]');
     if(!t) return; var on=!t.classList.contains('on'); t.innerHTML=on?TIPS[b.dataset.tip]:''; t.classList.toggle('on',on); b.classList.toggle('on',on); }; });
-  box.querySelector('#anZero').onclick=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null}; try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); setTimeout(function(){ box.querySelector('#anV').focus(); },30); };
+  box.querySelector('#anZero').onclick=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null}; try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); setTimeout(function(){ box.querySelector('#anV').focus(); },30); };
   var nIn=box.querySelector('#anN');
   if(nIn){ nIn.addEventListener('input',function(){ var d=nIn.value.replace(/\D/g,'').slice(0,8), o=d;
     if(d.length>4) o=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4); else if(d.length>2) o=d.slice(0,2)+'/'+d.slice(2);
@@ -4406,11 +4406,10 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   if(pp>c.preco+999){ y+=3; esp(70); F('bold',11); cor(NAVY); doc.text(pdfTxt('Outra opção: na planta, imóvel de até '+brl0(pp)),M,y); y+=5;
   par((pp>p2?'São '+brl0(pp-p2)+' a mais do que um imóvel pronto hoje, porque ':'Na planta, ')+'você não precisa ter a entrada toda de uma vez: ela é dividida em parcelas enquanto o prédio é construído.',9,INK);
   esp(36); var bx2=M; [[10,GOLDL,'10%'],[A-10,BLUEL,(A-10)+'%'],[100-A,NAVY,(100-A)+'%']].forEach(function(sg){ var w=CW*sg[0]/100; fill(sg[1]); doc.rect(bx2,y,w-.6,5,'F'); F('bold',7); cor(sg[1]===GOLDL?NAVY:[255,255,255]); doc.text(sg[2],bx2+w/2,y+3.5,{align:'center'}); bx2+=w; }); y+=8;
-  var cw3=(CW-6)/3, pas=[[GOLDL,NAVY,'Hoje, na assinatura',brl0(pa.sinal),'Sinal de 8% a 10% do imóvel.'],[BLUEL,[255,255,255],'Durante a obra ('+plc.meses+' meses)',brl0(pa.mensalNec)+'/mês','Direto à construtora; dá para negociar intermediárias. Com o sinal, somam '+A+'% do imóvel.'],[NAVY,GOLDL,'Quando recebe as chaves',brl0(pa.parc)+'/mês','O banco paga o restante ('+brl0(pa.fin)+') e as parcelas diminuem com o tempo.']];
+  var cw3=(CW-6)/3, pas=[[GOLDL,NAVY,'Hoje, na assinatura',brl0(pa.sinal),'Sinal de 10% do imóvel.'],[BLUEL,[255,255,255],'Durante a obra ('+plc.meses+' meses)',brl0(pa.mObra)+'/mês','São '+(A-10)+'% do imóvel ('+brl0(pa.saldo)+'), direto à construtora. Dá para negociar intermediárias.'],[NAVY,GOLDL,'Quando recebe as chaves',brl0(pa.parc)+'/mês','O banco financia os '+(100-A)+'% ('+brl0(pa.fin)+'), conforme a sua renda. As parcelas diminuem com o tempo.']];
   pas.forEach(function(p,k){ var X=M+k*(cw3+3); fill(SOFT); doc.roundedRect(X,y,cw3,27,2,2,'F'); num(k+1,X+5,y+5.5,p[0],p[1]); F('bold',7.6); cor([74,85,102]); doc.text(pdfTxt(p[2]),X+10,y+6.6);
     F('bold',12); cor(NAVY); doc.text(pdfTxt(p[3]),X+4,y+14); F('normal',7.2); cor(MUT); doc.text(doc.splitTextToSize(pdfTxt(p[4]),cw3-8),X+4,y+18.5,{lineHeightFactor:1.25}); });
   y+=31;
-  if(plc.pos) caixa('Depois das chaves, por '+pa.pos+' meses, você paga o banco ('+brl0(pa.parc)+') e o saldo da construtora ('+brl0(pa.mPos)+') juntos: '+brl0(pa.depois)+' por mês.','aviso');
   }
 
   /* cálculo item por item */
@@ -4517,21 +4516,22 @@ function custosBox(c){
 
 /* ---------- realidade completa: documentação, imóvel a imóvel e na planta ---------- */
 function docDe(p){ var cs=window.__custosAquisicao?window.__custosAquisicao(p,false):null; return cs?cs.doc:p*0.045; }
+/* nas chaves, o prazo só diminui se a idade do comprador limitar */
+function prazoChaves(M){ var d=nascData(st.nasc); return Math.max(PRAZO_MIN,Math.min(st.prazo,PRAZO_MAX,d?IDADE_LIM_MESES-idadeMeses(d)-M:PRAZO_MAX)); }
 function fatorParc(n){ return 1/n+Math.pow(1+st.juros/100,1/12)-1; }
 /* quanto falta (em dinheiro) para comprar um imóvel de preço p, já reservando ITBI e cartório.
-   planta: {meses,mensal} → o que se paga até as chaves soma ao dinheiro de hoje e o saldo é corrigido pelo INCC */
+   planta: {meses,mensal} → o que se paga até as chaves soma ao dinheiro de hoje; valores em reais de hoje */
 function avaliar(p,entMin,c,planta){
   var n=st.prazo, fgOk=p<=TETO_SFH?(st.fgts||0):0, doc=docDe(p);
-  if(planta){ /* sinal 10% + completar a arrecadação até as chaves (opcional: parte do saldo depois das chaves) + financiar o resto */
-    var M=planta.meses, K=planta.admin?0:(planta.pos||0), A=planta.admin?1:planta.arrec, cor=Math.pow(1+INCC/100,M/12);
-    n=Math.max(PRAZO_MIN,Math.min(st.prazo,prazoMax()-M));
-    var compat=window.__refRenda(c.parcela,st.prazo,st.juros), pc=compat?compat.imovel:0;
-    var finMaxP=c.parcela>0?c.parcela/fatorParc(n)/cor:0, sinal=p*PLANTA_SINAL, saldo=p*(A-PLANTA_SINAL), chaves=Math.max(p*(1-A)-fgOk,0);
+  if(planta){ /* 10% de sinal + 20% durante a obra + 70% financiado nas chaves (o máximo que a renda permite) */
+    var M=planta.meses, A=planta.admin?1:planta.arrec;
+    n=prazoChaves(M);
+    var finMaxP=c.parcela>0?c.parcela/fatorParc(n):0, sinal=p*PLANTA_SINAL, saldo=p*(A-PLANTA_SINAL), chaves=Math.max(p*(1-A)-fgOk,0);
+    var pc=A<1?finMaxP/(1-A):0; /* imóvel em que o saldo das chaves é o máximo que a renda financia */
     var extra=Math.max(st.ent-sinal,0)-doc, docFalta=Math.max(-extra,0), saldoCli=Math.max(saldo-Math.max(extra,0),0);
-    var mObra=saldoCli/(M+K)+docFalta/M, mPos=K?saldoCli/(M+K):0;
-    var f1=Math.max(0,sinal-st.ent), f2=Math.max(0,mObra-planta.mensal)*M, f3=Math.max(0,chaves-finMaxP), f4=(!planta.admin&&p>pc)?(p-pc)*(1-LTV):0;
-    var fin=chaves*cor, parc=fin*fatorParc(n);
-    return {falta:f1+f2+f3+f4,f1:f1,f2:f2,f3:f3,f4:f4,compat:pc,doc:doc,fin:fin,parc:parc,fg:Math.min(fgOk,p*(1-A)),n:n,sinal:sinal,obra:p*A,saldo:saldo,mensalNec:mObra,mPos:mPos,pos:K,depois:parc+mPos,meses:M,arrec:A};
+    var mObra=saldo/M, mNec=(saldoCli+docFalta)/M; /* mObra: os 20% por mês; mNec: o que falta por mês usando o dinheiro que sobra do sinal e separando ITBI e cartório */
+    var f1=Math.max(0,sinal-st.ent), f2=Math.max(0,mNec-planta.mensal)*M, f3=Math.max(0,chaves-finMaxP);
+    return {falta:f1+f2+f3,f1:f1,f2:f2,f3:f3,compat:pc,doc:doc,fin:chaves,parc:chaves*fatorParc(n),fg:Math.min(fgOk,p*(1-A)),n:n,sinal:sinal,obra:p*A,saldo:saldo,mObra:mObra,mensalNec:mNec,meses:M,arrec:A};
   }
   var finMax=c.parcela>0?c.parcela/fatorParc(n):0;
   var precisa=Math.max(p*(1-LTV),entMin||0,p-finMax);           // o que precisa entrar antes do banco
@@ -4541,13 +4541,13 @@ function avaliar(p,entMin,c,planta){
 }
 function capacidade(c,planta){ var lo=0,hi=Math.max(c.preco*3,200000); for(var k=0;k<40;k++){ var m=(lo+hi)/2; if(avaliar(m,0,c,planta).falta<=0.5) lo=m; else hi=m; } return Math.floor(lo/1000)*1000; }
 function plantaCfg(c,card){ var mm=c.parcela; /* compromisso: durante a obra, até o valor da parcela que a renda permite */
-  if(card&&card.dataset.admin) return {meses:window.__mesesAdm(card.dataset.entrega),arrec:1,mensal:mm,pos:0,admin:true,entrega:card.dataset.entrega||''};
-  if(card&&card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)) return {meses:window.__mesesAteEntrega(card.dataset.entrega),arrec:window.__arrec(card.dataset.arrecadacao),mensal:mm,pos:st.plPos||0,entrega:card.dataset.entrega};
-  return {meses:st.plObra||36,arrec:(st.plArrec||30)/100,mensal:mm,pos:st.plPos||0}; }
+  if(card&&card.dataset.admin) return {meses:window.__mesesAdm(card.dataset.entrega),arrec:1,mensal:mm,admin:true,entrega:card.dataset.entrega||''};
+  if(card&&card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)) return {meses:window.__mesesAteEntrega(card.dataset.entrega),arrec:window.__arrec(card.dataset.arrecadacao),mensal:mm,entrega:card.dataset.entrega};
+  return {meses:st.plObra||36,arrec:(st.plArrec||30)/100,mensal:mm}; }
 var PLANTA_SINAL=window.PLANTA_SINAL||0.10;
 function analiseOk(){ return !!(st.valor&&st.ent&&st.prazo&&st.comp&&st.cpf); }
 function rendaMinPreco(p){ if(!(p>0)) return 0; var pv=p*LTV, i=Math.pow(1+JUROS/100,1/12)-1; return (pv/420+pv*i)/COMPROM; }
-window.__zerarAnalise=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,plPos:0,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null};
+window.__zerarAnalise=function(){ st={modo:st.modo,valor:0,ent:0,fgts:0,prazo:0,juros:JUROS,nasc:'',dividas:0,comp:'',cpf:'',temDiv:'',temFg:'',plMensal:0,plObra:36,plArrec:30,renda:0,sel:{},mais:false,etapa:0,base:null,cenAtivo:null};
   try{ localStorage.removeItem('ac_analise'); }catch(e){} render(); var sw=document.getElementById('flcabeOn'); if(sw&&sw.checked){ sw.checked=false; sw.dispatchEvent(new Event('change',{bubbles:true})); } window.__marcarCards(); };
 window.__marcarCards=function(){
   var cards=document.querySelectorAll('.cx-opp-body .cx-card'), ok=analiseOk(), c=ok?calc():null, pl=ok?plantaCfg(c):null;
@@ -4559,7 +4559,7 @@ window.__marcarCards=function(){
     var preco=num(card.querySelector('.pr b').textContent), em=num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()), sit=(card.dataset.status||'');
     var cls, rot, sub, temEnt=!!(card.dataset.admin||(card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)));
     if(temEnt){ var cf=plantaCfg(c,card), ap=avaliar(preco,0,c,cf), et=window.__entregaTxt(card.dataset.entrega)||'a entrega';
-      if(ap.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mensalNec)+'/mês</b> até '+et:(cf.admin?'Seu dinheiro já quita o imóvel <b>até as chaves</b> ('+et+')':'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'); }
+      if(ap.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mObra)+'/mês</b> até '+et:(cf.admin?'Seu dinheiro já quita o imóvel <b>até as chaves</b> ('+et+')':'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'); }
       else if(ap.falta<=preco*0.10){ cls='esforco'; rot='Cabe com esforço'; sub='Faltam <b>≈ '+brl0(ap.falta)+'</b> até a entrega ('+et+')'; }
       else { cls='acima'; rot='Acima do seu limite'; sub='Faltam ≈ '+brl0(ap.falta)+' até a entrega'; } }
     else { var a=avaliar(preco,em,c);
@@ -4625,7 +4625,7 @@ function entradaBox(c){
       '<p class="e2-sob">Sobram <b>'+brl0(sobra)+' por mês</b> na sua renda. Ou seja: com mais entrada, você consegue um imóvel maior <b>sem apertar o orçamento</b>.</p></div>'+
     '<div class="e2-plano"><b>Um plano simples:</b> guardar <b>'+brl0(c.lim)+' por mês</b> (o valor da parcela que já cabe no seu bolso).</div>'+
     '<ol class="e2-tl">'+passos.map(function(p){ return '<li'+(p.fim?' class="fim"':'')+'><span class="q">'+p.t+'</span><span class="ent">entrada de '+brl0(p.ent)+'</span><span class="im">imóvel de até <b>'+brl0(p.v)+'</b></span>'+(p.fim?'<span class="tg">o máximo da sua renda</span>':'')+'</li>'; }).join('')+'</ol>'+
-    '<p class="pl2">Prefere não esperar? Na <b>planta</b> você paga um sinal de 8% a 10% e mais 20% em mensais durante a obra (veja mais abaixo).</p></div></div>';
+    '<p class="pl2">Prefere não esperar? Na <b>planta</b> você paga 10% de sinal e mais 20% em mensais durante a obra, e financia 70% nas chaves (veja mais abaixo).</p></div></div>';
 }
 function creditoBox(c){
   var h='';
@@ -4714,7 +4714,7 @@ function plantaBox(c){
   var pl=plantaCfg(c), A=Math.round(pl.arrec*100), aC=avaliar(1e9,0,c,pl), pc=Math.floor((aC.compat||0)/1000)*1000;
   var pp=capacidade(c,pl), a=avaliar(pp,0,c,pl), ac=avaliar(pc,0,c,pl), p2=capacidade(c);
   var porque=[]; if(pp<pc-999){ if(ac.f1>0) porque.push('o sinal de 10% desse imóvel é de <strong>'+brl0(ac.sinal)+'</strong> e você tem '+brl0(st.ent)+' hoje');
-    if(ac.f2>0) porque.push('as mensais da obra ficariam em <strong>'+brl0(ac.mensalNec)+'</strong>, acima da sua parcela de '+brl0(pl.mensal)); if(ac.f3>0) porque.push('o financiamento depois da obra passaria do que a sua renda aprova'); }
+    if(ac.f2>0) porque.push('as mensais da obra, com ITBI e cartório, ficariam em <strong>'+brl0(ac.mensalNec)+'</strong>, acima da sua parcela de '+brl0(pl.mensal)); if(ac.f3>0) porque.push('o financiamento depois da obra passaria do que a sua renda aprova'); }
   var chip=function(id,k,arr,fmt,v){ return '<div class="an-chips" id="'+id+'">'+arr.map(function(x){ return '<button type="button" data-'+k+'="'+x+'"'+(v===x?' class="on"':'')+'>'+fmt(x)+'</button>'; }).join('')+'</div>'; };
   var anos=pl.meses%12===0?(pl.meses/12)+(pl.meses===12?' ano':' anos'):pl.meses+' meses';
   return '<div class="an-planta pl2" id="anPlanta">'+
@@ -4725,16 +4725,15 @@ function plantaBox(c){
     '<div class="p2-como"><b class="tt">Como você paga, passo a passo</b>'+
       '<div class="p2-bar" aria-hidden="true"><i class="s" style="flex:10"><span>10%</span></i><i class="o" style="flex:'+(A-10)+'"><span>'+(A-10)+'%</span></i><i class="b" style="flex:'+(100-A)+'"><span>'+(100-A)+'%</span></i></div>'+
       '<ol class="p2-st">'+
-        '<li class="s"><span class="nm">1</span><div><small>Hoje, na assinatura</small><b>'+brl0(a.sinal)+'</b><em>Sinal de 8% a 10% do imóvel (a conta usa 10%).'+(st.ent>a.sinal?' O resto do seu dinheiro fica para o cartório e para adiantar as mensais.':'')+'</em></div></li>'+
-        '<li class="o"><span class="nm">2</span><div><small>Durante a obra ('+anos+')</small><b>'+brl0(a.mensalNec)+'<i>/mês</i></b><em>Pagos direto à construtora. Referência em '+pl.meses+' mensais iguais'+(a.pos?' (mais '+a.pos+' depois das chaves)':'')+', mas dá para negociar <b>intermediárias</b> do seu jeito. Juntos com o sinal, somam '+A+'% do imóvel.</em></div></li>'+
-        '<li class="b"><span class="nm">3</span><div><small>Quando recebe as chaves</small><b>'+brl0(a.parc)+'<i>/mês</i></b><em>O banco paga o restante ('+brl0(a.fin)+') e você começa o financiamento, com parcelas que diminuem com o tempo ('+a.n+' meses).</em></div></li>'+
+        '<li class="s"><span class="nm">1</span><div><small>Hoje, na assinatura</small><b>'+brl0(a.sinal)+'</b><em>Sinal de 10% do imóvel.'+(st.ent>a.sinal?' O resto do seu dinheiro fica para o cartório e para adiantar as mensais.':'')+'</em></div></li>'+
+        '<li class="o"><span class="nm">2</span><div><small>Durante a obra ('+anos+')</small><b>'+brl0(a.mObra)+'<i>/mês</i></b><em>São '+(A-10)+'% do imóvel ('+brl0(a.saldo)+'), pagos direto à construtora. Referência em '+pl.meses+' mensais iguais, mas dá para negociar <strong>intermediárias</strong> do seu jeito.'+(a.mensalNec<a.mObra-1?' Usando o dinheiro que sobra depois do sinal e do cartório, cai para cerca de <strong>'+brl0(a.mensalNec)+'</strong> por mês.':'')+'</em></div></li>'+
+        '<li class="b"><span class="nm">3</span><div><small>Quando recebe as chaves</small><b>'+brl0(a.parc)+'<i>/mês</i></b><em>O banco paga os '+(100-A)+'% restantes'+(a.fg?', menos o seu FGTS':'')+' ('+brl0(a.fin)+'), o que a sua renda permite financiar, e você começa o financiamento, com parcelas que diminuem com o tempo ('+a.n+' meses).</em></div></li>'+
       '</ol></div>'+
     (porque.length?'<p class="p2-pq">Pela sua renda, daria até '+brl0(pc)+', mas '+porque.join('; ')+'.</p>':'')+
-    (a.pos?'<div class="an-aviso'+(a.depois>pl.mensal*1.05?' forte':'')+'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg><span><b>Atenção aos '+a.pos+' meses depois das chaves:</b> você paga o banco ('+brl0(a.parc)+') e o saldo da construtora ('+brl0(a.mPos)+') juntos, <b>'+brl0(a.depois)+' por mês</b>. '+(a.depois>pl.mensal*1.05?'Passa dos 30% da renda nesse período: só vale se o orçamento aguentar.':'Cabe nos 30% da sua renda.')+'</span></div>':'')+
     '<div class="p2-aj"><b class="tt">Ajuste ao imóvel que você tem em mente</b>'+
       '<div class="an-campos"><div><label>Quando o imóvel fica pronto?</label>'+chip('anPO','o',OBRAS,function(o){ return o+' meses'; },pl.meses)+'</div>'+
-      '<div class="full"><label>Dá para deixar parte da entrada para depois das chaves? <span>(algumas construtoras aceitam)</span></label>'+chip('anPP','p',[0,12,24,36],function(x){ return x?'Sim, em '+x+' meses':'Não'; },pl.pos)+'</div></div></div>'+
-    '<p class="n">A conta já separa '+brl0(a.doc)+' para ITBI e cartório e considera a correção das parcelas da obra pelo INCC (cerca de '+INCC+'% ao ano). Cada lançamento do site mostra a data de entrega e as condições da construtora.</p></div>';
+      '</div></div>'+
+    '<p class="n">A conta já separa '+brl0(a.doc)+' para ITBI e cartório e usa valores de hoje. Até a entrega, as parcelas e o saldo são corrigidos pelo INCC (cerca de '+INCC+'% ao ano). Cada lançamento do site mostra a data de entrega e as condições da construtora.</p></div>';
 }
 function saida(){
   try{ localStorage.setItem('ac_analise',JSON.stringify(st)); }catch(e){}
@@ -4811,7 +4810,6 @@ function saida(){
   out.querySelectorAll('#anPO [data-o]').forEach(function(b){ b.onclick=function(){ st.plObra=+b.dataset.o; refaz(); }; });
   out.querySelectorAll('#anPA [data-a]').forEach(function(b){ b.onclick=function(){ st.plArrec=+b.dataset.a; refaz(); }; });
   var dab=out.querySelector('#anDocAb'); if(dab) dab.onchange=function(){ st.docAbate=dab.checked; refaz(); };
-  out.querySelectorAll('#anPP [data-p]').forEach(function(b){ b.onclick=function(){ st.plPos=+b.dataset.p; refaz(); }; });
 }
 function verFicha(nome){
   var im=document.getElementById('imFundo'); if(!window.abrirImovel||!im) return;
@@ -4854,7 +4852,7 @@ window.__fichaCliente=function(contexto,imoveisInteresse){
     var rf=refAtual(); if(rf) linhas.push('• Entrada compatível com a renda: '+brl0(rf.entrada)+' + documentação '+brl0(rf.doc)+' = '+brl0(rf.total)+' (imóvel até '+brl0(rf.imovel)+')');
     var ei=entradaIdeal(calc()); if(ei) linhas.push('• Entrada baixa para a renda: ideal '+brl0(ei.proprio)+' (imóvel compatível até '+brl0(ei.P)+'), faltam '+brl0(ei.falta));
     if(r.real) linhas.push('• Com documentação (ITBI/cartório): até '+brl0(r.real)+' · precisa ter em mãos '+brl0(r.mao));
-    if(r.planta) linhas.push('• Na planta: até '+brl0(r.planta)+' (sinal de 10%, 20% até a entrega, 70% financiados'+(st.plPos?', saldo em '+st.plPos+' meses depois das chaves':'')+')');
+    if(r.planta) linhas.push('• Na planta: até '+brl0(r.planta)+' (sinal de 10%, 20% até a entrega, 70% financiados'+')');
   } else linhas.push('• Ainda não fiz a análise do site.');
   var ims=imoveisInteresse||[];
   if(!ims.length&&st.sel){ ims=imoveis().filter(function(i){ return st.sel[i.codigo]; }); }
