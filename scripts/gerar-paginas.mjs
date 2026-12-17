@@ -94,8 +94,9 @@ const WM = '<div class="wm" aria-hidden="true"><span class="wm-ac"><i>A</i><i>C<
 const TOPO = `<nav id="nav" class="solid">
   <button type="button" class="nv-tg" id="nvTg" aria-label="Abrir menu" aria-expanded="false" aria-controls="nvMenu"><span></span><span></span><span></span></button>
   <div class="nv-menu" id="nvMenu">
-    <a href="/#oportunidades">Imóveis</a>
     <a href="/quemsoueu/">Quem sou eu</a>
+    <a href="/#oportunidades">Imóveis</a>
+    <a href="/artigos/">Artigos</a>
     <a href="/duvidas/">Dúvidas</a>
     <a class="nv-cta" href="/#analise">Fazer minha análise</a>
   </div>
@@ -200,7 +201,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.6vw,58px);lin
 @media(max-width:600px){.gal-sl .wm{transform:translate(-50%,-50%) scale(.62)}}
 /* conteúdo */
 .corpo{padding:44px 0 70px}
-.cols{display:grid;gap:24px}@media(min-width:960px){.cols{grid-template-columns:1.55fr 1fr;align-items:start}}
+.cols{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}@media(min-width:960px){.cols{grid-template-columns:1.55fr 1fr;align-items:start}}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
 .box+.box{margin-top:20px}
 .box h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;color:var(--navy);margin-bottom:12px}

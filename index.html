@@ -410,6 +410,7 @@ body{padding-top:var(--navh,96px)}
   .im-ss-cen{grid-template-columns:1fr}
   .im-ss-kpis{grid-template-columns:1fr 1fr}.im-ss-kpis .dest{grid-column:1/-1}
 }
+@media(max-width:460px){.im-rendamin,.im-ss-kpis{grid-template-columns:minmax(0,1fr)!important}.im-rendamin div,.im-ss-kpis div{grid-column:auto!important}}
 .im-acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:26px}
 .im-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 22px;border-radius:99px;font:600 14px var(--sans);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s}
 .im-btn.zap{background:var(--n);color:#fff}
@@ -1666,8 +1667,9 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
 <nav id="nav">
   <button type="button" class="nv-tg" id="nvTg" aria-label="Abrir menu" aria-expanded="false" aria-controls="nvMenu"><span></span><span></span><span></span></button>
   <div class="nv-menu" id="nvMenu">
-    <a href="#oportunidades">Imóveis</a>
     <a href="/quemsoueu/">Quem sou eu</a>
+    <a href="#oportunidades">Imóveis</a>
+    <a href="/artigos/">Artigos</a>
     <a href="/duvidas/">Dúvidas</a>
     <button type="button" class="nv-cta" data-analise>Fazer minha análise</button>
   </div>
