@@ -7,11 +7,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gerarArtigos } from './artigos-layout.mjs';
 
 const SITE = 'https://arturconstante.com';
 const PLANILHA_ID = '1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ';
 const ABA = 'Imoveis';
-const WHATS = '5521972558848';
+const WHATS = '5521983315202';
 const SAIDA = process.env.SAIDA || '_site';
 
 // ---------- utilidades ----------
@@ -292,7 +294,7 @@ function kitDoSite() {
   ];
   if (partes.some(p => !p)) { console.warn('Aviso: não achei o código das simulações no index.html; as páginas saem sem simulação.'); return null; }
   const js = '/* Gerado a partir do index.html do site. Não edite aqui. */\n(function(){\n' +
-    'function fechar(){}\nwindow.abrirAnalise=function(){ location.href="/#analise"; };\n' +
+    'function fechar(){}\nwindow.abrirAnalise=function(){ location.href="/#analise"; };\nwindow.__abrirArtigo=function(){ window.open("/artigos/compra-na-planta/","_blank","noopener"); };\n' +
     partes.map(t => t.replace(/<\/script>[\s\S]*?<script[^>]*>/g, '\n').replace(/\(function\(\)\{\s*'use strict';\s*\n/g, '')).join('\n') +
     '\nwindow.__ficha={simulador:simulador,calculadora:calculadora,plantaFicha:plantaFicha,shortStay:shortStay};\n})();\n';
   const css = cssDasFichas([...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n'));
@@ -393,7 +395,7 @@ function pagina(o, todos = []) {
     name: o.nome, url, description: resumo || descricao, image: fotos.slice(0, 5),
     about: { '@type': 'Residence', name: o.nome, address: { '@type': 'PostalAddress', addressLocality: 'Rio de Janeiro', addressRegion: 'RJ', addressCountry: 'BR', ...(o.bairro ? { streetAddress: o.endereco || o.bairro } : {}) } },
     ...(preco ? { offers: { '@type': 'Offer', price: preco, priceCurrency: 'BRL', availability: 'https://schema.org/InStock' } } : {}),
-    provider: { '@type': 'RealEstateAgent', name: 'Artur Constante', telephone: '+55 21 97255-8848', url: SITE }
+    provider: { '@type': 'RealEstateAgent', name: 'Artur Constante', telephone: '+55 21 98331-5202', url: SITE }
   };
 
   const galeria = fotos.length ? `<div class="gal" aria-roledescription="carrossel" aria-label="Fotos do ${esc(o.nome)}">
@@ -516,11 +518,15 @@ const mapa = Object.fromEntries(ativos.map(o => [String(o.codigo).toUpperCase(),
 fs.mkdirSync(path.join(SAIDA, 'imovel'), { recursive: true });
 fs.writeFileSync(path.join(SAIDA, 'imovel', 'paginas.json'), JSON.stringify(mapa));
 
+// canal Educação Imobiliária: /artigos/ e uma página por artigo
+const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, JS, ICO_WA, esc, fs, path, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
+
 const hoje = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, ...[...usados].map(u => SITE + u)];
+const urls = [`${SITE}/`, ...artigos.map(u => SITE + u), ...[...usados].map(u => SITE + u)];
 fs.writeFileSync(path.join(SAIDA, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${esc(u)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n') + `\n</urlset>\n`);
 fs.writeFileSync(path.join(SAIDA, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`${usados.size} páginas de imóveis geradas em ${SAIDA}/imovel/`);
+console.log(`${artigos.length - 1} artigos gerados em ${SAIDA}/artigos/`);
