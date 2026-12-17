@@ -95,8 +95,8 @@ const TOPO = `<nav id="nav" class="solid">
   <button type="button" class="nv-tg" id="nvTg" aria-label="Abrir menu" aria-expanded="false" aria-controls="nvMenu"><span></span><span></span><span></span></button>
   <div class="nv-menu" id="nvMenu">
     <a href="/#oportunidades">Imóveis</a>
-    <a href="/#sobre">Quem sou eu</a>
-    <a href="/#duvidas">Dúvidas</a>
+    <a href="/quemsoueu/">Quem sou eu</a>
+    <a href="/duvidas/">Dúvidas</a>
     <a class="nv-cta" href="/#analise">Fazer minha análise</a>
   </div>
   <a class="brand-lock" href="/" aria-label="Artur Constante, Corretor de Imóveis, CRECI/RJ 58.783"><span class="brand-ac" aria-hidden="true"><i>A</i><i>C</i></span><span class="brand-sep" aria-hidden="true"></span><div class="brand">Artur Constante<small>Corretor de Imóveis</small><em class="brand-creci">CRECI/RJ 58.783</em></div></a>
@@ -529,4 +529,4 @@ fs.writeFileSync(path.join(SAIDA, 'sitemap.xml'),
 fs.writeFileSync(path.join(SAIDA, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`${usados.size} páginas de imóveis geradas em ${SAIDA}/imovel/`);
-console.log(`${artigos.length - 1} artigos gerados em ${SAIDA}/artigos/`);
+console.log(`Páginas Quem sou eu e Dúvidas e ${artigos.length - 3} artigos gerados em ${SAIDA}/artigos/`);
