@@ -419,6 +419,8 @@ function pagina(o, todos = []) {
 <link rel="canonical" href="${esc(url)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0b0d10">
+<link rel="icon" type="image/svg+xml" href="/assets/artigos/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/artigos/artur.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Artur Constante · Corretor de Imóveis">
