@@ -355,7 +355,8 @@ function pagina(o, todos = []) {
   const q = qn.length ? +qn[0] : null, qMax = qn.length > 1 ? +qn[1] : 0;
   const quartos = q === null ? '' : (qMax > q ? `${q === 0 ? 'Studio' : q} a ${qMax} quartos` : (q === 0 ? 'Studio' : `${q} ${q === 1 ? 'quarto' : 'quartos'}`));
   const fotos = [o.foto_capa, ...String(o.fotos_extras || '').split(/[;\n,]+/)].map(u => linkFoto(u)).filter((u, i, a) => u && a.indexOf(u) === i);
-  const capaOG = linkFoto(o.foto_capa, 1200);
+  // capa de compartilhamento: primeira foto do imóvel; sem foto, imagem neutra do site (nunca a foto do Artur)
+  const capaOG = fotos.length ? fotos[0].replace(/=w\d+$/, '=w1200') : SITE + '/assets/artigos/analise.jpg';
   const comWm = !/^\s*n/i.test(o.marca_dagua || '');
   const { tags, descs } = etiquetas(o);
   const perfis = perfisDe(o);
