@@ -2618,6 +2618,36 @@ window.acMetrica=function(ev){
   var corpo=JSON.stringify({acao:'evento',evento:ev,disp:(window.matchMedia&&matchMedia('(max-width:760px)').matches)?'celular':'computador',origem:(o&&(o.utm_campaign||o.utm_source))||''});
   try{ fetch(APP_WEB,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:corpo}).catch(function(){}); }catch(e){}
 };
+/* registro de controle das simulacoes (nome + WhatsApp) na aba "Simulacoes do site" da planilha.
+   Sem vendedor no pe: a pessoa pesquisa livre; o registro so libera o download/resultado completo.
+   Se o back-end ainda nao aceitar a acao, o registro fica na fila do navegador e e reenviado nas proximas visitas. */
+window.acLeadValido=function(L){ var d=String(L&&L.tel||'').replace(/\D/g,''); return !!(L&&String(L.nome||'').trim().length>=2&&L.ok&&(d.length===10||d.length===11)&&+d.slice(0,2)>=11); };
+window.acRegistrarSimulacao=function(dados){
+  var o=null; try{ o=window.acOrigem&&window.acOrigem(); }catch(e){}
+  var reg={acao:'simulacao',id:'sim-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+    dataHora:new Date().toLocaleString('pt-BR'),nome:dados.nome||'',whatsapp:String(dados.whatsapp||'').replace(/\D/g,''),
+    tipo:dados.tipo||'',imovel:dados.imovel||'',codigo:dados.codigo||'',resumo:dados.resumo||'',
+    valor:dados.valor||'',entrada:dados.entrada||'',parcela:dados.parcela||'',
+    origem:(o&&[o.utm_source,o.utm_medium,o.utm_campaign].filter(Boolean).join(' / '))||document.referrer||''};
+  var fila=[]; try{ fila=JSON.parse(localStorage.getItem('ac_sim_pendentes')||'[]'); }catch(e){}
+  fila.push(reg); try{ localStorage.setItem('ac_sim_pendentes',JSON.stringify(fila.slice(-50))); }catch(e){}
+  window.acEnviarSimulacoes(); return reg.id;
+};
+window.acEnviarSimulacoes=function(){
+  if(!APP_WEB||window.__acSimEnviando) return;
+  var fila=[]; try{ fila=JSON.parse(localStorage.getItem('ac_sim_pendentes')||'[]'); }catch(e){}
+  if(!fila.length) return; window.__acSimEnviando=true;
+  var reg=fila[0];
+  fetch(APP_WEB,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(reg)})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      window.__acSimEnviando=false;
+      if(r&&r.ok){ try{ var f=JSON.parse(localStorage.getItem('ac_sim_pendentes')||'[]').filter(function(x){ return x.id!==reg.id; });
+        localStorage.setItem('ac_sim_pendentes',JSON.stringify(f)); }catch(e){} window.acEnviarSimulacoes(); }
+    })
+    .catch(function(){ window.__acSimEnviando=false; });
+};
+setTimeout(function(){ window.acEnviarSimulacoes(); },2500);
 (function(){
   var grid=document.querySelector('.cx-opp-body .cx-cards'); if(!grid) return;
   /* fotos que já estão embutidas no site (usadas quando a planilha não tem foto) */
@@ -3507,25 +3537,45 @@ function imgJPEG(src){
 }
 function baixarPDF(ev){
   var bt=ev.currentTarget||ev, im=atual; if(!im) return;
-  var nm=window.__nomeCli(); if(!nm){ pedirNome(bt); return; }
-  gerarSimulacao(bt,im,nm);
+  var L=null; try{ L=JSON.parse(localStorage.getItem('ac_lead')||'null'); }catch(e){}
+  if(!window.acLeadValido(L)){ pedirNome(bt); return; }
+  registrarSimImovel(im,L); gerarSimulacao(bt,im,window.__setNome(L.nome));
+}
+function registrarSimImovel(im,L){
+  if(window.acRegistrarSimulacao) window.acRegistrarSimulacao({nome:L.nome,whatsapp:L.tel,tipo:'Simulação de imóvel',
+    imovel:im.nome||'',codigo:im.codigo||'',valor:im.preco||'',entrada:im.ent||'',
+    resumo:[im.bairro,im.status,im.preco?'valor '+brl0(im.preco):'',im.ent?'entrada a partir de '+brl0(im.ent):''].filter(Boolean).join(' · ')});
 }
 function pedirNome(bt,trocar){
   var box=document.getElementById('imNomeBox'); if(!box) return;
-  box.innerHTML='<div class="im-nome"><label for="imNomeIn"><b>Qual o seu primeiro nome?</b><span>A simulação sai com o seu nome.</span></label>'+
-    '<div class="row"><input id="imNomeIn" type="text" autocomplete="given-name" placeholder="Ex.: Pedro" maxlength="30"><button type="button" id="imNomeOk">Baixar minha simulação</button></div>'+
-    '<p class="err" id="imNomeErr" hidden>Digite seu primeiro nome para baixar.</p></div>';
-  var inp=box.querySelector('#imNomeIn'), ok=box.querySelector('#imNomeOk'), err=box.querySelector('#imNomeErr');
-  var ir=function(){ var v=inp.value.trim(); if(v.length<2){ err.hidden=false; inp.focus(); return; } var n=window.__setNome(v); gerarSimulacao(document.getElementById('imPdf'),atual,n); };
-  ok.onclick=ir; inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); ir(); } }; inp.oninput=function(){ err.hidden=true; };
-  box.scrollIntoView({block:'nearest',behavior:'smooth'}); setTimeout(function(){ inp.focus({preventScroll:true}); },250);
+  var L={}; try{ L=JSON.parse(localStorage.getItem('ac_lead')||'{}')||{}; }catch(e){}
+  box.innerHTML='<div class="im-nome"><label><b>Sem vendedor no seu pé</b><span>Deixe nome e WhatsApp só para liberar sua simulação. É registro de controle: você pesquisa livre, baixa o PDF e só falo com você se fizer sentido para o seu perfil.</span></label>'+
+    '<div class="row"><input id="imNomeIn" type="text" autocomplete="name" placeholder="Seu nome" maxlength="60" value="'+String(L.nome||window.__nomeCli()||'').replace(/"/g,'&quot;')+'">'+
+    '<input id="imZapIn" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="WhatsApp com DDD" value="'+String(L.tel||'').replace(/"/g,'&quot;')+'"></div>'+
+    '<label class="an-lgpd" style="margin-top:10px"><input type="checkbox" id="imOkIn"'+(L.ok?' checked':'')+'><span>Autorizo Artur Constante (CRECI/RJ 58.783) a registrar meu nome, WhatsApp e esta simulação para controle e, se fizer sentido para o meu perfil, entrar em contato sobre imóveis compatíveis. Posso revogar quando quiser. <a href="#privacidade" data-priv>Política de privacidade</a></span></label>'+
+    '<div class="row" style="margin-top:10px"><button type="button" id="imNomeOk">Liberar minha simulação</button></div>'+
+    '<p class="err" id="imNomeErr" hidden></p></div>';
+  var inp=box.querySelector('#imNomeIn'), zap=box.querySelector('#imZapIn'), okb=box.querySelector('#imNomeOk'), err=box.querySelector('#imNomeErr');
+  zap.oninput=function(){ var d=zap.value.replace(/\D/g,'').slice(0,11); zap.value=d.length>6?'('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4):d.length>2?'('+d.slice(0,2)+') '+d.slice(2):d; err.hidden=true; };
+  inp.oninput=function(){ err.hidden=true; };
+  var ir=function(){ var nome=inp.value.trim(), dig=zap.value.replace(/\D/g,'');
+    if(nome.length<2){ err.textContent='Informe seu nome para liberar a simulação.'; err.hidden=false; inp.focus(); return; }
+    if(!((dig.length===10||dig.length===11)&&+dig.slice(0,2)>=11)){ err.textContent='Informe um WhatsApp válido com DDD.'; err.hidden=false; zap.focus(); return; }
+    if(!box.querySelector('#imOkIn').checked){ err.textContent='Marque a autorização para liberar a simulação.'; err.hidden=false; return; }
+    var lead={nome:nome,tel:zap.value,email:L.email||'',ok:true};
+    try{ localStorage.setItem('ac_lead',JSON.stringify(lead)); sessionStorage.setItem('ac_lead_ok','1'); }catch(e){}
+    if(window.acTrack) window.acTrack('lead',{origem:'simulacao_imovel',valor:atual&&atual.preco||0});
+    registrarSimImovel(atual,lead); gerarSimulacao(document.getElementById('imPdf'),atual,window.__setNome(nome)); };
+  okb.onclick=ir;
+  [inp,zap].forEach(function(el){ el.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); ir(); } }; });
+  box.scrollIntoView({block:'nearest',behavior:'smooth'}); setTimeout(function(){ (inp.value?zap:inp).focus({preventScroll:true}); },250);
 }
 function gerarSimulacao(bt,im,nm){
   var rot=bt.querySelector('i'), box=document.getElementById('imNomeBox');
   bt.disabled=true; rot.textContent='Gerando PDF...';
   var fim=function(){ bt.disabled=false; rot.textContent='Baixar PDF'; };
   Promise.all([carregarJsPDF()]).then(function(r){ montarPDF(r[0],null,im,nm); fim();
-      if(box){ box.innerHTML='<p class="im-nome-ok">✓ Simulação de <b>'+nm.replace(/</g,'')+'</b> baixada · <a href="#" id="imNomeTroca">não é você? trocar o nome</a></p>';
+      if(box){ box.innerHTML='<p class="im-nome-ok">✓ Simulação de <b>'+nm.replace(/</g,'')+'</b> baixada · <a href="#" id="imNomeTroca">não é você? trocar os dados</a></p>';
         box.querySelector('#imNomeTroca').onclick=function(e){ e.preventDefault(); pedirNome(bt,true); }; } })
     .catch(function(){ fim(); alert('Não foi possível gerar o PDF agora. Verifique sua conexão com a internet e tente de novo.'); });
 }
@@ -3955,7 +4005,16 @@ function prazoUI(){
 }
 /* ---------- relatório em PDF (liberado ao deixar o contato) ---------- */
 function baixarAnalise(c,lista,escolhidos,btn){
-  var L=getLead()||{}, lead={nome:st.nome||L.nome||'',tel:L.tel||'',email:L.email||''}, box2=box.querySelector('#anLead');
+  var L=getLead()||{};
+  if(!window.acLeadValido(L)){ leadForm(c,lista,escolhidos); return; }
+  var lead={nome:L.nome,tel:L.tel,email:L.email||''}, box2=box.querySelector('#anLead');
+  if(window.acRegistrarSimulacao&&!btn.__acRegistrado){ btn.__acRegistrado=true;
+    window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'O que cabe no bolso',
+      codigo:(escolhidos||[]).map(function(i){return i.codigo;}).join(', '),
+      valor:c&&c.preco||'',entrada:c&&Math.min(c.entLiq||0,c.preco||0)||'',parcela:c&&c.primeira||'',
+      resumo:['cabe imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',
+        st.obj?OBJS[st.obj][0]:'',st.reg&&st.reg!=='todas'?REGS[st.reg]:'',
+        (escolhidos||[]).length?'marcou: '+escolhidos.map(function(i){return i.nome+' ('+i.codigo+')';}).join('; '):''].filter(Boolean).join(' · ')}); }
   var J=window.jspdf&&window.jspdf.jsPDF, pn=window.__arq(window.__setNome(lead.nome||window.__nomeCli()));
   var nomeArq='Analise'+(pn?'-'+pn:'')+'-Corretor-Artur-Constante.pdf', url=null;
   var erro=function(t){ box2.innerHTML='<div class="an-lead"><p class="an-lead-err">'+t+'</p></div>'; };
@@ -3970,32 +4029,31 @@ function leadForm(c,lista,escolhidos){
   var L=getLead()||{}, box2=box.querySelector('#anLead'), btn=box.querySelector('#anPdfBtn');
   btn.hidden=true;
   var maskTel=function(v){ var d=v.replace(/\D/g,'').slice(0,11); if(d.length>6) return '('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4); if(d.length>2) return '('+d.slice(0,2)+') '+d.slice(2); return d; };
-  box2.innerHTML='<div class="an-lead"><b class="t">Receba o seu relatório em PDF</b><p>Deixe seu contato para liberar o download. O PDF é gerado no seu aparelho, e seus dados só chegam ao Artur Constante pelo WhatsApp, quando você tocar em enviar.</p>'+
+  box2.innerHTML='<div class="an-lead"><b class="t">Sem vendedor no seu pé</b><p>Deixe nome e WhatsApp só para liberar seu resultado completo e o download. É registro de controle: você pesquisa livre, baixa sua simulação e só falo com você se fizer sentido para o seu perfil.</p>'+
     '<div class="an-campos"><div class="full"><label for="ldN">Nome</label><input id="ldN" type="text" autocomplete="name" placeholder="Seu nome completo" value="'+(L.nome||'').replace(/"/g,'&quot;')+'"></div>'+
-    '<div><label for="ldW">WhatsApp</label><input id="ldW" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(21) 90000-0000" value="'+(L.tel||'')+'"></div>'+
-    '<div><label for="ldE">E-mail <span>(opcional)</span></label><input id="ldE" type="email" autocomplete="email" placeholder="voce@email.com" value="'+(L.email||'').replace(/"/g,'&quot;')+'"></div></div>'+
-    '<label class="an-lgpd"><input type="checkbox" id="ldOk"'+(L.ok?' checked':'')+'><span>Autorizo Artur Constante (CRECI/RJ 58.783) a usar meu nome, WhatsApp, e-mail e os dados desta análise para me enviar o relatório e entrar em contato sobre imóveis compatíveis com o meu perfil. Posso revogar quando quiser. <a href="#privacidade" data-priv>Política de privacidade</a></span></label>'+
+    '<div><label for="ldW">WhatsApp</label><input id="ldW" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(21) 90000-0000" value="'+(L.tel||'')+'"></div></div>'+
+    '<label class="an-lgpd"><input type="checkbox" id="ldOk"'+(L.ok?' checked':'')+'><span>Autorizo Artur Constante (CRECI/RJ 58.783) a registrar meu nome, WhatsApp e esta análise para controle e, se fizer sentido para o meu perfil, entrar em contato sobre imóveis compatíveis. Posso revogar quando quiser. <a href="#privacidade" data-priv>Política de privacidade</a></span></label>'+
     '<p class="an-lead-err" id="ldErr"></p>'+
     '<div class="an-lead-bts"><button type="button" class="an-lead-cancel" id="ldX">Cancelar</button><button type="button" class="an-lead-go" id="ldGo">Liberar meu PDF</button></div>'+
-    '<p class="an-lead-n">Ao liberar, o PDF é baixado e abrimos o WhatsApp do Artur com seus dados e sua análise — é só tocar em enviar.</p></div>';
+    '<p class="an-lead-n">Ao liberar, o PDF baixa na hora. Nada de vendedor em cima: o contato é só registro de controle.</p></div>';
   var w=box2.querySelector('#ldW'); w.oninput=function(){ w.value=maskTel(w.value); };
   box2.querySelector('#ldX').onclick=function(){ box2.innerHTML=''; btn.hidden=false; };
   box2.querySelector('#ldGo').onclick=function(){
-    var nome=box2.querySelector('#ldN').value.trim(), tel=w.value, dig=tel.replace(/\D/g,''), email=box2.querySelector('#ldE').value.trim(), ok=box2.querySelector('#ldOk').checked, err=box2.querySelector('#ldErr');
-    if(nome.length<3){ err.textContent='Informe seu nome.'; return; }
-    if(dig.length<10){ err.textContent='Informe um WhatsApp válido com DDD.'; return; }
-    if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent='Confira o e-mail.'; return; }
+    var nome=box2.querySelector('#ldN').value.trim(), tel=w.value, dig=tel.replace(/\D/g,''), ok=box2.querySelector('#ldOk').checked, err=box2.querySelector('#ldErr');
+    if(nome.length<2){ err.textContent='Informe seu nome.'; return; }
+    if(!((dig.length===10||dig.length===11)&&+dig.slice(0,2)>=11)){ err.textContent='Informe um WhatsApp válido com DDD.'; return; }
     if(!ok){ err.textContent='Marque a autorização para liberar o PDF.'; return; }
-    var lead={nome:nome,tel:tel,email:email,ok:true}; if(!st.nome) st.nome=nome; try{ localStorage.setItem('ac_lead',JSON.stringify(lead)); }catch(e){}
+    var lead={nome:nome,tel:tel,email:L.email||'',ok:true}; if(!st.nome) st.nome=nome;
+    try{ localStorage.setItem('ac_lead',JSON.stringify(lead)); sessionStorage.setItem('ac_lead_ok','1'); }catch(e){}
     var zapUrl=window.__fichaCliente('Baixei o relatório da minha análise no site.',escolhidos);
     var J=window.jspdf&&window.jspdf.jsPDF, nomeArq='Analise-Artur-Constante-'+nome.split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'.pdf', url=null;
     if(!J){ err.textContent='Não foi possível gerar o PDF neste navegador.'; return; }
     try{ url=relatorioPDF(J,c,lista,escolhidos,lead,nomeArq); }catch(e){ err.textContent='Não foi possível gerar o PDF neste navegador. Tente pelo Chrome ou Safari atualizados.'; return; }
     if(window.acTrack) window.acTrack('lead',{origem:'relatorio_pdf',valor:c&&c.preco||0});
     if(window.acMetrica) window.acMetrica('pdf_pedido');
-    window.open(zapUrl,'_blank','noopener');
+    if(window.acRegistrarSimulacao) window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'O que cabe no bolso',codigo:(escolhidos||[]).map(function(i){return i.codigo;}).join(', '),valor:c&&c.preco||'',entrada:c&&Math.min(c.entLiq||0,c.preco||0)||'',parcela:c&&c.primeira||'',resumo:['cabe imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',st.obj?OBJS[st.obj][0]:'',st.reg&&st.reg!=='todas'?REGS[st.reg]:'',(escolhidos||[]).length?'marcou: '+escolhidos.map(function(i){return i.nome+' ('+i.codigo+')';}).join('; '):''].filter(Boolean).join(' · ')});
     (function(){
-      box2.innerHTML='<div class="an-lead ok"><b class="t">✓ Relatório gerado</b><p>O download começou. Se não aparecer, <a '+(url?'href="'+url+'" download="'+nomeArq+'" target="_blank"':'href="#"')+' id="ldAbrir">toque aqui para abrir o PDF</a>. Se o WhatsApp não abriu, <a href="#" id="ldZap">toque aqui para enviar sua análise ao Artur</a>.</p></div>';
+      box2.innerHTML='<div class="an-lead ok"><b class="t">✓ Relatório gerado</b><p>O download começou. Se não aparecer, <a '+(url?'href="'+url+'" download="'+nomeArq+'" target="_blank"':'href="#"')+' id="ldAbrir">toque aqui para abrir o PDF</a>. Se quiser conversar, <a href="#" id="ldZap">toque aqui para enviar sua análise ao Artur pelo WhatsApp</a> — só se você quiser.</p></div>';
       var z=box2.querySelector('#ldZap'); if(z) z.onclick=function(e){ e.preventDefault(); window.open(zapUrl,'_blank','noopener'); };
       btn.hidden=false; btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar novamente';
     })();
