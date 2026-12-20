@@ -271,7 +271,7 @@ const CTA = {
   centro: ['Quer investir no Centro do Rio?', 'Veja os imóveis selecionados na região ou faça a sua análise gratuita.', [['/#ver-centro', 'Ver imóveis no Centro', 'predio'], ['/#analise', 'Fazer minha análise']]]
 };
 
-export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3 }) {
+export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS = '', JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3 }) {
   const url = a => `/artigos/${a.slug}/`;
   const abs = u => (u.startsWith('/') ? SITE + u : u);
   const mini = u => u.replace(/=w\d+$/, '=w800');
@@ -353,6 +353,7 @@ export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, JS, ICO_WA
 ${TOPO}
 ${corpo}
 <div class="barra">${barra || `<a class="bt ouro" href="/#analise">Fazer minha análise</a><a class="bt borda" href="${caminho === '/artigos/' ? '/' : '/artigos/'}">${caminho === '/artigos/' ? 'Voltar para o site' : 'Todos os artigos'}</a>`}</div>
+${PIXELS}
 ${RODAPE}
 <script>${JS}</script>
 </body>

@@ -111,11 +111,23 @@ function rodapeDoSite() {
   if (!m) return `<footer class="ft"><div class="ft-info"><div><b>Artur Constante</b><br>Corretor de Imóveis · CRECI/RJ: 58.783</div></div></footer>`;
   return m[0]
     .replace(/href="#([^"]*)"/g, (x, h) => `href="/#${h || 'privacidade'}"`)
-    .replace(/\s*data-(priv|cookies)\b/g, '')
     .replace(/<span id="y"><\/span>/, String(new Date().getFullYear()))
     .replace(/ · \*Tempos estimados, variam conforme trânsito\./, ' ·');
 }
 const RODAPE = rodapeDoSite();
+
+// Pixels + consentimento LGPD: o bloco inteiro vem do index.html do site (IDs em
+// window.AC_PIXELS, banner de cookies, política de privacidade e eventos automáticos),
+// para as páginas geradas medirem igual à home e qualquer ajuste valer para todas.
+function pixelsDoSite() {
+  let html = '';
+  try { html = fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''); } catch (e) {}
+  const a = html.indexOf('<!-- ===================== PIXELS');
+  const b = a < 0 ? -1 : html.indexOf('<footer class="ft">', a);
+  if (a < 0 || b < 0) { console.warn('Aviso: não achei o bloco de pixels no index.html; as páginas saem sem medição.'); return ''; }
+  return html.slice(a, b).trim();
+}
+const PIXELS = pixelsDoSite();
 
 const CSS = `
 .selos-pg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 4px}.selos-pg small{font-size:12px;color:#b9c2cf}
@@ -473,6 +485,8 @@ ${TOPO}
   ${outros.length ? `<section class="mais"><div class="mais-top"><h2>${tituloOutros}</h2><a class="mais-todos" href="/#oportunidades">Ver todos os imóveis →</a></div><div class="cards">${outros.map(cartao).join('')}</div></section>` : ''}
 </div></main>
 <div class="barra"><a class="bt wa" href="${esc(linkWhats)}" target="_blank" rel="noopener">${ICO_WA}WhatsApp</a><a class="bt ouro" href="${temSim ? '#simulacao' : '/#analise'}">Simular</a></div>
+${PIXELS}
+<script>if(window.acTrack) window.acTrack('ver_imovel',${JSON.stringify({ imovel: o.nome, codigo: String(o.codigo), valor: preco }).replace(/</g, '\\u003c')});</script>
 ${RODAPE}
 <script>${JS}</script>
 ${temSim ? `<link rel="stylesheet" href="/assets/ficha.css">
@@ -523,7 +537,7 @@ fs.mkdirSync(path.join(SAIDA, 'imovel'), { recursive: true });
 fs.writeFileSync(path.join(SAIDA, 'imovel', 'paginas.json'), JSON.stringify(mapa));
 
 // canal Educação Imobiliária: /artigos/ e uma página por artigo
-const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, JS, ICO_WA, esc, fs, path, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
+const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
 
 const hoje = new Date().toISOString().slice(0, 10);
 const urls = [`${SITE}/`, ...artigos.map(u => SITE + u), ...[...usados].map(u => SITE + u)];
