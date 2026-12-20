@@ -2523,7 +2523,8 @@ document.addEventListener('click',function(e){ var b=e.target.closest('.im-share
 
 <script>
 /* ================= CONFIGURAÇÃO ================= */
-const WHATSAPP = "5521983315202";   // WhatsApp (DDI+DDD+número)
+const WHATSAPP = "5521983315202";   // WhatsApp público (DDI+DDD+número)
+const WHATSAPP_VISITA = "5521972558848";   // só visita agendada: não exibir publicamente
 
 /* ================= NAV ================= */
 const nav=document.getElementById('nav');
@@ -3201,7 +3202,7 @@ function agendaFicha(alvo,im){
     var quando=agQuando(sel.d,sel.h);
     if(!APP_WEB){ /* sem o App da Web: o pedido vai pelo WhatsApp */
       var msg='Olá, Artur! Quero agendar uma visita ao '+im.nome+(im.codigo?' (código '+im.codigo+')':'')+' em '+quando.toLowerCase().replace(/^./,function(c){return c.toUpperCase();})+'.\nNome: '+nome+'\nWhatsApp: '+g('agZap').value+'\nE-mail: '+email;
-      window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');
+      window.open('https://wa.me/'+WHATSAPP_VISITA+'?text='+encodeURIComponent(msg),'_blank','noopener');
       return feito('Falta só enviar a mensagem','Abrimos o WhatsApp com o seu pedido de visita pronto. Toque em enviar: o Artur confirma o horário com você pelo WhatsApp e por e-mail.<br><b class="ag-verm">Sem a sua confirmação, a visita será cancelada.</b>');
     }
     var bt=g('agOk'); bt.disabled=true; bt.textContent='Agendando…';
@@ -3219,7 +3220,7 @@ function agendaFicha(alvo,im){
     var ini=sel.y.replace(/-/g,'')+'T'+String(sel.h).padStart(2,'0')+'0000', fim=sel.y.replace(/-/g,'')+'T'+String(sel.h+1).padStart(2,'0')+'0000'; /* visita de 1 hora */
     var gcal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Visita · '+im.nome)+'&dates='+ini+'/'+fim+'&ctz=America/Sao_Paulo&details='+encodeURIComponent('Visita com o corretor Artur Constante. WhatsApp +55 21 98331-5202')+(im.endereco?'&location='+encodeURIComponent(im.endereco):'');
     alvo.querySelector('.im-agenda').innerHTML='<div class="ag-feito"><span class="ag-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>'+t+'</h3><p class="ag-q"><b>'+agQuando(sel.d,sel.h)+'</b><br>'+esc(im.nome)+'</p><p>'+m+'</p>'+
-      '<div class="ag-fbts"><a class="ag-gcal" href="'+gcal+'" target="_blank" rel="noopener">Adicionar à minha agenda</a><a class="ag-zap" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noopener">Falar com o Artur</a></div></div>';
+      '<div class="ag-fbts"><a class="ag-gcal" href="'+gcal+'" target="_blank" rel="noopener">Adicionar à minha agenda</a><a class="ag-zap" href="https://wa.me/'+WHATSAPP_VISITA+'?text='+encodeURIComponent('Olá, Artur! Acabei de agendar uma visita ao '+im.nome+(im.codigo?' (código '+im.codigo+')':'')+' em '+agQuando(sel.d,sel.h)+'. Pode confirmar, por favor?')+'" target="_blank" rel="noopener">Confirmar no WhatsApp</a></div></div>';
   }
   function carregar(forca){
     if(!APP_WEB){ grade(); return; }
