@@ -48,11 +48,21 @@ export const CSS_EXTRA = `
 .sm-im select{width:100%;padding:10px 11px;border:1px solid #ddd6ca;border-radius:6px;background:#fff;font:400 14px var(--sans);color:#1b2432}
 .sm-im p{margin:0;font-size:12.5px;color:var(--m,#6c6f76)}.sm-im p a{color:var(--n,#0e1a2b);font-weight:600}
 .im-planta .sm-im{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}.im-planta .sm-im label,.im-planta .sm-im p{color:#c6d6ee}.im-planta .sm-im p a{color:#f0d49a}
+.sm-convite{margin:18px 0 0;padding:16px 18px;border-radius:12px;background:#eef8f2;border:1px solid #cfe5d8}
+.sm-convite p{margin:0 0 12px;font-size:15px;line-height:1.55;color:#1b2432}.sm-convite p b{color:#0e1a2b}
+.sm-convite a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:11px 18px;border-radius:99px;background:#1f8f55;color:#fff!important;font:600 14.5px var(--sans);text-decoration:none}
+.sm-convite a:hover{background:#1a7a49}.sm-convite a svg{width:17px;height:17px;fill:currentColor}
+.sm-convite small{display:block;margin-top:9px;font-size:12px;color:#5c665f}
+.im-planta .sm-convite{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}.im-planta .sm-convite p{color:#e3ebf7}.im-planta .sm-convite p b{color:#fff}.im-planta .sm-convite small{color:#a9c1e4}
 `;
 
 const ICO_LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
 const ICO_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>';
 export const botoesShare = () => `<button type="button" class="sm-share" data-share="copiar">${ICO_LINK}Copiar link</button><button type="button" class="sm-share" data-share="zap">${ICO_ZAP}Enviar no WhatsApp</button>`;
+
+// convite ao fim do resultado: pergunta consultiva + botão que já leva o resumo da simulação
+const ICO_ZAP_SOLIDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 15l-1.3 5 5.1-1.3A10 10 0 1 0 12 2z"/></svg>';
+export const conviteZap = (id, pergunta) => `<div class="sm-convite"><p><b>${pergunta}</b> Me chama no WhatsApp que eu continuo daqui, com os números desta simulação já na mensagem.</p><a id="${id}" href="https://wa.me/5521983315202" target="_blank" rel="noopener">${ICO_ZAP_SOLIDO}Falar com o Artur no WhatsApp</a><small>Sem compromisso: você decide se quer seguir.</small></div>`;
 
 // lista enxuta dos imóveis ativos da planilha, para o campo "Imóvel da carteira"
 export function carteiraDe(ativos, { num, sim, urlDoImovel }) {
@@ -100,6 +110,7 @@ function codificar(o){ try{ return btoa(unescape(encodeURIComponent(JSON.stringi
 function decodificar(s){ try{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }catch(e){ return null; } }
 function estadoDaUrl(){ var m=location.search.match(/[?&]s=([^&]+)/); return m?decodificar(m[1]):null; }
 function imovelDaUrl(){ var m=location.search.match(/[?&]im=([^&]+)/); return m?acharImovel(decodeURIComponent(m[1])):null; }
+function atualizarConvite(id,msg){ var a=document.getElementById(id); if(a) a.href='https://wa.me/5521983315202?text='+encodeURIComponent(msg); }
 function ligarShare(raiz,extra,titulo){ document.addEventListener('click',function(e){ var b=e.target.closest('[data-share]'); if(!b||!raiz.contains(b)) return; e.preventDefault();
     var o=lerEstado(raiz); if(extra) extra(o); var url=location.origin+location.pathname+'?s='+codificar(o)+(o._aba?'#'+o._aba:'');
     if(b.dataset.share==='zap'){ window.open('https://wa.me/?text='+encodeURIComponent((titulo||'Veja esta simulação')+' no site do Artur Constante: '+url),'_blank','noopener'); return; }

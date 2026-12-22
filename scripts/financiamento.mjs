@@ -3,7 +3,7 @@
 // (topo azul, cabeçalho "Simulações", cartões .im-box, campos .im-ctrl, faixa .im-rendamin).
 // Tabelas de cartório, ITBI e teto do SFH vêm do index.html. Juros 12,3% a.a. (mínimo 9%), parcela até 30% da renda, entrada mínima 20%.
 import { ICO_DL } from './download.mjs';
-import { aj, CSS_EXTRA, botoesShare, seletorImovel, jsExtra } from './simuladores-extra.mjs';
+import { aj, CSS_EXTRA, botoesShare, conviteZap, seletorImovel, jsExtra } from './simuladores-extra.mjs';
 
 export const CSS_ABAS = `
 .simul,.iv-g{--n:#0e1a2b;--g:#b08d57;--l:#e9e3d8;--m:#6c6f76}
@@ -64,8 +64,8 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
   const jur = (id, v = '12,3', k = 'juros') => `<div><label for="${id}">Juros ao ano (%)</label><input id="${id}" type="text" inputmode="decimal"${k ? ` data-k="${k}"` : ''} value="${v}"></div>`;
   const sis = (id, v = 'sac', k = 'sis') => `<div><label for="${id}">Sistema${aj('sistema')}</label><select id="${id}"${k ? ` data-k="${k}"` : ''}><option value="sac"${v === 'sac' ? ' selected' : ''}>SAC</option><option value="price"${v === 'price' ? ' selected' : ''}>Price</option></select></div>`;
   const faixa = id => `<div class="im-rendamin" id="${id}"></div>`;
-  const acoes = (id, t) => `<div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ab-${id}" data-pdf-titulo="Central de Financiamento · ${ROT[id]}" data-pdf-tipo="Central de financiamento: ${ROT[id]}">${ICO_DL}Baixar PDF</button>${botoesShare()}<a class="lk" href="/#analise">Fazer minha análise gratuita</a><a class="lk" href="${falar}" target="_blank" rel="noopener">Falar com o Artur</a></div>`;
-  const aba = (id, t, sub, corpo) => `<div class="im-box sm-aba${id === 'planta' ? ' im-planta' : ''}" id="ab-${id}" role="tabpanel" aria-labelledby="tb-${id}"><h3>${t}</h3><p class="sub">${sub}</p>${corpo}${acoes(id, t)}</div>`;
+  const acoes = (id, t) => `<div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ab-${id}" data-pdf-titulo="Central de Financiamento · ${ROT[id]}" data-pdf-tipo="Central de financiamento: ${ROT[id]}">${ICO_DL}Baixar PDF</button>${botoesShare()}<a class="lk" href="/#analise">Fazer minha análise gratuita</a></div>`;
+  const aba = (id, t, sub, corpo) => `<div class="im-box sm-aba${id === 'planta' ? ' im-planta' : ''}" id="ab-${id}" role="tabpanel" aria-labelledby="tb-${id}"><h3>${t}</h3><p class="sub">${sub}</p>${corpo}${conviteZap('cv-' + id, 'Quer que eu te mostre as opções dentro desse perfil?')}${acoes(id, t)}</div>`;
 
   const corpo = `<link rel="stylesheet" href="/assets/ficha.css"><style>${CSS_ABAS}${CSS_EXTRA}${DOWN.css}</style>
 <header class="hero"><div class="wrap">
@@ -151,6 +151,7 @@ function tab(pv,n,j,s,extra,unico,modo){
 }
 function faixa(id,L){ $(id).innerHTML=L.map(function(x){ return '<div><small>'+x[0]+'</small><b>'+x[1]+(x[2]?'<em>'+x[2]+'</em>':'')+'</b></div>'; }).join(''); }
 function tabela(id,L){ $(id).innerHTML='<tbody>'+L.map(function(x){ return '<tr'+(x[2]?' class="'+x[2]+'"':'')+'><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'; }).join('')+'</tbody>'; }
+function conv(id,msg){ atualizarConvite('cv-'+id,msg); }
 function curva(id,series,meses){
   var el=$(id), W=Math.max(280,Math.round(el.clientWidth||640)), H=W<500?170:210, max=0; series.forEach(function(s){ s.P.forEach(function(v){ if(v>max) max=v; }); }); max=max*1.08||1;
   var x=function(k){ return 40+k/(meses-1||1)*(W-50); }, y=function(v){ return 10+(1-v/max)*(H-34); }, g='', passo=meses>240?(W<500?120:60):meses>120?36:12;
@@ -164,6 +165,7 @@ function parcela(){
   $('pAv').textContent=V&&E<V*(1-LTV)-1?'Os bancos financiam até 80%: a entrada mínima é de '+R(V*(1-LTV))+'.':'';
   faixa('pR',[['Renda familiar mínima'+aj('renda'),R(t.primeira/COMP),'/mês'],[s==='sac'?'1ª parcela':'Parcela fixa',R(t.primeira),'/mês'],['Valor financiado',R(fin)]]);
   tabela('pT',[['Valor do imóvel',R2(V)],['Entrada',R2(E)],['Valor financiado',R2(fin)],[s==='sac'?'1ª parcela':'Parcela',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Total de juros',R2(t.juros)],['Renda familiar mínima',R2(t.primeira/COMP),'total']]);
+  conv('parcela','Olá, Artur! Simulei a parcela no seu site: imóvel de '+R(V)+', entrada de '+R(E)+', '+(s==='sac'?'1ª parcela':'parcela')+' de '+R(t.primeira)+' ('+s.toUpperCase()+', '+anos(n)+') e renda mínima de '+R(t.primeira/COMP)+'. Quer me mostrar as opções dentro desse perfil?');
   var a=tab(fin,n,j,'sac'), b=tab(fin,n,j,'price'); curva('pG',[{P:a.P,c:'#0e1a2b'},{P:b.P,c:'#c9a66b'}],n);
   var me=function(x,y){ return x<=y?' class="melhor"':''; };
   $('pC').innerHTML='<thead><tr><th></th><th>SAC</th><th>Price</th></tr></thead><tbody><tr><td>1ª parcela</td><td'+me(a.primeira,b.primeira)+'>'+R(a.primeira)+'</td><td'+me(b.primeira,a.primeira)+'>'+R(b.primeira)+'</td></tr><tr><td>Última parcela</td><td>'+R(a.ultima)+'</td><td>'+R(b.ultima)+'</td></tr><tr><td>Renda mínima</td><td'+me(a.primeira,b.primeira)+'>'+R(a.primeira/COMP)+'</td><td'+me(b.primeira,a.primeira)+'>'+R(b.primeira/COMP)+'</td></tr><tr><td>Total de juros</td><td'+me(a.juros,b.juros)+'>'+R(a.juros)+'</td><td'+me(b.juros,a.juros)+'>'+R(b.juros)+'</td></tr><tr><td>Total pago</td><td'+me(a.total,b.total)+'>'+R(a.total)+'</td><td'+me(b.total,a.total)+'>'+R(b.total)+'</td></tr></tbody>';
@@ -172,23 +174,27 @@ function entrada(){
   var V=num($('eV').value), G=num($('eG').value), F=num($('eF').value), sfh=$('eS').checked&&V<=TETO_SFH; $('eS').disabled=V>TETO_SFH;
   var minE=V*(1-LTV), c=custos(V,sfh), doc=c?c.doc:V*0.045, cash=Math.max(0,minE-F), prec=cash+doc, falta=prec-G;
   faixa('eR',[['Total para ter em mãos',R(prec)],[falta>0?'Ainda falta juntar':'Você já tem e sobram',R(Math.abs(falta))],['Financiamento máximo',R(V*LTV)]]);
+  conv('entrada','Olá, Artur! Simulei a entrada no seu site: imóvel de '+R(V)+', preciso ter '+R(prec)+' em mãos e '+(falta>0?'ainda faltam '+R(falta):'já tenho o valor, sobram '+R(-falta))+'. Quer me mostrar as opções dentro desse perfil?');
   tabela('eT',[['Entrada mínima (20%)',R2(minE)],['FGTS usado na entrada','− '+R2(Math.min(F,minE))],['Entrada em dinheiro',R2(cash)],['ITBI e cartório (à vista)',R2(doc)],['Total para ter em mãos',R2(prec),'total']]);
 }
 function itbi(){
   var V=num($('iV').value), sfh=$('iS').checked&&V<=TETO_SFH, c=custos(V,sfh); $('iS').disabled=V>TETO_SFH;
   if(!c){ faixa('iR',[['Total da documentação','—'],['Sobre o imóvel','—'],['ITBI (3%)',R(V*ALIQUOTA_ITBI)]]); tabela('iT',[['Valor acima da tabela do TJ-RJ: peça o cálculo ao cartório','']]); return; }
   faixa('iR',[['Total da documentação',R(c.doc)],['Sobre o valor do imóvel',P(V?c.doc/V*100:0)],['ITBI (3%)'+aj('itbi'),R(c.itbi)]]);
+  conv('itbi','Olá, Artur! Simulei ITBI e cartório no seu site: imóvel de '+R(V)+', documentação total de '+R(c.doc)+' (ITBI de '+R(c.itbi)+'). Quer me mostrar as opções dentro desse perfil?');
   tabela('iT',[['Preço do imóvel',R2(V)],['ITBI (3%)',R2(c.itbi)],['Escritura (tabelionato)',R2(c.esc)],['Registro (RGI)',R2(c.reg)],['Total de documentação',R2(c.doc),'forte'],['Total estimado',R2(V+c.doc),'total']]);
 }
 function renda(){
   var Rr=num($('rR').value), D=num($('rD').value), E=num($('rE').value), n=+$('rP').value, j=jr('rJ'), s=$('rS').value, i=im(j);
   var parc=Math.max(0,Rr*COMP-D), fator=s==='sac'?(1/n+i):(i?i/(1-Math.pow(1+i,-n)):1/n), fin=parc/fator, imv=Math.max(0,Math.min(fin+E,E/(1-LTV))), usado=Math.max(0,Math.min(fin,imv-E)), t=tab(usado,n,j,s);
   faixa('rRm',[['Imóvel de até',R(imv)],['Parcela máxima',R(parc),'/mês'],['Financiamento possível',R(fin)]]);
+  conv('renda','Olá, Artur! Fiz a simulação de renda no seu site: renda familiar de '+R(Rr)+', entrada de '+R(E)+' e imóvel de até '+R(imv)+', com parcela de até '+R(parc)+'. Quer me mostrar as opções dentro desse perfil?');
   tabela('rT',[['Renda familiar',R2(Rr)],['Limite de 30% da renda',R2(Rr*COMP)],['Outras parcelas','− '+R2(D)],['Entrada disponível',R2(E)],['Valor financiado',R2(usado)],['1ª parcela',R2(t.primeira),'forte'],['Quem limita hoje',fin+E<=E/(1-LTV)?'a renda':'a entrada'],['Imóvel de até',R2(imv),'total']]);
 }
 function amort(){
   var V=num($('aV').value), n=+$('aP').value, j=jr('aJ'), s=$('aS').value, M=num($('aM').value), U=num($('aU').value), modo=$('aO').value, b=tab(V,n,j,s), t=tab(V,n,j,s,M,U,modo), k=Math.min(59,t.P.length-1,b.P.length-1);
   faixa('aR',[['Economia em juros',R(Math.max(0,b.juros-t.juros))],modo==='prazo'?['Termina em',anos(t.meses)]:['Parcela daqui a 5 anos',R(t.P[k]||0),'/mês'],modo==='prazo'?['Antes do previsto',anos(Math.max(0,b.meses-t.meses))]:['Sem adiantar',R(b.P[k]||0),'/mês']]);
+  conv('amortizacao','Olá, Artur! Simulei amortização no seu site: financiamento de '+R(V)+(M?', extra de '+R(M)+' por mês':'')+(U?', aporte único de '+R(U):'')+', economia de '+R(Math.max(0,b.juros-t.juros))+' em juros e prazo de '+anos(t.meses)+'. Pode me orientar sobre o melhor caminho?');
   tabela('aT',[['Prazo sem adiantar',anos(b.meses)],['Prazo adiantando',anos(t.meses)],['Juros sem adiantar',R2(b.juros)],['Juros adiantando',R2(t.juros)],['Total pago adiantando',R2(t.total),'total']]);
   curva('aG',[{P:b.P,c:'#c9a66b',tr:1},{P:t.P,c:'#0e1a2b'}],n);
 }
@@ -199,6 +205,7 @@ function comparar(){
     var fl=[V-T]; t.P.forEach(function(p){ fl.push(-(p+G)); }); var r=V>T?tirM(fl):null; t.cet=r==null?null:(Math.pow(1+r,12)-1)*100; return t; });
   var ok=L.filter(function(t){ return t.cet!=null; }), best=ok.length?ok.reduce(function(a,b){ return b.cet<a.cet?b:a; }):L[0], pior=ok.length?ok.reduce(function(a,b){ return b.cet>a.cet?b:a; }):L[0];
   faixa('cR',[['Melhor proposta (menor CET)'+aj('cet'),best.nome],['CET',best.cet==null?'—':best.cet.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a.'],['Diferença para o maior CET',pior.cet==null||best.cet==null?'—':(Math.round((pior.cet-best.cet)*100)/100).toLocaleString('pt-BR')+' p.p.']]);
+  conv('comparar','Olá, Artur! Comparei bancos no seu site: financiamento de '+R(V)+', melhor proposta '+best.nome+' com CET de '+(best.cet==null?'—':best.cet.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a.')+' e 1ª parcela de '+R(best.p1)+'. Pode me ajudar a avaliar?');
   var linha=function(r,f,menor,fmt){ var vs=L.map(f), ns=vs.filter(function(v){ return v!=null; }), alvo=menor&&ns.length?Math.min.apply(null,ns):null; return '<tr><td>'+r+'</td>'+vs.map(function(v){ return '<td'+(menor&&v===alvo?' class="melhor"':'')+'>'+(v==null?'—':(fmt||R)(v))+'</td>'; }).join('')+'</tr>'; };
   var pc=function(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; };
   $('cT').innerHTML='<thead><tr><th></th>'+L.map(function(t){ return '<th>'+t.nome.replace(/</g,'')+'</th>'; }).join('')+'</tr></thead><tbody>'+
@@ -243,6 +250,7 @@ function planta(){
     if(v) cal.push('<tr><td>Mês '+mm+' · '+quando(mm)+'</td><td>'+nomes.join(' + ')+'</td><td>'+R(v)+'</td><td>'+R(v*fi(mm))+'</td></tr>'); }
   cal.push('<tr class="forte"><td>Até as chaves</td><td>Total</td><td>'+R(hojeT)+'</td><td>'+R(inccT)+'</td></tr><tr><td>Depois das chaves</td><td>Saldo financiado</td><td>'+R(saldo)+'</td><td>'+R(corr)+'</td></tr></tbody>');
   $('lCal').innerHTML=cal.join('');
+  conv('planta','Olá, Artur! Montei o fluxo na planta no seu site: imóvel de '+R(V)+', até as chaves '+R(hojeT)+' em valores de hoje'+(N&&men?' ('+N+' mensais de '+R(men)+')':'')+', depois financio cerca de '+R(corr)+' com parcelas a partir de '+R(t.primeira)+'. Quer me mostrar as opções dentro desse perfil?');
   tabela('lT',[['Pago até as chaves (valores de hoje)',R2(hojeT)],['Pago até as chaves, com INCC',R2(inccT)],['Saldo corrigido pelo INCC',R2(corr)],['1ª parcela do financiamento (SAC)',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Renda familiar nas chaves',R2(t.primeira/COMP),'total']]);
 }
 function tudo(){ parcela(); entrada(); itbi(); renda(); amort(); comparar(); planta(); }

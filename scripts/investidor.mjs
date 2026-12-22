@@ -5,7 +5,7 @@
 // Renda fixa de referência: Selic 13,75% (Copom, dez/2026) → 100% do CDI líquido de IR de 15% ≈ 11,6% a.a.
 import { ICO_DL } from './download.mjs';
 import { CSS_ABAS } from './financiamento.mjs';
-import { aj, CSS_EXTRA, botoesShare, seletorImovel, jsExtra } from './simuladores-extra.mjs';
+import { aj, CSS_EXTRA, botoesShare, conviteZap, seletorImovel, jsExtra } from './simuladores-extra.mjs';
 
 const CSS = `
 .iv-g{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
@@ -81,8 +81,9 @@ export function paginaInvestidor({ casca, esc, zap, tabelas, rendaFixa = 11.6, D
         <table id="rT" style="margin-top:12px"></table>
         <details class="sm-det"><summary>Ver os 37 indicadores</summary><div class="in" id="rI"></div></details>
         <details class="sm-det"><summary>Comparar cenários pessimista, realista e otimista</summary><div class="in"><table class="q" id="rC"></table></div></details>
+        ${conviteZap('cv-investidor', 'Quer que eu compare com as opções reais da carteira?')}
         <p class="nota"><b>Simulação estimativa.</b> Diária, ocupação, aluguel e valorização são hipóteses: troque pelos números do imóvel que você avalia. Impostos simplificados. Locação por temporada depende das regras do condomínio. Não é recomendação de investimento.</p>
-        <div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ivDados,#ivRes" data-pdf-titulo="Simulador do investidor" data-pdf-tipo="Simulador do investidor">${ICO_DL}Baixar relatório em PDF</button>${botoesShare()}<a class="lk" href="/#ver-temporada">Ver imóveis para temporada</a><a class="lk" href="${falar}" target="_blank" rel="noopener">Falar com o Artur</a></div>
+        <div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ivDados,#ivRes" data-pdf-titulo="Simulador do investidor" data-pdf-tipo="Simulador do investidor">${ICO_DL}Baixar relatório em PDF</button>${botoesShare()}<a class="lk" href="/#ver-temporada">Ver imóveis para temporada</a></div>
       </div>
     </div>
   </section>
@@ -162,6 +163,7 @@ function tudo(){
   $('ver').innerHTML='<small>Indicador de viabilidade'+aj('viab')+'</small><b>Investimento '+v[1].toLowerCase()+'</b><span>Taxa interna de retorno de '+P(s.tir)+' ao ano, contra '+P(d.rf)+' da renda fixa. '+(dif>=0?'O imóvel termina '+Rk(dif)+' à frente.':'A renda fixa termina '+Rk(-dif)+' à frente.')+'</span>';
   $('rK').innerHTML=[['Renda mensal',R(s.cf1/12),'/mês'],['Rentabilidade anual'+aj('rentAnual'),P(s.eqv)],['Prazo de retorno'+aj('payback'),anos(s.pay)]].map(function(x){ return '<div><small>'+x[0]+'</small><b>'+x[1]+(x[2]?'<em>'+x[2]+'</em>':'')+'</b></div>'; }).join('');
   var rfL=[s.C0]; for(var t=1;t<=d.H;t++) rfL.push(s.C0*Math.pow(1+d.rf/100,t)); grafico('g1',d.H,[s.C0].concat(s.vb),rfL);
+  atualizarConvite('cv-investidor','Olá, Artur! Usei o simulador do investidor no seu site: imóvel de '+R(d.V)+' ('+(tp?'temporada':'aluguel tradicional')+', compra '+(d.vista?'à vista':'financiada')+'), capital de '+R(s.C0)+', renda mensal estimada de '+R(s.cf1/12)+', TIR de '+P(s.tir)+' a.a. e patrimônio projetado de '+Rk(s.patr)+' em '+d.H+' anos (viabilidade: '+v[1].toLowerCase()+'). Quer comparar com as opções reais da carteira?');
   $('rT').innerHTML=linhas([['Capital necessário',R(s.C0)],['Patrimônio projetado',Rk(s.patr)],['Lucro líquido projetado',Rk(s.lucro)],['Mesmo capital na renda fixa',Rk(s.rfF)],['Diferença para a renda fixa',(dif>=0?'+ ':'')+Rk(dif),'total']]);
   var AJ={9:'cet',14:'yield',15:'liq',16:'cap',17:'payback',25:'roi',26:'tir',27:'vpl',28:'oport',29:'liquidez',30:'roe',37:'equil'}, G=function(t,L){ return '<h3 class="iv-sm">'+t+'</h3><table>'+linhas(L.map(function(x){ return [x[0]+'. '+x[1]+(AJ[x[0]]?aj(AJ[x[0]]):''),x[2]]; }))+'</table>'; };
   $('rI').innerHTML=G('1. Aquisição',[[1,'Valor de compra',R(d.V)],[2,'Custo total de aquisição',R(s.custoAq)],[3,'Valor de entrada',R(d.E)],[4,'ITBI e cartório',R(s.doc)],[5,'Mobília e reforma',R(d.M)],[6,'Valor total investido',R(s.C0)]])+

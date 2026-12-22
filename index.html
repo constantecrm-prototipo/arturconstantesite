@@ -798,6 +798,7 @@ body{padding-top:var(--navh,96px)}
 .an-lista .tx em i{font-style:normal;font-weight:400;color:#1f6b45}
 .an-lista button{margin-left:auto;flex:none;padding:8px 12px;border:1px solid #e3ddd2;border-radius:99px;background:#fff;font:600 12px var(--sans);color:#0e1a2b;cursor:pointer}
 .an-lista button:hover{border-color:#b08d57;color:#b08d57}
+.an-convite{margin:18px 0 10px;text-align:center}.an-convite b{display:block;font-size:16px;color:#0e1a2b;margin-bottom:4px}.an-convite span{display:block;font-size:13px;color:#5c665f;line-height:1.5}
 .an-zap{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;border-radius:99px;background:#1f8f55;color:#fff!important;font:600 15px var(--sans);text-decoration:none}
 .an-zap:hover{background:#1a7a49}
 .an-zap svg{width:19px;height:19px;fill:currentColor}
@@ -4522,7 +4523,7 @@ function saida(){
       (lista.length>4?'<button type="button" class="qz-mais an-mais">'+(st.mais?'Mostrar menos':'Ver mais '+(lista.length-4)+' '+(lista.length-4===1?'opção':'opções'))+'</button>':'')
     :'<div class="an-vazio">Nenhum imóvel publicado no site cabe nesse orçamento agora — mas trabalho com outras opções. Me chama no WhatsApp que eu busco para você.</div>';
   var zapHref=window.__fichaCliente('Fiz minha análise no site'+(escolhidos.length?' e marquei os imóveis abaixo.':'.'),escolhidos);
-  html+=window.__avisoSimHTML()+'<a class="an-zap" target="_blank" rel="noopener" href="'+zapHref+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg>'+(escolhidos.length?'Enviar análise + '+escolhidos.length+' '+(escolhidos.length===1?'imóvel selecionado':'imóveis selecionados'):'Enviar minha análise para o Artur')+'</a>'+
+  html+=window.__avisoSimHTML()+'<div class="an-convite"><b>Quer que eu te mostre as opções dentro desse perfil?</b><span>Me chama no WhatsApp: a mensagem já vai com a sua análise, e eu continuo daqui. Sem compromisso.</span></div><a class="an-zap" target="_blank" rel="noopener" href="'+zapHref+'"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg>'+(escolhidos.length?'Enviar análise + '+escolhidos.length+' '+(escolhidos.length===1?'imóvel selecionado':'imóveis selecionados'):'Falar com o Artur no WhatsApp')+'</a>'+
     '<button type="button" class="an-pdf" id="anPdfBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Fazer o download da minha análise em PDF</button><div id="anLead"></div>'+
     (lista.length?'<p class="an-sel-n">'+(escolhidos.length?'Vão na mensagem apenas os imóveis marcados: '+escolhidos.map(function(i){return i.codigo;}).join(', ')+'.':'Nenhum imóvel marcado: a mensagem vai só com a sua análise.')+'</p>':'')+
     '<details class="an-det"'+(window.__anDet?' open':'')+'><summary>Ver o cálculo completo, item por item <span>o imóvel, as parcelas, a sua renda e o dinheiro que você precisa ter</span></summary>'+tecnico+'</details>'+
