@@ -60,7 +60,7 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
   if (!/var FAIXAS/.test(tabelas) || !/var REGISTRO/.test(tabelas)) throw new Error('Central de financiamento: não achei as tabelas de cartório no index.html.');
   const falar = esc(zap('Olá, Artur! Usei a Central de Financiamento do seu site e quero uma simulação personalizada.'));
   const din = (id, rot, v, k = '') => `<div><label for="${id}">${rot}</label><input id="${id}" type="text" inputmode="numeric" data-m${k ? ` data-k="${k}"` : ''} value="${v ? 'R$ ' + v.toLocaleString('pt-BR') : ''}" placeholder="R$ 0"></div>`;
-  const prz = id => `<div><label for="${id}">Prazo</label><select id="${id}" data-k="prazo">${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}"${a === 35 ? ' selected' : ''}>${a} anos</option>`).join('')}</select></div>`;
+  const prz = id => `<div><label for="${id}">Prazo</label><select id="${id}" data-k="prazo"><option value="" selected>Selecione</option>${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}">${a} anos</option>`).join('')}</select></div>`;
   const jur = (id, v = '12,3', k = 'juros') => `<div><label for="${id}">Juros ao ano (%)</label><input id="${id}" type="text" inputmode="decimal"${k ? ` data-k="${k}"` : ''} value="${v}"></div>`;
   const sis = (id, v = 'sac', k = 'sis') => `<div><label for="${id}">Sistema${aj('sistema')}</label><select id="${id}"${k ? ` data-k="${k}"` : ''}><option value="sac"${v === 'sac' ? ' selected' : ''}>SAC</option><option value="price"${v === 'price' ? ' selected' : ''}>Price</option></select></div>`;
   const faixa = id => `<div class="im-rendamin" id="${id}"></div>`;
@@ -80,41 +80,41 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
       <div class="sm-tabs" role="tablist" aria-label="Simuladores">${ABAS.map(([id, t]) => `<button type="button" role="tab" id="tb-${id}" data-aba="${id}" aria-controls="ab-${id}">${t}</button>`).join('')}</div></div>
 
     ${aba('parcela', 'Quanto fica a sua parcela', 'Na <b>SAC</b> a parcela começa maior e diminui todo mês. Na <b>Price</b> ela fica igual do início ao fim.',
-      `<div class="im-ctrl">${din('pV', 'Valor do imóvel', 600000, 'valor')}${din('pE', 'Entrada (com FGTS)', 120000)}${prz('pP')}${jur('pJ')}${sis('pS')}</div>
+      `<div class="im-ctrl">${din('pV', 'Valor do imóvel', 0, 'valor')}${din('pE', 'Entrada (com FGTS)', 0)}${prz('pP')}${jur('pJ')}${sis('pS')}</div>
       <p class="sm-av" id="pAv"></p>${faixa('pR')}<table id="pT"></table>
       <details class="sm-det"><summary>Ver SAC e Price lado a lado</summary><div class="in"><div class="sm-lg"><span><i style="background:#0e1a2b"></i>SAC</span><span><i style="background:#c9a66b"></i>Price</span></div><div class="sm-graf" id="pG"></div><table class="q" id="pC"></table></div></details>`)}
 
     ${aba('entrada', 'Quanto você precisa ter em mãos', 'Os bancos financiam até 80% do imóvel. ITBI e cartório são pagos à vista e não podem sair do FGTS.',
-      `<div class="im-ctrl">${din('eV', 'Valor do imóvel', 600000, 'valor')}${din('eG', 'Quanto você tem guardado', 150000)}${din('eF', 'FGTS (opcional)', 0)}</div>
+      `<div class="im-ctrl">${din('eV', 'Valor do imóvel', 0, 'valor')}${din('eG', 'Quanto você tem guardado', 0)}${din('eF', 'FGTS (opcional)', 0)}</div>
       ${faixa('eR')}<table id="eT"></table><label class="opt"><input type="checkbox" id="eS" data-k="sfh"><span>Primeira aquisição residencial financiada pelo SFH${aj('sfh')} (reduz escritura e registro em 50%)</span></label>`)}
 
     ${aba('itbi', 'ITBI e cartório', 'ITBI de 3% da Prefeitura do Rio, mais escritura e registro pela tabela do TJ-RJ de 2026.',
-      `<div class="im-ctrl">${din('iV', 'Valor do imóvel', 600000, 'valor')}</div>
+      `<div class="im-ctrl">${din('iV', 'Valor do imóvel', 0, 'valor')}</div>
       ${faixa('iR')}<table id="iT"></table><label class="opt"><input type="checkbox" id="iS" data-k="sfh"><span>Primeira aquisição residencial financiada pelo SFH (reduz escritura e registro em 50%)</span></label>
       <p class="nota"><b>Estimativa, não orçamento.</b> O ITBI incide sobre o maior valor entre o preço da transação e o valor de referência da Prefeitura. Escritura e registro não incluem ISS, certidões, laudêmio nem honorários de advogado.</p>`)}
 
     ${aba('renda', 'Qual imóvel combina com seu perfil de compra', 'Os bancos aceitam que a 1ª parcela use até 30% da renda bruta da família, descontadas outras parcelas que você já paga.',
-      `<div class="im-ctrl">${din('rR', 'Renda familiar mensal', 15000)}${din('rD', 'Outras parcelas que paga', 0)}${din('rE', 'Entrada disponível', 150000)}${prz('rP')}${jur('rJ')}${sis('rS')}</div>
+      `<div class="im-ctrl">${din('rR', 'Renda familiar mensal', 0)}${din('rD', 'Outras parcelas que paga', 0)}${din('rE', 'Entrada disponível', 0)}${prz('rP')}${jur('rJ')}${sis('rS')}</div>
       ${faixa('rRm')}<table id="rT"></table>`)}
 
     ${aba('amortizacao', 'Quanto você economiza adiantando parcelas', 'Pagar um valor extra abate o saldo devedor e corta juros. Escolha entre terminar antes ou pagar parcelas menores.',
-      `<div class="im-ctrl">${din('aV', 'Valor financiado', 480000)}<div><label for="aM">Extra por mês${aj('amort')}</label><input id="aM" type="text" inputmode="numeric" data-m value="R$ 500" placeholder="R$ 0"></div>${din('aU', 'Aporte único (13º, FGTS)', 0)}<div><label for="aO">Quero</label><select id="aO"><option value="prazo">Terminar antes</option><option value="parcela">Parcela menor</option></select></div>${prz('aP')}${jur('aJ')}${sis('aS')}</div>
+      `<div class="im-ctrl">${din('aV', 'Valor financiado', 0)}<div><label for="aM">Extra por mês${aj('amort')}</label><input id="aM" type="text" inputmode="numeric" data-m placeholder="R$ 0"></div>${din('aU', 'Aporte único (13º, FGTS)', 0)}<div><label for="aO">Quero</label><select id="aO"><option value="prazo">Terminar antes</option><option value="parcela">Parcela menor</option></select></div>${prz('aP')}${jur('aJ')}${sis('aS')}</div>
       ${faixa('aR')}<table id="aT"></table>
       <details class="sm-det"><summary>Ver a evolução da parcela</summary><div class="in"><div class="sm-lg"><span><i style="background:#c9a66b"></i>Sem adiantar</span><span><i style="background:#0e1a2b"></i>Adiantando</span></div><div class="sm-graf" id="aG"></div></div></details>`)}
 
     ${aba('comparar', 'Compare até três propostas de banco', 'A melhor proposta é a de menor CET (custo efetivo total), não necessariamente a de menor parcela ou menor taxa.',
-      `<div class="im-ctrl">${din('cV', 'Valor financiado', 480000)}</div>
-      ${[['A', '11,49', 420, 'sac'], ['B', '12,3', 420, 'sac'], ['C', '11,9', 360, 'price']].map(([n, j, p, s]) => `<div class="im-ctrl"><div><label for="cN${n}">Banco ${n}</label><input id="cN${n}" type="text" maxlength="20" value="Banco ${n}"></div>${jur('cJ' + n, j, '')}<div><label for="cP${n}">Prazo</label><select id="cP${n}">${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}"${a * 12 === p ? ' selected' : ''}>${a} anos</option>`).join('')}</select></div>${sis('cS' + n, s, '')}${din('cG' + n, 'Seguros e taxas/mês', 150)}${din('cF' + n, 'Tarifas (avaliação etc.)', 3500)}</div>`).join('')}
+      `<div class="im-ctrl">${din('cV', 'Valor financiado', 0)}</div>
+      ${[['A', '11,49', 'sac'], ['B', '12,3', 'sac'], ['C', '11,9', 'price']].map(([n, j, s]) => `<div class="im-ctrl"><div><label for="cN${n}">Banco ${n}</label><input id="cN${n}" type="text" maxlength="20" value="Banco ${n}"></div>${jur('cJ' + n, j, '')}<div><label for="cP${n}">Prazo</label><select id="cP${n}"><option value="" selected>Selecione</option>${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}">${a} anos</option>`).join('')}</select></div>${sis('cS' + n, s, '')}${din('cG' + n, 'Seguros e taxas/mês', 0)}${din('cF' + n, 'Tarifas (avaliação etc.)', 0)}</div>`).join('')}
       <p class="sub" style="margin:-4px 0 14px">Seguros (MIP e DFI), taxa de administração e tarifas mudam de banco para banco e estão no CET (custo efetivo total), que o banco é obrigado a informar na proposta.</p>
       ${faixa('cR')}<div class="sm-rol"><table class="q" id="cT"></table></div>`)}
 
     ${aba('planta', 'Compra na planta: monte o seu fluxo', 'Sinal de 10% e mais 20% até as chaves, divididos do seu jeito entre mensais, intermediárias e uma parcela de chaves. Os valores são de hoje: as parcelas da obra e o saldo de 70% são corrigidos pelo INCC até o mês em que vencem.',
-      `${seletorImovel('lIm', 'Escolha um lançamento para preencher valor, entrega e o percentual até as chaves.')}<div class="im-ctrl">${din('lV', 'Valor do imóvel', 600000, 'valor')}<div><label for="lM">Meses até as chaves</label><select id="lM">${[12, 18, 24, 30, 36, 42, 48, 54, 60].map(m => `<option${m === 36 ? ' selected' : ''}>${m}</option>`).join('')}</select></div>${prz('lP')}${jur('lJ')}</div>
+      `${seletorImovel('lIm', 'Escolha um lançamento para preencher valor, entrega e o percentual até as chaves.')}<div class="im-ctrl">${din('lV', 'Valor do imóvel', 0, 'valor')}<div><label for="lM">Meses até as chaves</label><select id="lM"><option value="" selected>Selecione</option>${[12, 18, 24, 30, 36, 42, 48, 54, 60].map(m => `<option>${m}</option>`).join('')}</select></div>${prz('lP')}${jur('lJ')}</div>
       <p class="sm-sec">Seu fluxo até as chaves</p>
       <p class="sm-dica">Preencha o que já combinou. O campo que você deixar em branco é calculado sozinho com o que falta.</p>
-      <div class="im-ctrl sm-fl"><div><label for="lN">Nº de mensais</label><input id="lN" type="text" inputmode="numeric" value="36"></div><div><label for="lMv">Valor da mensal</label><i class="tag">automático</i><input id="lMv" type="text" inputmode="numeric" data-m data-fl placeholder="R$ 0"></div>
-        <div><label for="lQ">Nº de intermediárias${aj('inter')}</label><select id="lQ">${[0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="lW">Valor de cada intermediária</label><i class="tag">automático</i><input id="lW" type="text" inputmode="numeric" data-m data-fl data-fixo="1" value="R$ 15.000" placeholder="R$ 0"></div>
-        <div><label for="lK">Parcela de chaves${aj('chaves')}</label><i class="tag">automático</i><input id="lK" type="text" inputmode="numeric" data-m data-fl data-fixo="1" value="R$ 30.000" placeholder="R$ 0"></div></div>
+      <div class="im-ctrl sm-fl"><div><label for="lN">Nº de mensais</label><input id="lN" type="text" inputmode="numeric" placeholder="Preencha"></div><div><label for="lMv">Valor da mensal</label><i class="tag">automático</i><input id="lMv" type="text" inputmode="numeric" data-m data-fl placeholder="R$ 0"></div>
+        <div><label for="lQ">Nº de intermediárias${aj('inter')}</label><select id="lQ"><option value="" selected>Selecione</option>${[0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option>${n}</option>`).join('')}</select></div><div><label for="lW">Valor de cada intermediária</label><i class="tag">automático</i><input id="lW" type="text" inputmode="numeric" data-m data-fl placeholder="R$ 0"></div>
+        <div><label for="lK">Parcela de chaves${aj('chaves')}</label><i class="tag">automático</i><input id="lK" type="text" inputmode="numeric" data-m data-fl placeholder="R$ 0"></div></div>
       <div class="sm-falta" id="lFal" aria-live="polite"></div>
       <div class="sm-frase" id="lFr"></div>${faixa('lR')}<div class="pl-bar" id="lB" aria-hidden="true"></div><ol class="fluxo sm-fluxo" id="lF"></ol><table id="lT"></table>
       <details class="sm-det"><summary>Ver o calendário mês a mês</summary><div class="in"><div class="sm-rol"><table class="q" id="lCal"></table></div></div></details>
@@ -162,6 +162,10 @@ function curva(id,series,meses){
 }
 function parcela(){
   var V=num($('pV').value), E=Math.min(V,num($('pE').value)), n=+$('pP').value, j=jr('pJ'), s=$('pS').value, fin=Math.max(0,V-E), t=tab(fin,n,j,s);
+  if(!V||!E||!n){ $('pAv').textContent=''; faixa('pR',[['Renda familiar mínima'+aj('renda'),'R$ 0','/mês'],['1ª parcela','R$ 0','/mês'],['Valor financiado','R$ 0']]);
+    tabela('pT',[['Valor do imóvel',R2(0)],['Entrada',R2(0)],['Valor financiado',R2(0)],['1ª parcela',R2(0),'forte'],['Última parcela',R2(0)],['Total de juros',R2(0)],['Renda familiar mínima',R2(0),'total']]);
+    $('pG').innerHTML=''; $('pC').innerHTML='';
+    conv('parcela','Olá, Artur! Estou na Central de Financiamento do seu site e quero ajuda para simular a parcela de um imóvel. Pode me orientar?'); return; }
   $('pAv').textContent=V&&E<V*(1-LTV)-1?'Os bancos financiam até 80%: a entrada mínima é de '+R(V*(1-LTV))+'.':'';
   faixa('pR',[['Renda familiar mínima'+aj('renda'),R(t.primeira/COMP),'/mês'],[s==='sac'?'1ª parcela':'Parcela fixa',R(t.primeira),'/mês'],['Valor financiado',R(fin)]]);
   tabela('pT',[['Valor do imóvel',R2(V)],['Entrada',R2(E)],['Valor financiado',R2(fin)],[s==='sac'?'1ª parcela':'Parcela',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Total de juros',R2(t.juros)],['Renda familiar mínima',R2(t.primeira/COMP),'total']]);
@@ -171,14 +175,20 @@ function parcela(){
   $('pC').innerHTML='<thead><tr><th></th><th>SAC</th><th>Price</th></tr></thead><tbody><tr><td>1ª parcela</td><td'+me(a.primeira,b.primeira)+'>'+R(a.primeira)+'</td><td'+me(b.primeira,a.primeira)+'>'+R(b.primeira)+'</td></tr><tr><td>Última parcela</td><td>'+R(a.ultima)+'</td><td>'+R(b.ultima)+'</td></tr><tr><td>Renda mínima</td><td'+me(a.primeira,b.primeira)+'>'+R(a.primeira/COMP)+'</td><td'+me(b.primeira,a.primeira)+'>'+R(b.primeira/COMP)+'</td></tr><tr><td>Total de juros</td><td'+me(a.juros,b.juros)+'>'+R(a.juros)+'</td><td'+me(b.juros,a.juros)+'>'+R(b.juros)+'</td></tr><tr><td>Total pago</td><td'+me(a.total,b.total)+'>'+R(a.total)+'</td><td'+me(b.total,a.total)+'>'+R(b.total)+'</td></tr></tbody>';
 }
 function entrada(){
-  var V=num($('eV').value), G=num($('eG').value), F=num($('eF').value), sfh=$('eS').checked&&V<=TETO_SFH; $('eS').disabled=V>TETO_SFH;
+  var V=num($('eV').value), G=num($('eG').value), F=num($('eF').value), sfh=$('eS').checked&&V<=TETO_SFH; $('eS').disabled=!V||V>TETO_SFH;
+  if(!V){ faixa('eR',[['Total para ter em mãos','R$ 0'],['Ainda falta juntar','R$ 0'],['Financiamento máximo','R$ 0']]);
+    tabela('eT',[['Entrada mínima (20%)',R2(0)],['FGTS usado na entrada','− '+R2(0)],['Entrada em dinheiro',R2(0)],['ITBI e cartório (à vista)',R2(0)],['Total para ter em mãos',R2(0),'total']]);
+    conv('entrada','Olá, Artur! Estou na Central de Financiamento do seu site e quero saber quanto preciso ter em mãos para comprar. Pode me orientar?'); return; }
   var minE=V*(1-LTV), c=custos(V,sfh), doc=c?c.doc:V*0.045, cash=Math.max(0,minE-F), prec=cash+doc, falta=prec-G;
   faixa('eR',[['Total para ter em mãos',R(prec)],[falta>0?'Ainda falta juntar':'Você já tem e sobram',R(Math.abs(falta))],['Financiamento máximo',R(V*LTV)]]);
   conv('entrada','Olá, Artur! Simulei a entrada no seu site: imóvel de '+R(V)+', preciso ter '+R(prec)+' em mãos e '+(falta>0?'ainda faltam '+R(falta):'já tenho o valor, sobram '+R(-falta))+'. Quer me mostrar as opções dentro desse perfil?');
   tabela('eT',[['Entrada mínima (20%)',R2(minE)],['FGTS usado na entrada','− '+R2(Math.min(F,minE))],['Entrada em dinheiro',R2(cash)],['ITBI e cartório (à vista)',R2(doc)],['Total para ter em mãos',R2(prec),'total']]);
 }
 function itbi(){
-  var V=num($('iV').value), sfh=$('iS').checked&&V<=TETO_SFH, c=custos(V,sfh); $('iS').disabled=V>TETO_SFH;
+  var V=num($('iV').value), sfh=$('iS').checked&&V<=TETO_SFH, c=custos(V,sfh); $('iS').disabled=!V||V>TETO_SFH;
+  if(!V){ faixa('iR',[['Total da documentação','R$ 0'],['Sobre o valor do imóvel','0%'],['ITBI (3%)'+aj('itbi'),'R$ 0']]);
+    tabela('iT',[['Preço do imóvel',R2(0)],['ITBI (3%)',R2(0)],['Escritura (tabelionato)',R2(0)],['Registro (RGI)',R2(0)],['Total de documentação',R2(0),'forte'],['Total estimado',R2(0),'total']]);
+    conv('itbi','Olá, Artur! Estou na Central de Financiamento do seu site e quero saber quanto sai de ITBI e cartório. Pode me orientar?'); return; }
   if(!c){ faixa('iR',[['Total da documentação','—'],['Sobre o imóvel','—'],['ITBI (3%)',R(V*ALIQUOTA_ITBI)]]); tabela('iT',[['Valor acima da tabela do TJ-RJ: peça o cálculo ao cartório','']]); return; }
   faixa('iR',[['Total da documentação',R(c.doc)],['Sobre o valor do imóvel',P(V?c.doc/V*100:0)],['ITBI (3%)'+aj('itbi'),R(c.itbi)]]);
   conv('itbi','Olá, Artur! Simulei ITBI e cartório no seu site: imóvel de '+R(V)+', documentação total de '+R(c.doc)+' (ITBI de '+R(c.itbi)+'). Quer me mostrar as opções dentro desse perfil?');
@@ -186,13 +196,21 @@ function itbi(){
 }
 function renda(){
   var Rr=num($('rR').value), D=num($('rD').value), E=num($('rE').value), n=+$('rP').value, j=jr('rJ'), s=$('rS').value, i=im(j);
+  if(!Rr||!E||!n){ faixa('rRm',[['Imóvel de até','R$ 0'],['Parcela máxima','R$ 0','/mês'],['Financiamento possível','R$ 0']]);
+    tabela('rT',[['Renda familiar',R2(0)],['Limite de 30% da renda',R2(0)],['Outras parcelas','− '+R2(0)],['Entrada disponível',R2(0)],['Valor financiado',R2(0)],['1ª parcela',R2(0),'forte'],['Quem limita hoje','—'],['Imóvel de até',R2(0),'total']]);
+    conv('renda','Olá, Artur! Estou na Central de Financiamento do seu site e quero descobrir qual imóvel combina com meu perfil de compra. Pode me orientar?'); return; }
   var parc=Math.max(0,Rr*COMP-D), fator=s==='sac'?(1/n+i):(i?i/(1-Math.pow(1+i,-n)):1/n), fin=parc/fator, imv=Math.max(0,Math.min(fin+E,E/(1-LTV))), usado=Math.max(0,Math.min(fin,imv-E)), t=tab(usado,n,j,s);
   faixa('rRm',[['Imóvel de até',R(imv)],['Parcela máxima',R(parc),'/mês'],['Financiamento possível',R(fin)]]);
   conv('renda','Olá, Artur! Fiz a simulação de renda no seu site: renda familiar de '+R(Rr)+', entrada de '+R(E)+' e imóvel de até '+R(imv)+', com parcela de até '+R(parc)+'. Quer me mostrar as opções dentro desse perfil?');
   tabela('rT',[['Renda familiar',R2(Rr)],['Limite de 30% da renda',R2(Rr*COMP)],['Outras parcelas','− '+R2(D)],['Entrada disponível',R2(E)],['Valor financiado',R2(usado)],['1ª parcela',R2(t.primeira),'forte'],['Quem limita hoje',fin+E<=E/(1-LTV)?'a renda':'a entrada'],['Imóvel de até',R2(imv),'total']]);
 }
 function amort(){
-  var V=num($('aV').value), n=+$('aP').value, j=jr('aJ'), s=$('aS').value, M=num($('aM').value), U=num($('aU').value), modo=$('aO').value, b=tab(V,n,j,s), t=tab(V,n,j,s,M,U,modo), k=Math.min(59,t.P.length-1,b.P.length-1);
+  var V=num($('aV').value), n=+$('aP').value, j=jr('aJ'), s=$('aS').value, M=num($('aM').value), U=num($('aU').value), modo=$('aO').value;
+  if(!V||!n){ faixa('aR',[['Economia em juros','R$ 0'],modo==='prazo'?['Termina em','—']:['Parcela daqui a 5 anos','R$ 0','/mês'],modo==='prazo'?['Antes do previsto','—']:['Sem adiantar','R$ 0','/mês']]);
+    tabela('aT',[['Prazo sem adiantar','—'],['Prazo adiantando','—'],['Juros sem adiantar',R2(0)],['Juros adiantando',R2(0)],['Total pago adiantando',R2(0),'total']]);
+    $('aG').innerHTML='';
+    conv('amortizacao','Olá, Artur! Estou na Central de Financiamento do seu site e quero entender quanto economizo adiantando parcelas. Pode me orientar?'); return; }
+  var b=tab(V,n,j,s), t=tab(V,n,j,s,M,U,modo), k=Math.min(59,t.P.length-1,b.P.length-1);
   faixa('aR',[['Economia em juros',R(Math.max(0,b.juros-t.juros))],modo==='prazo'?['Termina em',anos(t.meses)]:['Parcela daqui a 5 anos',R(t.P[k]||0),'/mês'],modo==='prazo'?['Antes do previsto',anos(Math.max(0,b.meses-t.meses))]:['Sem adiantar',R(b.P[k]||0),'/mês']]);
   conv('amortizacao','Olá, Artur! Simulei amortização no seu site: financiamento de '+R(V)+(M?', extra de '+R(M)+' por mês':'')+(U?', aporte único de '+R(U):'')+', economia de '+R(Math.max(0,b.juros-t.juros))+' em juros e prazo de '+anos(t.meses)+'. Pode me orientar sobre o melhor caminho?');
   tabela('aT',[['Prazo sem adiantar',anos(b.meses)],['Prazo adiantando',anos(t.meses)],['Juros sem adiantar',R2(b.juros)],['Juros adiantando',R2(t.juros)],['Total pago adiantando',R2(t.total),'total']]);
@@ -200,7 +218,11 @@ function amort(){
 }
 function tirM(F){ var npv=function(r){ var s=0,d=1; for(var k=0;k<F.length;k++){ s+=F[k]/d; d*=1+r; } return s; }, a=0, b=0.1, fa=npv(a), fb=npv(b); if(!isFinite(fa)||!isFinite(fb)||fa*fb>0) return null; for(var i=0;i<80;i++){ var c=(a+b)/2, fc=npv(c); if(fa*fc<=0) b=c; else { a=c; fa=fc; } } return (a+b)/2; }
 function comparar(){
-  var V=num($('cV').value), L=['A','B','C'].map(function(n){ var G=num($('cG'+n).value), T=num($('cF'+n).value), t=tab(V,+$('cP'+n).value,jr('cJ'+n),$('cS'+n).value);
+  var V=num($('cV').value);
+  if(!V||!+$('cPA').value||!+$('cPB').value||!+$('cPC').value){ faixa('cR',[['Melhor proposta (menor CET)'+aj('cet'),'—'],['CET','—'],['Diferença para o maior CET','—']]);
+    $('cT').innerHTML='<thead><tr><th></th><th>'+($('cNA').value.trim()||'Banco A').replace(/</g,'')+'</th><th>'+($('cNB').value.trim()||'Banco B').replace(/</g,'')+'</th><th>'+($('cNC').value.trim()||'Banco C').replace(/</g,'')+'</th></tr></thead><tbody><tr><td>CET (% ao ano)</td><td>—</td><td>—</td><td>—</td></tr><tr><td>1ª parcela (com seguros)</td><td>R$ 0</td><td>R$ 0</td><td>R$ 0</td></tr><tr><td>Custo total</td><td>R$ 0</td><td>R$ 0</td><td>R$ 0</td></tr></tbody>';
+    conv('comparar','Olá, Artur! Estou na Central de Financiamento do seu site e quero ajuda para comparar propostas de banco. Pode me orientar?'); return; }
+  var L=['A','B','C'].map(function(n){ var G=num($('cG'+n).value), T=num($('cF'+n).value), t=tab(V,+$('cP'+n).value,jr('cJ'+n),$('cS'+n).value);
     t.nome=$('cN'+n).value.trim()||'Banco '+n; t.seg=G; t.tar=T; t.p1=t.primeira+G; t.pN=t.ultima+G; t.custo=t.total+G*t.meses+T;
     var fl=[V-T]; t.P.forEach(function(p){ fl.push(-(p+G)); }); var r=V>T?tirM(fl):null; t.cet=r==null?null:(Math.pow(1+r,12)-1)*100; return t; });
   var ok=L.filter(function(t){ return t.cet!=null; }), best=ok.length?ok.reduce(function(a,b){ return b.cet<a.cet?b:a; }):L[0], pior=ok.length?ok.reduce(function(a,b){ return b.cet>a.cet?b:a; }):L[0];
@@ -216,6 +238,12 @@ function comparar(){
 function planta(){
   var V=num($('lV').value), M=+$('lM').value, I=dec($('lI').value)/100, S=Math.min(100,dec($('lS').value))/100, C=Math.max(S,Math.min(100,dec($('lC').value)))/100, n=+$('lP').value, j=jr('lJ');
   var N=Math.max(0,Math.min(120,Math.round(num($('lN').value)))), Q=+$('lQ').value, sinal=V*S, obra=V*(C-S);
+  if(!V||!M||!n){ $('lMv').parentNode.hidden=!N; $('lW').parentNode.hidden=!Q;
+    faixa('lR',[['Mensal durante a obra','R$ 0','/mês hoje'],['Sinal na assinatura','R$ 0'],['1ª parcela após as chaves','R$ 0','/mês']]);
+    var fal0=$('lFal'); fal0.className='sm-falta'; fal0.innerHTML='<b class="st">Preencha para simular</b> · informe o valor do imóvel, os meses até as chaves e o prazo do financiamento.';
+    $('lFr').innerHTML=''; $('lB').innerHTML=''; $('lF').innerHTML=''; $('lCal').innerHTML='';
+    tabela('lT',[['Pago até as chaves (valores de hoje)',R2(0)],['Pago até as chaves, com INCC',R2(0)],['Saldo corrigido pelo INCC',R2(0)],['1ª parcela do financiamento (SAC)',R2(0),'forte'],['Última parcela',R2(0)],['Renda familiar nas chaves',R2(0),'total']]);
+    conv('planta','Olá, Artur! Estou na Central de Financiamento do seu site e quero montar o fluxo de uma compra na planta. Pode me orientar?'); return; }
   /* campos de valor: o que a pessoa preencheu fica fixo; o primeiro em branco (mensal, intermediária, chaves) recebe o que falta */
   $('lMv').parentNode.hidden=!N; $('lW').parentNode.hidden=!Q;
   var F=[{id:'lMv',q:N},{id:'lW',q:Q},{id:'lK',q:1}], usado=0;
