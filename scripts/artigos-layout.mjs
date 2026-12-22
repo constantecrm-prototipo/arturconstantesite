@@ -1,3 +1,4 @@
+import { CAMINHO_HTML, CAMINHO_CSS } from './caminho-visita.mjs';
 // Desenho das páginas do canal Educação Imobiliária. Os textos ficam em artigos.mjs.
 // Topo, rodapé e estilos gerais vêm de gerar-paginas.mjs, iguais aos do site.
 import { DUVIDAS } from './duvidas.mjs';
@@ -68,6 +69,7 @@ const VISUAL = {
 const pessoa = (n, cor) => `<span class="ea-p" style="--c:${cor}"><svg viewBox="0 0 40 44" aria-hidden="true"><circle cx="20" cy="11" r="9"/><path d="M3 44c0-13 6-21 17-21s17 8 17 21z"/></svg>${n ? `<b>${n}</b>` : ''}</span>`;
 const coluna = (nome, itens, total) => `<div><p>${nome}</p><div class="col">${itens.map(([h, cor, t, v, esc]) => `<div style="flex:${h};background:${cor}${esc ? ';color:#0e1a2b' : ''}"><span>${t}</span><b>${v}</b></div>`).join('')}</div><strong>${total}</strong></div>`;
 const PROPRIO = {
+  caminho: () => CAMINHO_HTML,
   pilha: () => `<aside class="ea-card"><p class="olho">A conta completa</p><div class="ea-pilha">${coluna('Precisa ter', [[68, '#0e1a2b', 'Entrada', 'R$ 68 mil'], [17, '#b08d57', 'Custos', 'R$ 17 mil', 1], [13, '#e6c887', 'Mudança', 'R$ 7 mil', 1], [30, '#24507f', 'Reserva', 'R$ 30 mil']], 'R$ 122 mil')}${coluna('Já tem', [[60, '#0e1a2b', 'Guardado', 'R$ 60 mil'], [38, '#24507f', 'FGTS', 'R$ 38 mil'], [30, 'rgba(255,255,255,.7)', 'Falta', 'R$ 24 mil', 1]], 'R$ 98 mil')}</div><p class="ea-mini">Exemplo hipotético para um imóvel de R$ 340.000, com 20% de entrada. Altura aproximada das faixas.</p></aside>`,
   parcelas: () => `<aside class="ea-card"><p class="olho">Juros e dívida, em cada parcela</p><div class="ea-parc">${[['1ª', 2479, 756, 'R$ 3.234'], ['180ª', 1246, 756, 'R$ 2.002'], ['360ª', 7, 756, 'R$ 762']].map(([n, j, d, t]) => `<div><strong>${t}</strong><i style="height:${(j / 3234 * 180).toFixed(0)}px;background:#b08d57"></i><i style="height:${(d / 3234 * 180).toFixed(0)}px;background:#0e1a2b"></i><span>${n} parcela</span></div>`).join('')}</div><ul class="ea-leg"><li><i style="background:#b08d57"></i>Juros</li><li><i style="background:#0e1a2b"></i>O que reduz a dívida</li></ul><p class="ea-mini">Simulação hipotética: R$ 272.000 no SAC, em 360 meses, a 11,5% ao ano efetivos. Não inclui seguros, tarifa nem TR.</p></aside>`,
   regua: () => `<aside class="ea-card"><p class="olho">Uma negociação, em quatro números</p><ol class="ea-regua">${[['Preço pedido', 'R$ 340.000', ''], ['Limite definido antes', 'R$ 335.000', 'lim'], ['Preço combinado', 'R$ 330.000', 'ok'], ['Proposta inicial', 'R$ 320.000', '']].map(([n, v, c]) => `<li class="${c}"><span>${n}</span><b>${v}</b></li>`).join('')}</ol><p class="ea-mini">Exemplo hipotético.</p></aside>`,
@@ -75,7 +77,7 @@ const PROPRIO = {
   vez: () => `<aside class="ea-card"><p class="olho">A vez de atendimento</p><div class="ea-vez"><div><b>10h</b><span>Chega quem está só olhando</span><p>${pessoa(1, '#b08d57')}<i></i>${pessoa(2, '#0e1a2b')}${pessoa(3, '#0e1a2b')}${pessoa(4, '#0e1a2b')}</p><small>O corretor 1 atende</small></div><div><b>11h</b><span>Chega quem quer comprar</span><p>${pessoa(2, '#b08d57')}<i></i>${pessoa(3, '#0e1a2b')}${pessoa(4, '#0e1a2b')}${pessoa(1, '#8d97a5')}</p><small>O corretor 1 já está no fim da fila</small></div></div></aside>`
 };
 
-const CSS_ART = `
+const CSS_ART = CAMINHO_CSS + `
 body{background:#fbfaf8}
 #nav{background:#0b0d10}
 .ea{--ac:#7a5a1f;--pn:#f5ebdc;--pn2:#ead9bf;padding-top:104px;color:var(--navy);overflow:hidden}

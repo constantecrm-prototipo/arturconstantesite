@@ -122,7 +122,7 @@ visita: {
   faixa: 'Você não precisa ter certeza do imóvel. Precisa ter certeza da intenção.',
   dest: [['coracao', 'Sinceridade', 'Contar em que momento você está'], ['calculadora', 'Números prontos', 'A análise feita antes da visita'], ['calendario', 'Presença confirmada', 'Ou um aviso, se os planos mudarem']],
   linhas: [
-    [{ trio: 'Seis passos antes de visitar', num: true, itens: [['Seja sincero com você', 'Quero comprar ou estou só olhando? As duas respostas são boas.'], ['Converse em casa', 'Combine antes o bairro, o tamanho e o prazo.'], ['Saiba quanto tem', 'Some o dinheiro guardado e o FGTS. Separe a reserva.'], ['Faça a análise no site', 'Veja o valor do imóvel e a parcela dentro do seu perfil de compra.'], ['Conheça pela ficha', 'Fotos, preço, custos e simulação. Escolha até três imóveis.'], ['Marque e apareça', 'Confirme a presença. Se os planos mudarem, um aviso já basta.']] }],
+    [{ html: 'caminho' }],
     [{ html: 'momentos' }],
     [{ sec: 'Quem está do outro lado', p: ['Muitos corretores trabalham sem salário fixo [1] e, em regra, só recebem quando o negócio acontece [2]. Cada clique no anúncio tem um custo, e cada visita pede preparo: combinar a chave, rever os dados e ir até o imóvel.', 'Muitas imobiliárias também seguem uma fila. Quem atende um curioso volta para o fim dela e pode perder a vez para quem queria comprar. Uma frase na entrada resolve: <b>“Hoje vim só conhecer”</b>.'] }, { html: 'vez' }],
     [{ card: 'O que me ajuda', lista: ['Saber em que momento você está.', 'Receber a sua análise antes da visita.', 'Ter a sua confirmação, ou um aviso.', 'Saber se outro corretor já atende você.'] },
