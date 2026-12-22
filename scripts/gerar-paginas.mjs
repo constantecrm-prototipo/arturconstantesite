@@ -104,7 +104,7 @@ const TOPO = `<nav id="nav" class="solid">
     <a href="/artigos/">Artigos</a>
     <a href="/duvidas/">Dúvidas</a>
     <a class="nv-cta" href="/#analise">Fazer minha análise</a>
-    <div class="nv-mais"><button type="button" class="nv-mb" id="nvMais" aria-label="Simuladores" aria-haspopup="true" aria-expanded="false" aria-controls="nvMaisL"><span></span><span></span><span></span></button><div class="nv-ml" id="nvMaisL"><a href="/financiamento/"><b>Central de financiamento</b><small>Parcela, entrada, ITBI e compra na planta</small></a><a href="/investidor/"><b>Investimento imobiliário</b><small>Rentabilidade, retorno e temporada</small></a></div></div>
+    <div class="nv-mais"><button type="button" class="nv-mb" id="nvMais" aria-label="Simuladores" aria-haspopup="true" aria-expanded="false" aria-controls="nvMaisL"><span></span><span></span><span></span></button><div class="nv-ml" id="nvMaisL"><a href="/financiamento/"><b>Central de financiamento</b><small>Parcela, entrada, ITBI e compra na planta</small></a></div></div>
   </div>
   <a class="brand-lock" href="/" aria-label="Artur Constante, Corretor de Imóveis, CRECI/RJ 58.783"><span class="brand-ac" aria-hidden="true"><i>A</i><i>C</i></span><span class="brand-sep" aria-hidden="true"></span><div class="brand">Artur Constante<small>Corretor de Imóveis</small><em class="brand-creci">CRECI/RJ 58.783</em></div></a>
 </nav>`;
@@ -483,7 +483,7 @@ ${TOPO}
     <div>
       ${resumo ? `<section class="box"><p class="olho">O empreendimento</p><h2>Sobre o ${esc(o.nome)}</h2><p>${esc(resumo)}</p></section>` : ''}
       ${tags.length ? `<section class="box"><p class="olho">Destaques</p><h2>Diferenciais</h2><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></section>` : ''}
-      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p><button type="button" class="dl-bt cl" data-pdf="#simulacao" data-pdf-titulo="Simulação · ${esc(o.nome)}" data-pdf-tipo="Simulação de imóvel">${ICO_DL}Baixar simulação em PDF</button>${`<a class="dl-bt cl" href="/investidor/?im=${encodeURIComponent(String(o.codigo).toUpperCase())}">${ICO_INV}Simular como investidor</a>`}${!ehAdm && o.entrega && !/pront/i.test(o.situacao || '') ? `<a class="dl-bt cl" href="/financiamento/?im=${encodeURIComponent(String(o.codigo).toUpperCase())}#planta">${ICO_PL}Montar meu fluxo na planta</a>` : ''}</div>
+      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p><button type="button" class="dl-bt cl" data-pdf="#simulacao" data-pdf-titulo="Simulação · ${esc(o.nome)}" data-pdf-tipo="Simulação de imóvel">${ICO_DL}Baixar simulação em PDF</button>${!ehAdm && o.entrega && !/pront/i.test(o.situacao || '') ? `<a class="dl-bt cl" href="/financiamento/?im=${encodeURIComponent(String(o.codigo).toUpperCase())}#planta">${ICO_PL}Montar meu fluxo na planta</a>` : ''}</div>
         <div id="imSim"></div><div id="imCustos"></div><div id="imPlanta"></div><div id="imShort"></div><div id="imAviso"></div>
       </section>` : ''}
       <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Quer saber tudo o que você pode comprar?</h2>
@@ -568,4 +568,4 @@ fs.writeFileSync(path.join(SAIDA, 'sitemap.xml'),
 fs.writeFileSync(path.join(SAIDA, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`${usados.size} páginas de imóveis geradas em ${SAIDA}/imovel/`);
-console.log(`Páginas Investidor, Financiamento, Quem sou eu e Dúvidas e ${artigos.length - 5} artigos gerados em ${SAIDA}/artigos/`);
+console.log(`Páginas Financiamento, Quem sou eu e Dúvidas e ${artigos.length - 4} artigos gerados em ${SAIDA}/artigos/`);

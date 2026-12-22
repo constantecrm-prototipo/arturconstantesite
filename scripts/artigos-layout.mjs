@@ -3,7 +3,6 @@ import { CAMINHO_HTML, CAMINHO_CSS } from './caminho-visita.mjs';
 // Topo, rodapé e estilos gerais vêm de gerar-paginas.mjs, iguais aos do site.
 import { DUVIDAS } from './duvidas.mjs';
 import { paginaFinanciamento } from './financiamento.mjs';
-import { paginaInvestidor } from './investidor.mjs';
 import { TEMAS, ARTIGOS as OUTROS } from './artigos.mjs';
 import { GUIAS } from './guias.mjs';
 
@@ -491,7 +490,5 @@ ${TEMAS.flatMap(t => lista.filter(a => a.tema === t.id)).map(a => `    <a class=
   gravar('/duvidas/', duvidas());
   fs.rmSync(path.join(SAIDA, 'financiamento'), { recursive: true, force: true });
   gravar('/financiamento/', paginaFinanciamento({ casca, esc, zap, tabelas, DOWN, carteira }));
-  fs.rmSync(path.join(SAIDA, 'investidor'), { recursive: true, force: true });
-  gravar('/investidor/', paginaInvestidor({ casca, esc, zap, tabelas, DOWN, carteira }));
-  return ['/investidor/', '/financiamento/', '/quemsoueu/', '/duvidas/', '/artigos/', ...lista.map(url)];
+  return ['/financiamento/', '/quemsoueu/', '/duvidas/', '/artigos/', ...lista.map(url)];
 }
