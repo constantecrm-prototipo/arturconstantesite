@@ -93,7 +93,7 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
       ${faixa('iR')}<table id="iT"></table><label class="opt"><input type="checkbox" id="iS" data-k="sfh"><span>Primeira aquisição residencial financiada pelo SFH (reduz escritura e registro em 50%)</span></label>
       <p class="nota"><b>Estimativa, não orçamento.</b> O ITBI incide sobre o maior valor entre o preço da transação e o valor de referência da Prefeitura. Escritura e registro não incluem ISS, certidões, laudêmio nem honorários de advogado.</p>`)}
 
-    ${aba('renda', 'Qual imóvel cabe na sua renda', 'Os bancos aceitam que a 1ª parcela use até 30% da renda bruta da família, descontadas outras parcelas que você já paga.',
+    ${aba('renda', 'Qual imóvel combina com seu perfil de compra', 'Os bancos aceitam que a 1ª parcela use até 30% da renda bruta da família, descontadas outras parcelas que você já paga.',
       `<div class="im-ctrl">${din('rR', 'Renda familiar mensal', 15000)}${din('rD', 'Outras parcelas que paga', 0)}${din('rE', 'Entrada disponível', 150000)}${prz('rP')}${jur('rJ')}${sis('rS')}</div>
       ${faixa('rRm')}<table id="rT"></table>`)}
 

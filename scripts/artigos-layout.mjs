@@ -426,8 +426,8 @@ ${a.fontes ? `<section class="w ea-fontes"><h2>Fontes</h2><ol>${a.fontes.map(([n
       <h1 class="ab-olho">Quem sou eu</h1>
       <p>Sou <b>Artur Constante</b>, corretor de imóveis no Rio de Janeiro, com 14 anos de experiência e uma trajetória marcada por resultados.</p>
       <p>Atuo na comercialização de imóveis residenciais e de investimento, oferecendo atendimento consultivo para quem deseja realizar o sonho da casa própria ou construir patrimônio por meio de investimentos imobiliários.</p>
-      <p>Minha especialidade é identificar oportunidades com potencial de <b>rentabilidade, valorização e geração de renda</b> por meio da locação por temporada, em plataformas como Airbnb e Booking.com.</p>
-      <p>Trabalho de um jeito simples: antes de qualquer visita, você sabe quanto pode investir, quanto vai pagar por mês e quanto o imóvel pode render.</p>
+      <p>Minha especialidade é identificar boas oportunidades no Centro, na Zona Sul e em oportunidades selecionadas do Rio — para morar ou investir, inclusive com locação por temporada, em plataformas como Airbnb e Booking.com.</p>
+      <p>Trabalho de um jeito simples: antes de qualquer visita, você sabe quanto pode investir e quanto vai pagar por mês — e a gente analisa o potencial juntos, com os números do imóvel e da região.</p>
       <blockquote class="ab-frase">Foi por isso que desenvolvi a análise gratuita disponível neste site. Assim, nossa conversa começa pelo que realmente faz sentido para você, com clareza sobre os cenários financeiros, os custos envolvidos e o potencial de cada oportunidade, antes mesmo de agendarmos uma visita.</blockquote>
       <div class="ab-bts"><a class="ab-bt" href="/#analise">Fazer minha análise gratuita</a><a class="ab-bt b" href="${falar}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg>Falar com o Artur</a></div>
       <ul class="ab-num">
