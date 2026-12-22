@@ -1,7 +1,7 @@
 // Perguntas da página /duvidas/ (arturconstante.com/duvidas). Para mudar, edite o texto entre aspas.
 export const DUVIDAS = [
   { p: "Quanto preciso ganhar para financiar um imóvel?",
-    r: "Como referência, os bancos costumam limitar a parcela do financiamento a cerca de 30% da renda bruta familiar. Não é uma regra única: o percentual aceito varia conforme o banco, a linha de crédito e o seu perfil, e outras dívidas fixas também entram na conta. Dá para somar a renda de cônjuge ou familiar. A análise gratuita aqui do site calcula a renda mínima de cada imóvel e mostra o que cabe no seu bolso." },
+    r: "Como referência, os bancos costumam limitar a parcela do financiamento a cerca de 30% da renda bruta familiar. Não é uma regra única: o percentual aceito varia conforme o banco, a linha de crédito e o seu perfil, e outras dívidas fixas também entram na conta. Dá para somar a renda de cônjuge ou familiar. A análise gratuita aqui do site calcula a renda mínima de cada imóvel e mostra os imóveis dentro do seu perfil de compra." },
   { p: "Quanto preciso ter de entrada?",
     r: "Para imóvel pronto, muitos bancos financiam até cerca de 80% do valor, mas esse percentual varia conforme a instituição, a modalidade de crédito, o imóvel (tipo, avaliação e situação) e o seu perfil. Como referência, a entrada costuma ser de pelo menos 20%. Some a isso o ITBI e o cartório. Na planta é diferente: você paga um sinal e parcelas mensais durante a obra, e o saldo é quitado na entrega das chaves." },
   { p: "Posso usar o FGTS?",

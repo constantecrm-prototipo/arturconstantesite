@@ -263,10 +263,10 @@ body{background:#fbfaf8}
 `;
 
 const CTA = {
-  analise: ['Descubra quanto cabe no seu bolso', 'Informe renda e entrada e veja na hora o valor do imóvel que você pode comprar.', [['/#analise', 'Fazer minha análise', 'calculadora'], ['/#oportunidades', 'Ver imóveis']]],
-  imoveis: ['Veja os imóveis com os números na mão', 'Cada ficha traz fotos, preço, custos e simulação. Com a análise pronta, o site mostra o que cabe no seu bolso.', [['/#oportunidades', 'Ver imóveis', 'casa'], ['/#analise', 'Fazer minha análise']]],
+  analise: ['Analise seu perfil de compra', 'Informe renda e entrada e veja na hora o valor do imóvel que você pode comprar.', [['/#analise', 'Fazer minha análise', 'calculadora'], ['/#oportunidades', 'Ver imóveis']]],
+  imoveis: ['Veja os imóveis com os números na mão', 'Cada ficha traz fotos, preço, custos e simulação. Com a análise pronta, o site mostra os imóveis dentro do seu perfil de compra.', [['/#oportunidades', 'Ver imóveis', 'casa'], ['/#analise', 'Fazer minha análise']]],
   visita: ['Chegue à visita com os números prontos', 'Faça a análise gratuita e depois escolha o imóvel, o dia e o horário.', [['/#analise', 'Fazer minha análise', 'calculadora'], ['/#oportunidades', 'Escolher o imóvel']]],
-  planta: ['Quanto cabe no seu bolso?', 'Faça a análise gratuita ou veja os imóveis na planta.', [['/#analise', 'Fazer minha análise', 'calculadora'], ['/#ver-planta', 'Ver imóveis na planta']]],
+  planta: ['Qual é o seu perfil de compra?', 'Faça a análise gratuita ou veja os imóveis na planta.', [['/#analise', 'Fazer minha análise', 'calculadora'], ['/#ver-planta', 'Ver imóveis na planta']]],
   temporada: ['Quer investir para temporada?', 'Veja os imóveis com perfil para short stay ou faça a sua análise gratuita.', [['/#ver-temporada', 'Ver imóveis', 'casa'], ['/#analise', 'Fazer minha análise']]],
   centro: ['Quer investir no Centro do Rio?', 'Veja os imóveis selecionados na região ou faça a sua análise gratuita.', [['/#ver-centro', 'Ver imóveis no Centro', 'predio'], ['/#analise', 'Fazer minha análise']]]
 };
@@ -406,7 +406,7 @@ ${a.fontes ? `<section class="w ea-fontes"><h2>Fontes</h2><ol>${a.fontes.map(([n
       const topo = `<section class="ea-tema" id="${t.id}"><h2>${esc(t.nome)}</h2><p>${esc(t.texto)}</p>`;
       if (t.id !== 'comprador') return `${topo}<div class="ea-cards n${x.length % 2 ? 3 : 2}">${x.map(cartao).join('')}</div></section>`;
       return `${topo}<div class="ea-jor">${x.map((a, i) => `<a class="ea-j${i === 0 ? ' gr' : ''}${a.passo ? '' : ' fx'}" href="${url(a)}"><span class="ph">${img(i ? mini(a.foto) : a.foto, '', a.foco, i > 4 ? ' loading="lazy"' : '')}</span><span class="tx">${a.passo ? `<em>${a.passo}</em>` : ''}<b>${esc(a.titulo)}</b><span>${esc(a.sub)}</span><i>Ler artigo →</i></span></a>`).join('')}</div></section>`; }).join('\n')}
-    <section class="ea-prox"><div class="tx"><p class="olho">Próximo passo</p><h2>Descubra quanto cabe no seu bolso</h2><p>Informe renda e entrada e veja na hora o valor do imóvel que você pode comprar.</p><div class="ea-bts"><a class="ea-bt" href="/#analise">${ico('calculadora')}Fazer minha análise</a></div></div>${blocoZap('Olá, Artur! Estou lendo os artigos do seu site e gostaria de conversar.')}</section>
+    <section class="ea-prox"><div class="tx"><p class="olho">Próximo passo</p><h2>Analise seu perfil de compra</h2><p>Informe renda e entrada e veja na hora o valor do imóvel que você pode comprar.</p><div class="ea-bts"><a class="ea-bt" href="/#analise">${ico('calculadora')}Fazer minha análise</a></div></div>${blocoZap('Olá, Artur! Estou lendo os artigos do seu site e gostaria de conversar.')}</section>
     </div>${AUTOR}<div style="height:60px"></div></main>` });
 
   // ---------- Quem sou eu (arturconstante.com/quemsoueu) ----------

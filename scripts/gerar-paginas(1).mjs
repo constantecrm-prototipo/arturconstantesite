@@ -429,11 +429,11 @@ ${TOPO}
     <div>
       ${resumo ? `<section class="box"><p class="olho">O empreendimento</p><h2>Sobre o ${esc(o.nome)}</h2><p>${esc(resumo)}</p></section>` : ''}
       ${tags.length ? `<section class="box"><p class="olho">Destaques</p><h2>Diferenciais</h2><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></section>` : ''}
-      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Cabe no seu bolso?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p></div>
+      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p></div>
         <div id="imSim"></div><div id="imCustos"></div><div id="imPlanta"></div><div id="imShort"></div><div id="imAviso"></div>
       </section>` : ''}
       <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Quer saber tudo o que você pode comprar?</h2>
-        <p>Na análise completa você informa renda, entrada e FGTS uma vez só e vê quais imóveis cabem no seu bolso, com parcela, entrada e renda de cada um. Sem compromisso.</p>
+        <p>Na análise completa você informa renda, entrada e FGTS uma vez só e vê quais imóveis combinam com seu perfil de compra, com parcela, entrada e renda de cada um. Sem compromisso.</p>
         <a class="bt ouro" href="/#analise">Fazer minha análise gratuita →</a>
       </section>
     </div>

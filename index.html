@@ -1362,7 +1362,7 @@ body.modal-aberto .zap-float{display:none}
 .im-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 <style>
-/* selos "cabe no bolso" */
+/* selos "perfil de compra" */
 .cx-card .cb,.td-card .cb{position:absolute;right:12px;top:12px;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:6px 10px;border-radius:999px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .cb-renda{background:rgba(14,26,43,.86);color:#e6c887!important}.cb-ok{background:#1f8f55}.cb-planta{background:#1f8f55}.cb-esforco{background:#c98a12}.cb-acima{background:rgba(14,26,43,.78)}
 .cx-card .cbx{font-size:12.5px;margin:-4px 0 12px;padding:7px 10px;border-radius:6px;background:#f3f5f4;color:#38414d}
@@ -1971,7 +1971,7 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
     <div class="hx2-in">
       <div class="hx2-tx rv">
         <div class="hx2-badge"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>Simulador imobiliário</div>
-        <h1><span>Qual o valor do imóvel&nbsp;que</span><b>cabe no seu bolso?</b></h1>
+        <h1><span>Analise seu</span><b>perfil de compra</b></h1>
         <p>Descubra, em poucos minutos, o valor do imóvel que você pode comprar, a parcela estimada, a renda necessária e as melhores opções para o seu perfil.</p>
         <ul class="hx2-feats">
           <li><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Rápido e simples</li>
@@ -2105,9 +2105,9 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
     <div class="cx-results">
       <div class="fl-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="flnome" list="flnomes" placeholder="Nome, construtora ou código" autocomplete="off" aria-label="Buscar por nome, construtora ou código do imóvel"><datalist id="flnomes"></datalist></div>
       <div class="fl-cabe" id="flcabe">
-        <div class="sem"><span><b>Veja o que cabe no seu bolso.</b> Faça a análise gratuita e cada imóvel mostra se cabe, quanto falta e a sua parcela. Quanto maior a entrada, menor a renda exigida.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
+        <div class="sem"><span><b>Analise seu perfil de compra.</b> Faça a análise gratuita e cada imóvel mostra se combina com seu perfil, quanto falta e a sua parcela. Quanto maior a entrada, menor a renda exigida.</span><button type="button" class="fl-cabe-bt" data-analise>Fazer minha análise</button></div>
         <div class="com" hidden><span>Sua análise: imóveis de até <b id="flcabeV"></b><small id="flcabeS"></small></span>
-          <label class="fl-sw"><input type="checkbox" id="flcabeOn"><i></i>Só o que cabe no meu bolso</label><button type="button" class="fl-cabe-lk" id="flZerar" onclick="window.__zerarAnalise&&window.__zerarAnalise()">Zerar análise</button></div>
+          <label class="fl-sw"><input type="checkbox" id="flcabeOn"><i></i>Só dentro do meu perfil</label><button type="button" class="fl-cabe-lk" id="flZerar" onclick="window.__zerarAnalise&&window.__zerarAnalise()">Zerar análise</button></div>
       </div>
       <div class="fl-count" id="flcount"></div>
       <div class="cx-empty" id="flempty" hidden>Nenhum imóvel encontrado com esses filtros. <button type="button" id="flclear2">Limpar filtros</button></div>
@@ -2850,7 +2850,7 @@ setTimeout(function(){ window.acEnviarSimulacoes(); },2500);
     $('flempty').hidden=n>0;
     $('flempty').innerHTML=`Nenhum imóvel ${f.bairro?'em <b>'+f.bairro+'</b> ':''}com esses filtros por enquanto. <button type="button" id="flclear2">Limpar filtros</button> ou <a target="_blank" rel="noopener" href="https://wa.me/5521983315202" data-ficha="Não encontrei no site um imóvel com o que procuro. Pode me ajudar?">fale comigo</a> que eu busco para você.`;
     $('flclear2').onclick=clear;
-    if(!n&&$('flcabeOn').checked){ $('flempty').innerHTML='Nenhum imóvel publicado agora cabe no seu bolso com esses filtros. Trabalho com outras opções além das do site: <a href="https://wa.me/5521983315202" data-ficha="Fiz minha análise e não encontrei no site um imóvel que caiba no meu bolso. Pode buscar para mim?">me chama no WhatsApp</a> que eu busco para você, ou <button type="button" id="flcabeOff">ver todos os imóveis</button>.'; $('flcabeOff').onclick=()=>{ $('flcabeOn').checked=false; run(); }; }
+    if(!n&&$('flcabeOn').checked){ $('flempty').innerHTML='Nenhum imóvel publicado agora combina com seu perfil de compra com esses filtros. Trabalho com outras opções além das do site: <a href="https://wa.me/5521983315202" data-ficha="Fiz minha análise e não encontrei no site um imóvel dentro do meu perfil de compra. Pode buscar para mim?">me chama no WhatsApp</a> que eu busco para você, ou <button type="button" id="flcabeOff">ver todos os imóveis</button>.'; $('flcabeOff').onclick=()=>{ $('flcabeOn').checked=false; run(); }; }
     const act=[f.pmin,f.pmax,f.emin,f.emax,f.amin,f.amax].filter(x=>!isNaN(x)).length+[f.tipo,f.bairro,f.status,f.q,f.suites,f.banheiros,f.vagas].filter(Boolean).length+f.tags.length+(f.words.length?1:0);
     $('flbadge').textContent=act||'';
   }
@@ -3113,7 +3113,7 @@ function plantaFicha(alvo,im){
     '<li><small>Até a entrega ('+(A-10)+'%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
     '<li><small>Depois da obra ('+(100-A)+'%)</small><b>'+brl0(f.chaves)+'</b><span>financiamento ou FGTS · ≈ '+brl0(f.chavesCorr)+' com INCC</span></li></ol>'+
     '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Os '+(A-10)+'% até as chaves são negociáveis do seu jeito</b><span>Não precisa ser em mensais iguais: dá para combinar mensais menores com <b>intermediárias</b> (semestrais, anuais, no 13º, nas férias ou quando entrar um bônus), ou concentrar mais no início. O valor por mês aqui é só uma referência com parcelas iguais.</span></div></div>'+
-    (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel cabe no seu bolso.</p>')+
+    (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel combina com seu perfil de compra.</p>')+
     '<p class="nota">Valores estimados com mensais iguais e correção pelo INCC (≈ 5% ao ano) sobre o saldo. A distribuição final é combinada com a construtora.</p></div>';
   var gp=alvo.querySelector('.pl-guia'); if(gp) gp.onclick=function(){ if(window.__abrirArtigo) window.__abrirArtigo('planta'); };
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
@@ -3251,7 +3251,7 @@ function admFicha(alvo,im){
     '<li><small>Durante a obra (90%)</small><b>'+brl0(f.mensal)+'<i>/mês</i></b><span>total '+brl0(f.obra)+' · referência em '+f.meses+' mensais iguais</span></li>'+
     '<li><small>Na entrega das chaves</small><b>Quitado</b><span>sem saldo para financiar</span></li></ol>'+
     '<div class="pl-flex"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h7M4 17h13"/><circle cx="18" cy="7" r="2.2"/><circle cx="14" cy="12" r="2.2"/><circle cx="20" cy="17" r="2.2"/></svg><div><b>Renda de referência: '+brl0(rRef)+' por mês</b><span>É a renda para a mensal de '+brl0(f.mensal)+' ocupar até 30% do orçamento da família. Dá para reduzir a mensal concentrando valores em <b>intermediárias</b> (semestrais, anuais, no 13º) ou dando um sinal maior.</span></div></div>'+
-    (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel cabe no seu bolso.</p>')+
+    (cb&&sub?'<div class="im-planta-voce cbx-'+cb+'"><b>'+(card.querySelector('.ph .cb')||{}).textContent+'</b> · '+sub.innerHTML+'</div>':'<p class="sub">Faça a <a href="#" data-analise-ficha>análise gratuita</a> para ver se este imóvel combina com seu perfil de compra.</p>')+
     '<p class="nota">Valores estimados. Na obra por administração o preço é o custo real da construção: as parcelas costumam ser reajustadas pelo INCC e, se o custo subir, pode haver aportes extras aprovados pelos compradores. Confira a previsão orçamentária com a construtora.</p></div>';
   var lk=alvo.querySelector('[data-analise-ficha]'); if(lk) lk.onclick=function(e){ e.preventDefault(); fechar(); if(window.abrirAnalise) window.abrirAnalise(); };
 }
@@ -3333,7 +3333,7 @@ function simulador(alvo,im){
       var aberto=!!alvo._pedeAberto;
       pd.innerHTML='<div class="im-pede"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></div>'+
         '<div class="tx"><b>Sua renda é menor que <i>'+brl0(rendaMin)+'</i>? <em>Ainda dá.</em></b>'+
-        '<span>Mostro na hora a entrada que faz este imóvel caber no seu bolso.</span></div>'+
+        '<span>Mostro na hora a entrada ideal para o seu perfil de compra neste imóvel.</span></div>'+
         '<button type="button" class="bt" data-foco-renda aria-expanded="'+aberto+'" aria-controls="imPedeBox">'+(aberto?'Fechar':'Calcular com minha renda')+'</button>'+
         '<div class="im-pede-box" id="imPedeBox"'+(aberto?'':' hidden')+'><label for="imPedeIn">Renda familiar mensal <small>(sua ou somada com quem vai comprar junto)</small></label>'+
         '<div class="row"><input id="imPedeIn" type="text" inputmode="numeric" placeholder="R$ 0" autocomplete="off" value="'+(rAnt?'R$ '+rAnt.toLocaleString('pt-BR'):'')+'"><button type="button" class="calc" id="imPedeOk">Calcular</button></div>'+
@@ -3852,7 +3852,7 @@ function render(){
   var g0='<section class="an-g" data-g="0"><p class="an-gq">1. '+(m==='parcela'?'Quanto você pode pagar por mês?':'Qual é a sua renda mensal?'+'<small class="an-gdica">A sua, ou somada com quem vai comprar junto.</small>')+'</p>'+
     '<div class="an-modo an-modo2"><span>Calcular pela</span>'+
       '<button type="button" data-m="renda" class="'+(m==='renda'?'on':'')+'">Renda</button>'+
-      '<button type="button" data-m="parcela" class="'+(m==='parcela'?'on':'')+'">Parcela que cabe no bolso</button>'+
+      '<button type="button" data-m="parcela" class="'+(m==='parcela'?'on':'')+'">Parcela que você quer pagar</button>'+
     '</div><div class="an-campos">'+
       '<div class="full big"><label for="anV">'+(m==='parcela'?'Parcela mensal que você pode pagar':'Renda bruta mensal <span>(antes dos descontos)</span>')+' '+tip(m==='parcela'?'parcela':'renda')+'</label><div class="an-tipbox" data-for="'+(m==='parcela'?'parcela':'renda')+'"></div>'+
         '<input id="anV" type="text" inputmode="numeric" placeholder="R$ 0" value="'+money(st.valor)+'">'+'</div>'+
@@ -3877,7 +3877,7 @@ function render(){
     '<div class="an-campos" style="margin-top:16px"><div class="full"><label>Região de preferência</label><div class="an-chips an-regs">'+Object.keys(REGS).map(function(k){ return '<button type="button" data-reg="'+k+'"'+((st.reg||'todas')===k?' class="on"':'')+'>'+REGS[k]+'</button>'; }).join('')+'</div></div>'+
     '<div class="full"><label for="anNome">Qual o seu primeiro nome?</label><input id="anNome" type="text" autocomplete="given-name" placeholder="Ex.: Pedro" value="'+(st.nome||'').replace(/"/g,'&quot;')+'"><div class="hint">Seu relatório e as simulações dos imóveis saem com o seu nome.</div></div></div></section>';
   var gs=[g0,g1,g2,g3];
-  box.innerHTML='<div class="an-top"><small>Fazer minha análise gratuita</small><h2>Qual o valor do imóvel que cabe no seu bolso?</h2><p>'+(E<FIM?'Responda 4 perguntas rápidas e veja o resultado na hora.':'Altere qualquer valor abaixo e o resultado se atualiza na hora.')+'</p>'+
+  box.innerHTML='<div class="an-top"><small>Fazer minha análise gratuita</small><h2>Analise seu perfil de compra</h2><p>'+(E<FIM?'Responda 4 perguntas rápidas e veja o resultado na hora.':'Altere qualquer valor abaixo e o resultado se atualiza na hora.')+'</p>'+
     '<button class="an-x" type="button" aria-label="Fechar">&times;</button></div><div class="an-body">'+passos+
     '<div class="an-zero-row"><button type="button" class="an-zero" id="anZero" hidden><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Zerar simulação</button></div>'+
     (E<FIM?gs[E]+'<div class="an-nav">'+(E?'<button type="button" class="an-voltar">← Voltar</button>':'<span></span>')+'<button type="button" class="an-cont" id="anCont">'+(E===FIM-1?'Ver meu resultado':'Continuar')+' →</button></div>'
@@ -3985,10 +3985,10 @@ function baixarAnalise(c,lista,escolhidos,btn){
   if(!window.acLeadValido(L)){ leadForm(c,lista,escolhidos); return; }
   var lead={nome:L.nome,tel:L.tel,email:L.email||''}, box2=box.querySelector('#anLead');
   if(window.acRegistrarSimulacao&&!btn.__acRegistrado){ btn.__acRegistrado=true;
-    window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'O que cabe no bolso',
+    window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'Perfil de compra',
       codigo:(escolhidos||[]).map(function(i){return i.codigo;}).join(', '),
       valor:c&&c.preco||'',entrada:c&&Math.min(c.entLiq||0,c.preco||0)||'',parcela:c&&c.primeira||'',
-      resumo:['cabe imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',
+      resumo:['perfil para imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',
         st.obj?OBJS[st.obj][0]:'',st.reg&&st.reg!=='todas'?REGS[st.reg]:'',
         (escolhidos||[]).length?'marcou: '+escolhidos.map(function(i){return i.nome+' ('+i.codigo+')';}).join('; '):''].filter(Boolean).join(' · ')}); }
   var J=window.jspdf&&window.jspdf.jsPDF, pn=window.__arq(window.__setNome(lead.nome||window.__nomeCli()));
@@ -4027,7 +4027,7 @@ function leadForm(c,lista,escolhidos){
     try{ url=relatorioPDF(J,c,lista,escolhidos,lead,nomeArq); }catch(e){ err.textContent='Não foi possível gerar o PDF neste navegador. Tente pelo Chrome ou Safari atualizados.'; return; }
     if(window.acTrack) window.acTrack('lead',{origem:'relatorio_pdf',valor:c&&c.preco||0});
     if(window.acMetrica) window.acMetrica('pdf_pedido');
-    if(window.acRegistrarSimulacao) window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'O que cabe no bolso',codigo:(escolhidos||[]).map(function(i){return i.codigo;}).join(', '),valor:c&&c.preco||'',entrada:c&&Math.min(c.entLiq||0,c.preco||0)||'',parcela:c&&c.primeira||'',resumo:['cabe imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',st.obj?OBJS[st.obj][0]:'',st.reg&&st.reg!=='todas'?REGS[st.reg]:'',(escolhidos||[]).length?'marcou: '+escolhidos.map(function(i){return i.nome+' ('+i.codigo+')';}).join('; '):''].filter(Boolean).join(' · ')});
+    if(window.acRegistrarSimulacao) window.acRegistrarSimulacao({nome:lead.nome,whatsapp:lead.tel,tipo:'Perfil de compra',codigo:(escolhidos||[]).map(function(i){return i.codigo;}).join(', '),valor:c&&c.preco||'',entrada:c&&Math.min(c.entLiq||0,c.preco||0)||'',parcela:c&&c.primeira||'',resumo:['perfil para imóvel de até '+(c?brl0(c.preco):''),c&&c.primeira?'1ª parcela '+brl0(c.primeira):'',st.prazo?st.prazo+' meses':'',st.obj?OBJS[st.obj][0]:'',st.reg&&st.reg!=='todas'?REGS[st.reg]:'',(escolhidos||[]).length?'marcou: '+escolhidos.map(function(i){return i.nome+' ('+i.codigo+')';}).join('; '):''].filter(Boolean).join(' · ')});
     (function(){
       box2.innerHTML='<div class="an-lead ok"><b class="t">✓ Relatório gerado</b><p>O download começou. Se não aparecer, <a '+(url?'href="'+url+'" download="'+nomeArq+'" target="_blank"':'href="#"')+' id="ldAbrir">toque aqui para abrir o PDF</a>. Se quiser conversar, <a href="#" id="ldZap">toque aqui para enviar sua análise ao Artur pelo WhatsApp</a> — só se você quiser.</p></div>';
       var z=box2.querySelector('#ldZap'); if(z) z.onclick=function(e){ e.preventDefault(); window.open(zapUrl,'_blank','noopener'); };
@@ -4063,7 +4063,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   var uso=temRenda?Math.round(c.primeira/c.rendaInf*100):0, rendaOk=temRenda&&c.rendaInf>=c.rendaMin-1, anos=Math.round(st.prazo/12), nome1=String(lead.nome||'').trim().split(' ')[0];
 
   topo();
-  F('bold',8); cor(GOLD); doc.text('ANÁLISE GRATUITA · QUAL O VALOR DO IMÓVEL QUE CABE NO SEU BOLSO',M,y); y+=8;
+  F('bold',8); cor(GOLD); doc.text('ANÁLISE GRATUITA · SEU PERFIL DE COMPRA',M,y); y+=8;
   doc.setFont('times','bold'); doc.setFontSize(22); cor(NAVY); doc.text(pdfTxt(nome1?'Relatório de '+nome1:'Sua análise de compra'),M,y); y+=6;
   var contato=[lead.nome,lead.tel,lead.email].filter(Boolean).join('  ·  ');
   if(contato){ F('normal',9); cor(MUT); doc.text(pdfTxt(contato),M,y); y+=7; } else y+=3;
@@ -4108,7 +4108,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   titulo('Quer ir mais longe?','Veja o que muda com mais entrada, outra renda ou comprando na planta.');
   if(eiP){
     esp(40); F('bold',11); cor(NAVY); doc.text(pdfTxt('Por que o valor parou em '+brl0(c.preco)+'?'),M,y); y+=5;
-    par('Nesta simulação, o banco financia até 80% do imóvel (o percentual real varia conforme banco, modalidade, imóvel e perfil). O restante precisa sair do seu bolso, como entrada. Hoje é a entrada que segura o valor, não a sua renda.',9,INK);
+    par('Nesta simulação, o banco financia até 80% do imóvel (o percentual real varia conforme banco, modalidade, imóvel e perfil). O restante precisa ser pago por você, como entrada. Hoje é a entrada que segura o valor, não a sua renda.',9,INK);
     var bar2=function(rot,val,p,col){ esp(8); F('normal',8.5); cor(INK); doc.text(pdfTxt(rot),M,y); fill([232,237,243]); doc.roundedRect(M+62,y-3,CW-100,4,2,2,'F'); fill(col); doc.roundedRect(M+62,y-3,(CW-100)*p,4,2,2,'F'); F('bold',9.5); cor(NAVY); doc.text(pdfTxt(val),M+CW,y,{align:'right'}); y+=7; };
     bar2('Parcela que a sua renda aguenta',brl0(c.lim)+'/mês',1,GREEN); bar2('Parcela do imóvel de hoje',brl0(c.primeira)+'/mês',Math.min(eiP.uso,1),BLUE);
     caixa('Sobram '+brl0(Math.max(c.lim-c.primeira,0))+' por mês na sua renda. Com mais entrada, você consegue um imóvel maior sem apertar o orçamento.','ok');
@@ -4141,7 +4141,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
   titulo('O cálculo, item por item');
   var cs=window.__custosAquisicao?window.__custosAquisicao(c.preco,false):null, csS=cs?window.__custosAquisicao(c.preco,true):null, pc=function(v){ return Math.round(v/c.preco*100)+'%'; };
   grupo(1,'O imóvel');
-  item('Preço do imóvel','O valor máximo que cabe hoje para você.',brl0(c.preco),true);
+  item('Preço do imóvel','O valor máximo dentro do seu perfil hoje.',brl0(c.preco),true);
   item('Entrada','A sua parte, paga na compra ('+pc(entU)+').',brl0(entU)); if(fgU) item('FGTS','Usado junto com a entrada ('+pc(fgU)+').',brl0(fgU));
   item('Financiado pelo banco','O que o banco paga e você devolve em parcelas ('+pc(c.fin)+').',brl0(c.fin));
   grupo(2,'As parcelas');
@@ -4164,7 +4164,7 @@ function relatorioPDF(jsPDF,c,lista,escolhidos,lead,nomeArq){
 
   /* imóveis */
   var ims=escolhidos.length?escolhidos:lista.slice(0,6);
-  if(ims.length){ titulo(escolhidos.length?'Imóveis do seu interesse':'Imóveis que cabem no seu bolso');
+  if(ims.length){ titulo(escolhidos.length?'Imóveis do seu interesse':'Imóveis dentro do seu perfil');
     ims.forEach(function(im){ esp(8); F('bold',9.5); cor(NAVY); doc.text(pdfTxt(im.codigo+'  '+im.nome),M,y);
       F('normal',8.5); cor(MUT); doc.text(pdfTxt([im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')),M+95,y);
       F('bold',9.5); cor(INK); doc.text((im.precoMax>im.preco?'a partir de ':'')+brl0(im.preco),M+CW,y,{align:'right'}); draw(LINE); doc.setLineWidth(.2); doc.line(M,y+2.2,M+CW,y+2.2); y+=7.5; }); y+=2; }
@@ -4284,14 +4284,14 @@ window.__marcarCards=function(){
     var preco=num(card.querySelector('.pr b').textContent), em=num(((card.querySelector('.pr small')||{}).textContent||'').split('R$').pop()), sit=(card.dataset.status||'');
     var cls, rot, sub, temEnt=!!(card.dataset.admin||(card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)));
     if(temEnt){ var cf=plantaCfg(c,card), ap=avaliar(preco,0,c,cf), et=window.__entregaTxt(card.dataset.entrega)||'a entrega';
-      if(ap.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mObra)+'/mês</b> até '+et:(cf.admin?'Seu dinheiro já quita o imóvel <b>até as chaves</b> ('+et+')':'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'); }
-      else if(ap.falta<=preco*0.10){ cls='esforco'; rot='Cabe com esforço'; sub='Faltam <b>≈ '+brl0(ap.falta)+'</b> até a entrega ('+et+')'; }
+      if(ap.falta<=0.5){ cls='planta'; rot='Dentro do seu perfil'; sub=ap.mensalNec>=1?'Sinal '+brl0(ap.sinal)+' + <b>≈ '+brl0(ap.mObra)+'/mês</b> até '+et:(cf.admin?'Seu dinheiro já quita o imóvel <b>até as chaves</b> ('+et+')':'Seu dinheiro já cobre o que se paga <b>até as chaves</b> ('+et+')'); }
+      else if(ap.falta<=preco*0.10){ cls='esforco'; rot='Quase no seu perfil'; sub='Faltam <b>≈ '+brl0(ap.falta)+'</b> até a entrega ('+et+')'; }
       else { cls='acima'; rot='Acima do seu limite'; sub='Faltam ≈ '+brl0(ap.falta)+' até a entrega'; } }
     else { var a=avaliar(preco,em,c);
-    if(a.falta<=0.5){ cls='ok'; rot='Cabe no seu bolso'; sub='Sua 1ª parcela: <b>≈ '+brl0(a.parc)+'</b>'; }
+    if(a.falta<=0.5){ cls='ok'; rot='Dentro do seu perfil'; sub='Sua 1ª parcela: <b>≈ '+brl0(a.parc)+'</b>'; }
     else { var na=/lan[çc]amento|obra/i.test(sit)?avaliar(preco,em,c,pl):null;
-      if(na&&na.falta<=0.5){ cls='planta'; rot='Cabe no seu bolso'; sub='Com '+brl0(pl.mensal)+'/mês durante a obra'; }
-      else if(a.falta<=preco*0.10){ cls='esforco'; rot='Cabe com esforço'; sub='Faltam <b>≈ '+brl0(a.falta)+'</b> à vista'; }
+      if(na&&na.falta<=0.5){ cls='planta'; rot='Dentro do seu perfil'; sub='Com '+brl0(pl.mensal)+'/mês durante a obra'; }
+      else if(a.falta<=preco*0.10){ cls='esforco'; rot='Quase no seu perfil'; sub='Faltam <b>≈ '+brl0(a.falta)+'</b> à vista'; }
       else { cls='acima'; rot='Acima do seu limite'; sub='Faltam ≈ '+brl0(a.falta)+' à vista'; } } }
     card.dataset.cabe=cls;
     if(!b){ b=document.createElement('span'); ph.appendChild(b); } b.className='cb cb-'+cls; b.textContent=rot;
@@ -4343,12 +4343,12 @@ function entradaBox(c){
     .concat([{t:'Daqui a '+e.meses+' meses',ent:st.ent+e.meses*c.lim,v:e.P,fim:true}]);
   return '<div class="an-entrada an-ent2"><div class="ent-cx">'+
     '<div class="e2-h"><span class="e2-n">?</span><div><b>Por que o valor parou em <span style="white-space:nowrap">'+brl0(c.preco)+'?</span></b>'+
-      '<p>Nesta simulação, o banco financia até <b>80%</b> do imóvel. O percentual real varia conforme banco, modalidade, imóvel e perfil. O restante (<b>20%</b> aqui) precisa sair do seu bolso, como entrada. Hoje é a <b>entrada</b> que segura o valor, não a sua renda.</p></div></div>'+
+      '<p>Nesta simulação, o banco financia até <b>80%</b> do imóvel. O percentual real varia conforme banco, modalidade, imóvel e perfil. O restante (<b>20%</b> aqui) precisa ser pago por você, como entrada. Hoje é a <b>entrada</b> que segura o valor, não a sua renda.</p></div></div>'+
     '<div class="e2-cmp">'+
       '<div class="r"><span class="lb">Parcela que a sua renda aguenta</span><div class="bar"><i style="width:100%"></i></div><b>'+brl0(c.lim)+'<em>/mês</em></b></div>'+
       '<div class="r"><span class="lb">Parcela do imóvel de hoje</span><div class="bar"><i class="u" style="width:'+uso+'%"></i></div><b>'+brl0(c.primeira)+'<em>/mês</em></b></div>'+
       '<p class="e2-sob">Sobram <b>'+brl0(sobra)+' por mês</b> na sua renda. Ou seja: com mais entrada, você consegue um imóvel maior <b>sem apertar o orçamento</b>.</p></div>'+
-    '<div class="e2-plano"><b>Um plano simples:</b> guardar <b>'+brl0(c.lim)+' por mês</b> (o valor da parcela que já cabe no seu bolso).</div>'+
+    '<div class="e2-plano"><b>Um plano simples:</b> guardar <b>'+brl0(c.lim)+' por mês</b> (o valor da parcela dentro do seu perfil).</div>'+
     '<ol class="e2-tl">'+passos.map(function(p){ return '<li'+(p.fim?' class="fim"':'')+'><span class="q">'+p.t+'</span><span class="ent">entrada de '+brl0(p.ent)+'</span><span class="im">imóvel de até <b>'+brl0(p.v)+'</b></span>'+(p.fim?'<span class="tg">o máximo da sua renda</span>':'')+'</li>'; }).join('')+'</ol>'+
     '<p class="pl2">Prefere não esperar? Na <b>planta</b> você paga 10% de sinal e mais 20% em mensais durante a obra, e financia 70% nas chaves (veja mais abaixo).</p></div></div>';
 }
@@ -4396,7 +4396,7 @@ function detalhesBox(c,avisos){
   var G=function(ic,tit,itens){ return '<section class="dt-g"><h4><span>'+ic+'</span>'+tit+'</h4><ul>'+itens+'</ul></section>'; };
   var h='<div class="dt">';
   h+=G('1','O imóvel',
-    L('Preço do imóvel',brl0(c.preco),'O valor máximo que cabe hoje para você.','t')+
+    L('Preço do imóvel',brl0(c.preco),'O valor máximo dentro do seu perfil hoje.','t')+
     L('Entrada',brl0(entU),'A sua parte, paga na compra ('+pc(entU)+').')+
     (fgU?L('FGTS',brl0(fgU),'Usado junto com a entrada ('+pc(fgU)+').'):'')+
     L('Financiado pelo banco',brl0(c.fin),'O que o banco paga e você devolve em parcelas ('+pc(c.fin)+').'));
@@ -4432,7 +4432,7 @@ function maoBox(c){
     '<li><span>ITBI, escritura e registro <i>(à vista; o FGTS não cobre)</i></span><b>'+brl0(doc)+'</b></li></ul>'+
     (sobra>=-0.5?'<p class="ok">✓ Seu dinheiro cobre a entrada e a documentação'+(ab?' — a documentação já foi descontada.':'.')+'</p>':
      '<p class="no">Você informou <b>'+brl0(st.ent)+'</b> de recurso próprio: faltam <b>'+brl0(-sobra)+'</b> para a documentação.</p>'+
-     '<div class="real"><small>Sua realidade completa</small><b>Imóveis de até '+brl0(p2)+'</b><span>É o valor que cabe usando o mesmo dinheiro para a entrada <b>e</b> para a documentação. Os selos “Cabe no seu bolso” dos imóveis usam esta conta.</span></div>')+
+     '<div class="real"><small>Sua realidade completa</small><b>Imóveis de até '+brl0(p2)+'</b><span>É o valor dentro do seu perfil usando o mesmo dinheiro para a entrada <b>e</b> para a documentação. Os selos “Dentro do seu perfil” dos imóveis usam esta conta.</span></div>')+
     (cs&&csS?'<p class="n">ITBI '+brl0(cs.itbi)+' · Escritura '+brl0(cs.esc)+' · Registro '+brl0(cs.reg)+'. Na primeira aquisição financiada pelo SFH, escritura e registro têm 50% de desconto (total de cerca de '+brl0(csS.doc)+').</p>':'')+'</div>';
 }
 function plantaBox(c){
@@ -4497,13 +4497,13 @@ function saida(){
   var tecnico=detalhesBox(c,avisos);
   var html=bannerCenario(c)+creditoBox(c)+excedeBox+resumoBox(c);
   html+='<div class="rz-sec"><b>Quer ir mais longe?</b><span>Veja o que muda com mais entrada, outra renda ou comprando na planta.</span></div>'+entradaBox(c)+cenarios(c)+plantaBox(c);
-  html+='<div class="an-im-h"><b>Imóveis que cabem no seu bolso</b></div>';
+  html+='<div class="an-im-h"><b>Imóveis dentro do seu perfil</b></div>';
   st.sel=st.sel||{}; var codsOk=lista.map(function(i){return i.codigo;});
   Object.keys(st.sel).forEach(function(k){ if(codsOk.indexOf(k)<0) delete st.sel[k]; });
   var escolhidos=lista.filter(function(i){ return st.sel[i.codigo]; }), vis=st.mais?lista:lista.slice(0,4);
   if(lista.length) html+='<p class="an-sel-h">Marque os imóveis que te interessam para enviar ao Artur.</p>';
   html+=lista.length?'<div class="an-lista">'+vis.map(function(im){ var on=!!st.sel[im.codigo]; return '<div class="it'+(on?' sel':'')+'" data-cod="'+im.codigo+'" role="checkbox" aria-checked="'+on+'" tabindex="0"><span class="ck">'+(on?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'+(im.foto?'<img src="'+im.foto+'" alt="">':'')+
-      '<span class="tx"><b>'+im.nome+(im.match?'<span class="an-combina">Combina com '+OBJS[st.obj][0].toLowerCase()+'</span>':'')+'</b><small>'+[im.codigo,im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')+'</small><em>'+(im.precoMax>im.preco?'a partir de ':'')+brl0(im.preco)+' <i>· '+(im.cabe==='ok'?'cabe com a documentação':im.cabe==='planta'?'cabe no seu bolso':im.cabe==='esforco'?'cabe com esforço':'sobra margem de '+brl0(c.preco-im.preco))+'</i></em></span>'+
+      '<span class="tx"><b>'+im.nome+(im.match?'<span class="an-combina">Combina com '+OBJS[st.obj][0].toLowerCase()+'</span>':'')+'</b><small>'+[im.codigo,im.bairro,window.areaTxt(im.area,im.areaMax)].filter(Boolean).join(' · ')+'</small><em>'+(im.precoMax>im.preco?'a partir de ':'')+brl0(im.preco)+' <i>· '+(im.cabe==='ok'?'inclui a documentação':im.cabe==='planta'?'dentro do seu perfil':im.cabe==='esforco'?'quase no seu perfil':'sobra margem de '+brl0(c.preco-im.preco))+'</i></em></span>'+
       '<button type="button" data-nome="'+im.nome.replace(/"/g,'&quot;')+'">Ver ficha</button></div>'; }).join('')+'</div>'+
       (lista.length>4?'<button type="button" class="qz-mais an-mais">'+(st.mais?'Mostrar menos':'Ver mais '+(lista.length-4)+' '+(lista.length-4===1?'opção':'opções'))+'</button>':'')
     :'<div class="an-vazio">Nenhum imóvel publicado no site cabe nesse orçamento agora — mas trabalho com outras opções. Me chama no WhatsApp que eu busco para você.</div>';
@@ -4664,7 +4664,7 @@ document.addEventListener('click',function(e){ var a=e.target.closest('a[data-fi
     var h='<div class="zf-h"><b>Como posso te ajudar?</b><span>Escolha uma opção para eu já te atender com tudo em mãos.</span><button type="button" class="zf-x" aria-label="Fechar">&times;</button></div>';
     if(r) h+=op('ok','Enviar minha análise','Você pode comprar até R$ '+Math.round(r.preco).toLocaleString('pt-BR')+'. Vai tudo pronto na mensagem.',{href:f('Fiz minha análise no site e quero conversar.')},true)+
             op('calc','Refazer minha análise','Mudar renda, entrada ou objetivo',{act:'analise'});
-    else h+=op('calc','Descobrir o valor do imóvel que cabe no meu bolso','Análise gratuita em 1 minuto. É o jeito mais rápido de ser atendido.',{act:'analise'},true);
+    else h+=op('calc','Analisar meu perfil de compra','Análise gratuita em 1 minuto. É o jeito mais rápido de ser atendido.',{act:'analise'},true);
     h+=op('lupa','Ver imóveis disponíveis','Filtre por valor, bairro e objetivo',{act:'imoveis'})+
        op('casa','Quero vender meu imóvel','Centro ou Zona Sul',{href:VENDA})+
        op('chat','Outro assunto','Falar direto com o Artur',{href:f?f('Vim pelo site e tenho outra dúvida.'):WA});
