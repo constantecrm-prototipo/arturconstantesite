@@ -158,7 +158,7 @@ mercado: {
         ['Valorização', 'Compra na planta ou durante a transformação, para revenda futura.']] },
      { sec: 'O que observar antes de comprar', p: [
         'Como em qualquer região, a escolha certa faz diferença: a rua e o entorno imediato, a distância das estações de metrô e VLT, o valor do condomínio, a qualidade do projeto e a reputação da construtora. Para quem pensa em temporada, também vale considerar a gestão profissional da unidade.',
-        'Na seção <a href="/#oportunidades">Oportunidades</a>, cada imóvel traz simulação de financiamento, custos de aquisição e perspectiva de retorno. Se preferir, eu faço essa análise com você.'] }]
+        'Na seção <a href="/#oportunidades">Oportunidades</a>, cada imóvel traz simulação de financiamento e custos de aquisição. Se preferir, eu faço essa análise com você.'] }]
   ]
 },
 
@@ -180,7 +180,7 @@ empreendimentos: {
         'Plantas compactas e funcionais, alinhadas à demanda por locação tradicional, temporada e coliving.',
         'Condições de pagamento facilitadas direto com as construtoras em muitos lançamentos.',
         'Ticket de entrada ainda abaixo de bairros como Zona Sul e Barra da Tijuca.'] },
-     { sec: 'Onde ver os empreendimentos', p: ['Na seção <a href="/#oportunidades">Oportunidades</a> você encontra os empreendimentos que selecionei na região, com simulação de financiamento, custos de aquisição e perspectiva de retorno em short stay para cada um.'] }]
+     { sec: 'Onde ver os empreendimentos', p: ['Na seção <a href="/#oportunidades">Oportunidades</a> você encontra os empreendimentos que selecionei na região, com simulação de financiamento e custos de aquisição para cada um.'] }]
   ]
 },
 

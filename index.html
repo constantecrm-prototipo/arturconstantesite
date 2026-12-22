@@ -341,6 +341,10 @@ body{padding-top:var(--navh,96px)}
 /* short stay: bloco escuro, destacado do resto da ficha */
 .im-box.im-ss{background:radial-gradient(120% 80% at 100% 0,#14606b 0,rgba(20,96,107,0) 60%),linear-gradient(160deg,#06323b 0%,#0a3f49 45%,#0b2533 100%);border:1px solid #1d6a73;color:#d7e6e8;box-shadow:0 18px 40px rgba(6,40,48,.28)}
 .im-ss h3{color:#fff!important}
+.im-ss .ss-txt{font-size:15.5px;line-height:1.6;color:#e4eef0!important;margin:0}
+.im-ss .ss-zap{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;padding:11px 18px;border-radius:99px;background:#1f8f55;color:#fff!important;font:600 14.5px var(--sans,Inter,sans-serif);text-decoration:none}
+.im-ss .ss-zap:hover{background:#1a7a49}
+.im-ss .ss-nota{color:#93b0b4;margin-top:12px}
 .im-ss .sub{color:#b7cfd2!important}.im-ss-head .sub b{color:#f0d49a!important}
 .im-ss .im-ss-selo{color:#0b2533;background:#e8c887;border-color:#e8c887}
 .im-ss .im-ss-cap{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
@@ -3138,7 +3142,7 @@ function plantaFicha(alvo,im){
 var DOBRA_CONVITE={
   imPlanta:function(b){ return b.classList.contains('im-adm')?'Veja como fica o sinal e as mensais até quitar nas chaves':'Veja quanto você paga de sinal, durante a obra e nas chaves'; },
   imSim:function(){ return 'Simule as parcelas com a sua entrada, prazo e renda e veja os custos de ITBI, escritura e registro'; },
-  imShort:function(){ return 'Veja quanto este imóvel pode render por mês em locação por temporada'; },
+  imShort:function(){ return 'Veja como a ocupação da unidade pode cobrir o investimento na locação por temporada'; },
   imCustos:function(){ return 'Veja ITBI, escritura e registro para comprar este imóvel'; }
 };
 function dobrar(cont){
@@ -3375,103 +3379,18 @@ function simulador(alvo,im){
   calc();
 }
 
-/* ---------- perspectiva de retorno em Short Stay (base MV Host) ---------- */
-/* Desempenho real da unidade 801B do Send, administrada pela MV Host, capacidade 6 hóspedes.
-   [mês, receita, condomínio, internet, luz, limpeza] — fonte: relatório MV Host */
-var MV=[['Dez/25',7449,992,89,113,1120],['Jan/26',10480,1200,89,180,800],['Fev/26',19074,1164,89,280,1280],['Mar/26',7283,1117,89,284,480],['Abr/26',7947,1117,89,0,800],['Mai/26',5416.8,1117,89,0,640],['Jun/26',7017.91,0,89,0,640],['Jul/26',7379.88,0,89,0,640],['Ago/26',3937,0,89,0,160],['Set/26',5526,0,89,0,320],['Out/26',0,0,89,0,0],['Nov/26',0,0,89,0,0],['Dez/26',2134.35,0,89,0,0]];
-var MV_HOSP=6;
-var MVS=(function(){
-  var rec=MV.map(function(m){return m[1];}), soma=function(a){return a.reduce(function(x,y){return x+y;},0);};
-  var com=rec.filter(function(v){return v>0;}), top=rec.slice().sort(function(a,b){return b-a;}).slice(0,6), tot=soma(rec);
-  return {rph:{conservador:tot/rec.length/MV_HOSP, realista:soma(com)/com.length/MV_HOSP, otimista:soma(top)/top.length/MV_HOSP},
-    nCom:com.length, limp:soma(MV.map(function(m){return m[5];}))/tot*100, oper:Math.round(89+soma(MV.map(function(m){return m[4];}))/rec.length)};
-})();
-function capacidade(area){
-  if(!area) return {min:4,max:6,txt:'capacidade padrão'};
-  if(area<30) return {min:2,max:4,txt:'abaixo de 30 m²'};
-  if(area<41) return {min:4,max:6,txt:'de 30 a 40 m²'};
-  if(area<56) return {min:6,max:8,txt:'de 41 a 55 m²'};
-  return {min:8,max:10,txt:'acima de 56 m²',mais:true};
-}
+/* ---------- locação por temporada (short stay): texto qualitativo, sem números ----------
+   Decisão do Artur (22/12/2026): estimativa pública de renda decide contra ele antes da
+   conversa. Aqui fica só o argumento da ocupação + convite ao WhatsApp; os números reais
+   ele mostra na conversa. */
 function shortStay(alvo,im){
-  var preco=im.preco, cap=capacidade(im.area), hosp=cap.min, cen='realista', adm=0, limp=+MVS.limp.toFixed(1), oper=MVS.oper;
-  var condIni=num(im.condominio)+num(im.iptu);
-  var LBL={conservador:'Conservador',realista:'Realista',otimista:'Otimista'};
-  var DESC={conservador:'média de 13 meses, incluindo meses sem reserva',realista:'média dos '+MVS.nCom+' meses com receita',otimista:'média dos 6 melhores meses'};
-  var hospOpts=[2,3,4,5,6,7,8]; hosp=Math.min(8,Math.max(2,hosp));
-  alvo.innerHTML='<div class="im-box im-ss"><div class="im-ss-head"><div><h3>Perspectiva de retorno em Short Stay</h3>'+
-    '<p class="sub">Estimativa com base no desempenho real de uma unidade administrada pela <b>MV Host</b>. A capacidade de hóspedes, definida pela metragem, impacta diretamente o valor das diárias.</p></div>'+
-    '<span class="im-ss-selo">Base MV Host</span></div>'+
-    '<div class="im-ss-cap"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.6-.2 4.6 1.3 5 4.3"/></svg></div>'+
-      '<div><small>Capacidade estimada</small><b>'+(cap.mais?cap.min+' ou mais':cap.min+' a '+cap.max)+' hóspedes</b><span>'+(im.area?window.areaTxt(im.area,im.areaMax)+' · faixa '+cap.txt:'')+'</span></div>'+
-      '<div class="im-ss-chips" role="group" aria-label="Hóspedes">'+hospOpts.map(function(h){return '<button type="button" data-h="'+h+'">'+h+'</button>';}).join('')+'</div></div>'+
-    '<div class="im-ss-cen" role="group" aria-label="Cenário">'+['conservador','realista','otimista'].map(function(c){
-      return '<button type="button" data-c="'+c+'"><span class="n">'+LBL[c]+'</span><span class="v"></span><span class="p">'+DESC[c]+'</span></button>';}).join('')+'</div>'+
-    '<div class="im-ss-kpis" id="ssKpis"></div>'+
-    '<div class="ss-custos"><div class="ss-custos-tt"><b>Seus custos</b><span>Preencha para ver o líquido real</span></div><div class="ss-campos">'+
-      '<label class="ss-campo" for="ssAdm"><span class="l">Taxa de administração</span><span class="ss-cx"><input id="ssAdm" type="text" inputmode="decimal" placeholder="Ex.: 20" autocomplete="off"><i>%</i></span><small>sobre a receita bruta</small></label>'+
-      '<label class="ss-campo" for="ssCond"><span class="l">Condomínio + IPTU</span><span class="ss-cx pre"><i>R$</i><input id="ssCond" type="text" inputmode="numeric" placeholder="0" autocomplete="off" value="'+(condIni?condIni.toLocaleString('pt-BR'):'')+'"></span><small>por mês</small></label>'+
-    '</div></div>'+
-    '<details class="im-ss-ajuste"><summary>Ajustar limpeza e internet + luz</summary><div class="im-ctrl">'+
-      '<div><label for="ssLimp">Limpeza (% da receita)</label><input id="ssLimp" type="number" min="0" max="40" step="0.1" value="'+limp+'"></div>'+
-      '<div><label for="ssOper">Internet + luz (R$/mês)</label><input id="ssOper" type="text" inputmode="numeric" value="R$ '+oper.toLocaleString('pt-BR')+'"></div>'+
-    '</div></details>'+
-    '<table id="ssTab">'+
-      '<tr><td id="ssLRec"></td><td id="ssVRec"></td></tr>'+
-      '<tr><td id="ssLAdm"></td><td id="ssVAdm"></td></tr>'+
-      '<tr><td id="ssLLimp"></td><td id="ssVLimp"></td></tr>'+
-      '<tr><td>(−) Internet + luz</td><td id="ssVOper"></td></tr>'+
-      '<tr><td id="ssLCond"></td><td id="ssVCond"></td></tr>'+
-      '<tr class="total"><td>Líquido estimado por mês</td><td id="ssVLiq"></td></tr>'+
-    '</table>'+
-    '<div id="ssParc"></div>'+
-    '<p class="nota nota-dest"><b>Como calculamos</b> Receita por hóspede ao mês da unidade de referência (6 hóspedes, administrada pela MV Host) × hóspedes que o imóvel comporta. Limpeza e internet + luz seguem a média real da operação. '+
-    'O relatório de referência não mostra a comissão da MV Host: se a receita for bruta, informe a taxa em “Seus custos”. '+
-    '<b>Estimativa, não garantia de rentabilidade</b> — o resultado depende de ocupação, sazonalidade, decoração e gestão.</p></div>';
-  var $=function(id){ return alvo.querySelector('#'+id); };
-  var moneyIn=function(el){ el.addEventListener('input',function(){ var n=num(el.value); el.value=n?'R$ '+n.toLocaleString('pt-BR'):''; calc(); }); };
-  moneyIn($('ssOper'));
-  $('ssCond').addEventListener('input',function(){ var el=$('ssCond'), n=num(el.value); el.value=n?n.toLocaleString('pt-BR'):''; calc(); });
-  $('ssAdm').oninput=function(){ var v=$('ssAdm').value.replace(/[^\d,.]/g,''); if(v!==$('ssAdm').value) $('ssAdm').value=v; calc(); }; $('ssLimp').oninput=function(){ calc(); };
-  alvo.querySelectorAll('.im-ss-chips button').forEach(function(b){ b.onclick=function(){ hosp=+b.dataset.h; calc(); }; });
-  alvo.querySelectorAll('.im-ss-cen button').forEach(function(b){ b.onclick=function(){ cen=b.dataset.c; calc(); }; });
-  document.addEventListener('im:parcela',parc);
-  function parc(){
-    var el=$('ssParc'); if(!el||!document.body.contains(el)){ document.removeEventListener('im:parcela',parc); return; }
-    var p=window.__imParcela, liq=calc.liq;
-    if(!p||liq===undefined){ el.innerHTML=''; return; }
-    var pc=liq/p*100, ok=pc>=100;
-    el.innerHTML='<div class="im-renda '+(ok?'ok':'info')+'"><svg viewBox="0 0 24 24">'+(ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M4 17l5-5 4 4 7-7M14 9h6v6"/>')+'</svg><span>'+
-      (liq<=0?'Neste cenário a operação não cobre os custos fixos do imóvel.'
-      :ok?'O líquido estimado de <b>'+brl0(liq)+'</b> cobre toda a 1ª parcela do financiamento simulado (<b>'+brl0(p)+'</b>) e ainda sobram <b>'+brl0(liq-p)+'</b> por mês.'
-      :'O líquido estimado de <b>'+brl0(liq)+'</b> cobre cerca de <b>'+Math.round(pc)+'%</b> da 1ª parcela do financiamento simulado (<b>'+brl0(p)+'</b>). Como a parcela SAC diminui todo mês, essa cobertura aumenta com o tempo.')+'</span></div>';
-  }
-  function calc(){
-    adm=Math.min(100,Math.max(0,parseFloat(String($('ssAdm').value).replace(',','.'))||0)); limp=Math.max(0,parseFloat($('ssLimp').value)||0);
-    oper=num($('ssOper').value); var cond=num($('ssCond').value);
-    var rph=MVS.rph[cen], rec=rph*hosp, vAdm=rec*adm/100, vLimp=rec*limp/100, liq=rec-vAdm-vLimp-oper-cond;
-    var yieldA=preco?liq*12/preco*100:0, payback=liq>0?preco/(liq*12):0, dia=rec/30;
-    calc.liq=liq;
-    alvo.querySelectorAll('.im-ss-chips button').forEach(function(b){ b.classList.toggle('on',+b.dataset.h===hosp); });
-    alvo.querySelectorAll('.im-ss-cen button').forEach(function(b){ b.classList.toggle('on',b.dataset.c===cen);
-      b.querySelector('.v').textContent=brl0(MVS.rph[b.dataset.c]*hosp)+'/mês'; });
-    var pctf=function(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; };
-    $('ssKpis').innerHTML=
-      '<div class="dest"><small>Receita bruta estimada</small><b>'+brl0(rec)+'<em>/mês</em></b><span>'+hosp+' hóspedes × '+brl0(rph)+' · ≈ '+brl0(dia)+' por dia</span></div>'+
-      '<div><small>Líquido estimado</small><b>'+brl0(liq)+'<em>/mês</em></b><span>'+brl0(liq*12)+' por ano</span></div>'+
-      '<div><small>Rentabilidade anual</small><b>'+(liq>0?pctf(yieldA):'—')+'</b><span>líquido × 12 ÷ valor do imóvel</span></div>'+
-      '<div><small>Retorno do investimento</small><b>'+(payback?payback.toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos':'—')+'</b><span>sem considerar valorização</span></div>';
-    $('ssLRec').textContent='Receita bruta ('+hosp+' hóspedes · cenário '+LBL[cen].toLowerCase()+')'; $('ssVRec').textContent=brl(rec);
-    var pend=' <span class="im-pend">a informar</span>';
-    $('ssLAdm').innerHTML='(−) Administração'+(adm?' ('+adm.toLocaleString('pt-BR')+'%)':pend); $('ssVAdm').textContent=brl(-vAdm);
-    $('ssLLimp').textContent='(−) Limpeza ('+limp.toLocaleString('pt-BR')+'% da receita)'; $('ssVLimp').textContent=brl(-vLimp);
-    $('ssVOper').textContent=brl(-oper);
-    $('ssLCond').innerHTML='(−) Condomínio + IPTU'+(cond?'':pend); $('ssVCond').textContent=brl(-cond);
-    $('ssAdm').closest('.ss-campo').classList.toggle('ok',!!adm); $('ssCond').closest('.ss-campo').classList.toggle('ok',!!cond);
-    $('ssVLiq').textContent=brl(liq);
-    parc();
-  }
-  calc();
+  var nome=(im&&im.nome)?im.nome:'este imóvel';
+  var msg='Olá, Artur! Vi o '+nome+(im&&im.codigo?' (código '+im.codigo+')':'')+' no seu site e quero entender como funciona a locação por temporada (short stay) nele: ocupação, custos e a possibilidade de a renda de hospedagem cobrir o investimento. Pode me mostrar?';
+  var zap='https://wa.me/'+(typeof WHATSAPP!=='undefined'?WHATSAPP:'5521983315202')+'?text='+encodeURIComponent(msg);
+  alvo.innerHTML='<div class="im-box im-ss"><div class="im-ss-head"><div><h3>Locação por temporada (short stay)</h3>'+
+    '<p class="sub ss-txt">Quanto maior a ocupação da unidade ao longo do mês, maior a possibilidade de a renda de hospedagem cobrir o investimento — e até gerar retorno. Quer que eu te mostre como isso funciona neste imóvel?</p></div></div>'+
+    '<a class="ss-zap" href="'+zap+'" target="_blank" rel="noopener">Falar com o Artur no WhatsApp</a>'+
+    '<p class="nota ss-nota">Na conversa eu te mostro os números reais de ocupação e custos deste imóvel, sem compromisso. O resultado depende de ocupação, sazonalidade, decoração e gestão — não é garantia de rentabilidade.</p></div>';
 }
 
 /* ---------- custo de aquisição (ITBI + escritura + registro) ---------- */
@@ -3692,16 +3611,10 @@ function montarPDF(jsPDF,foto,im,nomeCli){
   y+=hR+4;
   }
 
-  /* short stay */
+  /* short stay: texto qualitativo, sem estimativa de renda (decisão do Artur) */
   var ss=painel.querySelector('.im-ss');
-  if(ss){ var hOn=ss.querySelector('.im-ss-chips button.on'), cOn=ss.querySelector('.im-ss-cen button.on');
-    espaco(56); titulo('Quanto ele pode render por temporada?','Estimativa de aluguel por diária (Airbnb, Booking)'+(hOn?' com '+hOn.textContent+' hóspedes':'')+(cOn?', cenário '+cOn.querySelector('.n').textContent.toLowerCase():'')+'.');
-    var kp=[].map.call(ss.querySelectorAll('#ssKpis > div'),function(d){ return [d.querySelector('small').textContent,d.querySelector('b').textContent.replace('/mês',' /mês')]; });
-    espaco(22); var c4=(CW-6)/4; kp.slice(0,4).forEach(function(k2,i){ var X=M+i*(c4+2); fill(i===1?NAVY:CREAM); doc.roundedRect(X,y,c4,18,2,2,'F'); F('bold',6.6); cor(i===1?GOLDL:MUT); doc.text(txt(k2[0]).toUpperCase(),X+3,y+5.5); F('bold',12.5); cor(i===1?[255,255,255]:NAVY); doc.text(txt(k2[1]),X+3,y+13.5); }); y+=22;
-    var stab=ss.querySelector('#ssTab'); if(stab) [].forEach.call(stab.querySelectorAll('tr'),function(tr){ var td=tr.querySelectorAll('td'); if(td.length<2||/^Receita bruta/i.test(td[0].textContent)) return; var tot=tr.classList.contains('total')||/Líquido/i.test(td[0].textContent); var rot=td[0].cloneNode(true); [].forEach.call(rot.querySelectorAll('.ss-in'),function(lb){ var v=(lb.querySelector('input').value||'').trim(); lb.textContent=v&&lb.classList.contains('pct')?' ('+v.replace('.',',')+'%)':''; });
-      item(rot.textContent.replace(/\s*(informe em .*|a informar)$/i,'').replace(/\s+/g,' ').trim(),'',td[1].textContent,tot); });
-    y+=3; [].forEach.call(ss.querySelectorAll('#ssParc .im-renda'),function(d){ caixa(d.textContent,d.classList.contains('ok')?'ok':undefined); });
-    par('Estimativa com base no desempenho real de uma unidade administrada, proporcional à capacidade do imóvel. Não é garantia: depende de ocupação, temporada, decoração e gestão.',7.5,MUT); }
+  if(ss){ espaco(40); titulo('Locação por temporada (short stay)','Quanto maior a ocupação da unidade ao longo do mês, maior a possibilidade de a renda de hospedagem cobrir o investimento — e até gerar retorno.');
+    par('Quer ver os números reais de ocupação e custos deste imóvel? Me chama no WhatsApp que eu te mostro na conversa, sem compromisso. O resultado depende de ocupação, sazonalidade, decoração e gestão — não é garantia de rentabilidade.',8.5,MUT); }
 
   /* custos */
   if(C){ titulo('Os custos de cartório e impostos','Pagos à vista na compra, além da entrada. O FGTS não cobre esses valores.');

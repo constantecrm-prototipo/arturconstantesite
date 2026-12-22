@@ -23,8 +23,6 @@ export const AJUDA = {
   equil: 'Receita mínima por mês para o aluguel pagar parcela e custos sem você precisar colocar dinheiro.',
   roe: 'Caixa que sobra no 1º ano (depois de parcelas, custos e impostos) dividido pelo dinheiro que saiu do seu bolso.',
   liquidez: 'Facilidade de vender o imóvel rápido. Aqui é uma referência pela faixa de preço.',
-  cenario: 'Base real da unidade Send 801B, administrada pela MV Host. Conservador: média dos 13 meses, com os meses sem reserva. Realista: média dos meses com receita. Otimista: média dos 6 melhores meses.',
-  adm: 'Taxa da administradora sobre a receita bruta. A MV Host cobra 18%. Deixe 0 se você mesmo administra.',
   rentAnual: 'Quanto o seu capital cresce, em média, por ano: compara o patrimônio no fim com o dinheiro que você colocou.',
   viab: 'Atrativo: a TIR passa a renda fixa em pelo menos 2 pontos. Moderado: fica perto dela. Pouco atrativo: fica abaixo.',
 };

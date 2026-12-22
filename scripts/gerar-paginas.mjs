@@ -556,8 +556,8 @@ fs.mkdirSync(path.join(SAIDA, 'imovel'), { recursive: true });
 fs.writeFileSync(path.join(SAIDA, 'imovel', 'paginas.json'), JSON.stringify(mapa));
 
 // canal Educação Imobiliária: /artigos/ e uma página por artigo
-// tabelas de cartório + base MV Host da temporada (as mesmas das páginas de imóvel)
-const tabelas = (() => { try { const h = fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''); return trecho(h, '/* ---------- TABELAS', 'function faixa') + '\n' + trecho(h, 'var MV=[', 'function shortStay('); } catch (e) { return ''; } })();
+// tabelas de cartório (as mesmas das páginas de imóvel)
+const tabelas = (() => { try { const h = fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''); return trecho(h, '/* ---------- TABELAS', 'function faixa'); } catch (e) { return ''; } })();
 const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, tabelas, DOWN, carteira: carteiraDe(ativos, { num, sim, urlDoImovel }), pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
 
 const hoje = new Date().toISOString().slice(0, 10);
