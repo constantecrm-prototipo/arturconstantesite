@@ -273,7 +273,7 @@ const CTA = {
   centro: ['Quer investir no Centro do Rio?', 'Veja os imóveis selecionados na região ou faça a sua análise gratuita.', [['/#ver-centro', 'Ver imóveis no Centro', 'predio'], ['/#analise', 'Fazer minha análise']]]
 };
 
-export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS = '', JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3, tabelas = '', DOWN = { js: '', css: '' } }) {
+export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS = '', JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3, tabelas = '', DOWN = { js: '', css: '' }, carteira = [] }) {
   const url = a => `/artigos/${a.slug}/`;
   const abs = u => (u.startsWith('/') ? SITE + u : u);
   const mini = u => u.replace(/=w\d+$/, '=w800');
@@ -488,8 +488,8 @@ ${TEMAS.flatMap(t => lista.filter(a => a.tema === t.id)).map(a => `    <a class=
   fs.rmSync(path.join(SAIDA, 'duvidas'), { recursive: true, force: true });
   gravar('/duvidas/', duvidas());
   fs.rmSync(path.join(SAIDA, 'financiamento'), { recursive: true, force: true });
-  gravar('/financiamento/', paginaFinanciamento({ casca, esc, zap, tabelas, DOWN }));
+  gravar('/financiamento/', paginaFinanciamento({ casca, esc, zap, tabelas, DOWN, carteira }));
   fs.rmSync(path.join(SAIDA, 'investidor'), { recursive: true, force: true });
-  gravar('/investidor/', paginaInvestidor({ casca, esc, zap, tabelas, DOWN }));
+  gravar('/investidor/', paginaInvestidor({ casca, esc, zap, tabelas, DOWN, carteira }));
   return ['/investidor/', '/financiamento/', '/quemsoueu/', '/duvidas/', '/artigos/', ...lista.map(url)];
 }

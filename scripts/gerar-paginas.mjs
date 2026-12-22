@@ -10,6 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gerarArtigos } from './artigos-layout.mjs';
 import { codigoDownload, ICO_DL } from './download.mjs';
+import { carteiraDe } from './simuladores-extra.mjs';
+const ICO_INV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V14M9 20v-8M14 20v-6M19 20V9M4 10l5-4 4 3 7-6M16 3h4v4"/></svg>';
+const ICO_PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M3 7h17M6 4l10 3M17 7v5M15 12h4v3h-4zM3 21h8"/></svg>';
 const DOWN = codigoDownload(fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''));
 
 const SITE = 'https://arturconstante.com';
@@ -101,6 +104,7 @@ const TOPO = `<nav id="nav" class="solid">
     <a href="/artigos/">Artigos</a>
     <a href="/duvidas/">Dúvidas</a>
     <a class="nv-cta" href="/#analise">Fazer minha análise</a>
+    <div class="nv-mais"><button type="button" class="nv-mb" id="nvMais" aria-label="Simuladores" aria-haspopup="true" aria-expanded="false" aria-controls="nvMaisL"><span></span><span></span><span></span></button><div class="nv-ml" id="nvMaisL"><a href="/financiamento/"><b>Central de financiamento</b><small>Parcela, entrada, ITBI e compra na planta</small></a><a href="/investidor/"><b>Investimento imobiliário</b><small>Rentabilidade, retorno e temporada</small></a></div></div>
   </div>
   <a class="brand-lock" href="/" aria-label="Artur Constante, Corretor de Imóveis, CRECI/RJ 58.783"><span class="brand-ac" aria-hidden="true"><i>A</i><i>C</i></span><span class="brand-sep" aria-hidden="true"></span><div class="brand">Artur Constante<small>Corretor de Imóveis</small><em class="brand-creci">CRECI/RJ 58.783</em></div></a>
 </nav>`;
@@ -157,6 +161,17 @@ a{color:inherit}
 .nv-menu a:hover{color:var(--gold-2)}
 .nv-menu a.nv-cta{margin-left:14px;background:var(--gold);color:var(--navy);padding:11px 18px;font-weight:600;font-size:13px}
 .nv-menu a.nv-cta:hover{background:var(--gold-2);color:var(--navy)}
+/* botão de simuladores ao lado de "Fazer minha análise" */
+.nv-mais{position:relative;margin-left:10px}
+.nv-mb{width:44px;height:44px;border:1px solid rgba(201,166,107,.55);border-radius:8px;background:rgba(11,13,16,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:border-color .2s,background .2s}
+.nv-mb span{display:block;width:18px;height:2px;background:#e6c887;border-radius:2px;transition:transform .25s,opacity .25s}
+.nv-mb:hover,.nv-mais.on .nv-mb{border-color:#e6c887;background:rgba(201,166,107,.12)}.nv-mb:focus-visible{outline:2px solid #e6c887;outline-offset:2px}
+.nv-mais.on .nv-mb span:nth-child(1){transform:translateY(7px) rotate(45deg)}.nv-mais.on .nv-mb span:nth-child(2){opacity:0}.nv-mais.on .nv-mb span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nv-ml{display:none;position:absolute;right:0;top:calc(100% + 12px);min-width:290px;padding:8px;background:#0b0d10;border:1px solid rgba(201,166,107,.35);border-radius:12px;box-shadow:0 22px 44px -14px rgba(0,0,0,.65);z-index:80}
+.nv-mais.on .nv-ml{display:block}
+.nv-menu .nv-ml a{display:block;padding:12px 14px;border-radius:8px;color:#e9e4da;text-decoration:none;border:0}
+.nv-menu .nv-ml a:hover{background:rgba(201,166,107,.1)}.nv-ml b{display:block;font-size:14px;font-weight:600;color:#fff}.nv-ml small{display:block;font-size:12px;font-weight:400;color:#9aa3ae;margin-top:3px}
+@media(max-width:980px){.nv-menu .nv-cta{order:2}.nv-mais{order:1;margin:0}.nv-mb{display:none}.nv-ml{display:block;position:static;min-width:0;padding:0;background:none;border:0;box-shadow:none}.nv-menu .nv-ml a{padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0}.nv-ml b{font-size:16px;font-weight:500;color:#e9e4da}.nv-ml small{display:none}}
 .nv-tg{display:none;width:44px;height:44px;border:1px solid rgba(201,166,107,.45);border-radius:8px;background:rgba(11,13,16,.35);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .nv-tg span{display:block;width:20px;height:2px;background:var(--gold-2);border-radius:2px;transition:transform .25s,opacity .25s}
 nav.nv-open .nv-tg span:nth-child(1){transform:translateY(7px) rotate(45deg)}nav.nv-open .nv-tg span:nth-child(2){opacity:0}nav.nv-open .nv-tg span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
@@ -326,6 +341,7 @@ const JS = `
 (function(){
   var nv=document.getElementById('nav'),tg=document.getElementById('nvTg');
   if(tg) tg.onclick=function(){ var a=nv.classList.toggle('nv-open'); tg.setAttribute('aria-expanded',a); };
+  (function(){ var w=document.querySelector('.nv-mais'), b=document.getElementById('nvMais'); if(!w||!b) return; function set(o){ w.classList.toggle('on',o); b.setAttribute('aria-expanded',o); } b.addEventListener('click',function(e){ e.stopPropagation(); set(!w.classList.contains('on')); }); document.addEventListener('click',function(e){ if(!w.contains(e.target)) set(false); }); document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&w.classList.contains('on')){ set(false); b.focus(); } }); })();
   var g=document.querySelector('.gal'); if(!g) return;
   var vp=g.querySelector('.gal-vp'), sl=vp.children, n=sl.length, cont=g.querySelector('.gal-cont'), mini=document.querySelectorAll('.gal-mini button'), dica=g.querySelector('.gal-dica'), i=0;
   function ir(k){ i=(k+n)%n; vp.scrollTo({left:i*vp.clientWidth,behavior:'smooth'}); marcar(); }
@@ -449,7 +465,7 @@ ${capaOG ? `<meta name="twitter:image" content="${esc(capaOG)}">\n` : ''}<script
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>${CSS}${DOWN.css}.simul-hd .dl-bt{margin-top:14px}</style>
+<style>${CSS}${DOWN.css}.simul-hd .dl-bt{margin:14px 8px 0 0}</style>
 </head>
 <body>
 ${TOPO}
@@ -467,7 +483,7 @@ ${TOPO}
     <div>
       ${resumo ? `<section class="box"><p class="olho">O empreendimento</p><h2>Sobre o ${esc(o.nome)}</h2><p>${esc(resumo)}</p></section>` : ''}
       ${tags.length ? `<section class="box"><p class="olho">Destaques</p><h2>Diferenciais</h2><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></section>` : ''}
-      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p><button type="button" class="dl-bt cl" data-pdf="#simulacao" data-pdf-titulo="Simulação · ${esc(o.nome)}" data-pdf-tipo="Simulação de imóvel">${ICO_DL}Baixar simulação em PDF</button></div>
+      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p><button type="button" class="dl-bt cl" data-pdf="#simulacao" data-pdf-titulo="Simulação · ${esc(o.nome)}" data-pdf-tipo="Simulação de imóvel">${ICO_DL}Baixar simulação em PDF</button>${`<a class="dl-bt cl" href="/investidor/?im=${encodeURIComponent(String(o.codigo).toUpperCase())}">${ICO_INV}Simular como investidor</a>`}${!ehAdm && o.entrega && !/pront/i.test(o.situacao || '') ? `<a class="dl-bt cl" href="/financiamento/?im=${encodeURIComponent(String(o.codigo).toUpperCase())}#planta">${ICO_PL}Montar meu fluxo na planta</a>` : ''}</div>
         <div id="imSim"></div><div id="imCustos"></div><div id="imPlanta"></div><div id="imShort"></div><div id="imAviso"></div>
       </section>` : ''}
       <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Quer saber tudo o que você pode comprar?</h2>
@@ -540,8 +556,9 @@ fs.mkdirSync(path.join(SAIDA, 'imovel'), { recursive: true });
 fs.writeFileSync(path.join(SAIDA, 'imovel', 'paginas.json'), JSON.stringify(mapa));
 
 // canal Educação Imobiliária: /artigos/ e uma página por artigo
-const tabelas = (() => { try { return trecho(fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''), '/* ---------- TABELAS', 'function faixa'); } catch (e) { return ''; } })();
-const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, tabelas, DOWN, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
+// tabelas de cartório + base MV Host da temporada (as mesmas das páginas de imóvel)
+const tabelas = (() => { try { const h = fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''); return trecho(h, '/* ---------- TABELAS', 'function faixa') + '\n' + trecho(h, 'var MV=[', 'function shortStay('); } catch (e) { return ''; } })();
+const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, tabelas, DOWN, carteira: carteiraDe(ativos, { num, sim, urlDoImovel }), pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
 
 const hoje = new Date().toISOString().slice(0, 10);
 const urls = [`${SITE}/`, ...artigos.map(u => SITE + u), ...[...usados].map(u => SITE + u)];

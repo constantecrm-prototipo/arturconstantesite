@@ -3,6 +3,7 @@
 // (topo azul, cabeçalho "Simulações", cartões .im-box, campos .im-ctrl, faixa .im-rendamin).
 // Tabelas de cartório, ITBI e teto do SFH vêm do index.html. Juros 12,3% a.a. (mínimo 9%), parcela até 30% da renda, entrada mínima 20%.
 import { ICO_DL } from './download.mjs';
+import { aj, CSS_EXTRA, botoesShare, seletorImovel, jsExtra } from './simuladores-extra.mjs';
 
 export const CSS_ABAS = `
 .simul,.iv-g{--n:#0e1a2b;--g:#b08d57;--l:#e9e3d8;--m:#6c6f76}
@@ -29,6 +30,20 @@ export const CSS_ABAS = `
 .simul .im-box.im-planta{background:radial-gradient(110% 90% at 0 0,#2a6bc4 0,rgba(42,107,196,0) 55%),linear-gradient(150deg,#0f2f63 0%,#14407f 55%,#0d2550 100%);border:1px solid #2b5fa8;color:#dce7f6}.im-planta .im-ctrl label{color:#a9c1e4}.im-planta td{color:#dce7f6;border-bottom-color:rgba(255,255,255,.14)}.im-planta tr.forte td,.im-planta tr.total td{color:#fff}.im-planta tr.total td{border-top-color:#e8c887}
 .im-planta .sm-det,.im-planta .sm-acoes{border-top-color:rgba(255,255,255,.16)}.im-planta .sm-det summary{color:#fff}.im-planta .sm-det summary::after{border-color:#e8c887}
 .im-planta .sm-acoes a.lk{color:#f0d49a;border-bottom-color:rgba(240,212,154,.6)}.im-planta .dl-bt{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}.im-planta .dl-bt:hover{background:#fff;color:#0d2550}
+.sm-sec{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#f0d49a;margin:4px 0 10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}
+.im-planta .sm-av{color:#f6dfa9}
+.sm-dica{font-size:12.5px;line-height:1.5;color:#c6d6ee;margin:-4px 0 12px}
+.sm-fl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sm-fl>div{position:relative}.sm-fl .tag{display:none;position:absolute;right:0;top:-3px;font-style:normal;margin-left:4px;padding:1px 6px;border-radius:99px;background:rgba(240,212,154,.2);color:#f0d49a;font-size:9px;letter-spacing:.08em}
+.sm-fl div.auto .tag{display:inline-block}.sm-fl div.auto input{background:#e9f0fa;color:#24507f;font-style:italic}
+.sm-falta{margin:0 0 16px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:13.5px;color:#e3ebf7}
+.sm-falta .br{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 6px}.sm-falta .br i{display:block;height:100%;border-radius:99px;background:#e8c887;transition:width .3s}
+.sm-falta.ok .br i{background:#7fd4a2}.sm-falta.ex .br i{background:#f08a7a}.sm-falta b{color:#fff}.sm-falta.ok b.st{color:#9fe3bb}.sm-falta.ex b.st{color:#ffb4a8}
+.sm-falta small{display:block;font-size:12px;color:#a9c1e4}
+.im-planta .sm-fluxo{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.im-planta .pl-bar .d{background:#8fb6ea;color:#0d2550}.im-planta .pl-bar .e{background:#b07d3a;color:#fff}
+.sm-rol{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:560px){.im-box table.q{font-size:12px}.im-box table.q td,.im-box table.q th{padding-left:5px}.im-box table.q td:first-child{min-width:72px;padding-left:0}}@media(max-width:400px){.im-box table.q{font-size:11px;letter-spacing:-.01em}.im-box table.q th{font-size:9px;letter-spacing:.06em}}
 .sm-nota{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--m)}.sm-nota b{color:var(--n)}
 .sm-ok{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#1f6b45;background:#e6f2ec;border-radius:99px;padding:2px 8px;vertical-align:2px}
 @media(max-width:700px){.sm-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}.sm-tabs::-webkit-scrollbar{display:none}.sm-tabs button{flex:none}}
@@ -41,18 +56,18 @@ const ABAS = [
 
 const ROT = Object.fromEntries(ABAS);
 
-export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '', css: '' } }) {
+export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '', css: '' }, carteira = [] }) {
   if (!/var FAIXAS/.test(tabelas) || !/var REGISTRO/.test(tabelas)) throw new Error('Central de financiamento: não achei as tabelas de cartório no index.html.');
   const falar = esc(zap('Olá, Artur! Usei a Central de Financiamento do seu site e quero uma simulação personalizada.'));
   const din = (id, rot, v, k = '') => `<div><label for="${id}">${rot}</label><input id="${id}" type="text" inputmode="numeric" data-m${k ? ` data-k="${k}"` : ''} value="${v ? 'R$ ' + v.toLocaleString('pt-BR') : ''}" placeholder="R$ 0"></div>`;
   const prz = id => `<div><label for="${id}">Prazo</label><select id="${id}" data-k="prazo">${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}"${a === 35 ? ' selected' : ''}>${a} anos</option>`).join('')}</select></div>`;
   const jur = (id, v = '12,3', k = 'juros') => `<div><label for="${id}">Juros ao ano (%)</label><input id="${id}" type="text" inputmode="decimal"${k ? ` data-k="${k}"` : ''} value="${v}"></div>`;
-  const sis = (id, v = 'sac', k = 'sis') => `<div><label for="${id}">Sistema</label><select id="${id}"${k ? ` data-k="${k}"` : ''}><option value="sac"${v === 'sac' ? ' selected' : ''}>SAC</option><option value="price"${v === 'price' ? ' selected' : ''}>Price</option></select></div>`;
+  const sis = (id, v = 'sac', k = 'sis') => `<div><label for="${id}">Sistema${aj('sistema')}</label><select id="${id}"${k ? ` data-k="${k}"` : ''}><option value="sac"${v === 'sac' ? ' selected' : ''}>SAC</option><option value="price"${v === 'price' ? ' selected' : ''}>Price</option></select></div>`;
   const faixa = id => `<div class="im-rendamin" id="${id}"></div>`;
-  const acoes = (id, t) => `<div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ab-${id}" data-pdf-titulo="Central de Financiamento · ${ROT[id]}" data-pdf-tipo="Central de financiamento: ${ROT[id]}">${ICO_DL}Baixar PDF</button><a class="lk" href="/#analise">Fazer minha análise gratuita</a><a class="lk" href="${falar}" target="_blank" rel="noopener">Falar com o Artur</a></div>`;
+  const acoes = (id, t) => `<div class="sm-acoes"><button type="button" class="dl-bt" data-pdf="#ab-${id}" data-pdf-titulo="Central de Financiamento · ${ROT[id]}" data-pdf-tipo="Central de financiamento: ${ROT[id]}">${ICO_DL}Baixar PDF</button>${botoesShare()}<a class="lk" href="/#analise">Fazer minha análise gratuita</a><a class="lk" href="${falar}" target="_blank" rel="noopener">Falar com o Artur</a></div>`;
   const aba = (id, t, sub, corpo) => `<div class="im-box sm-aba${id === 'planta' ? ' im-planta' : ''}" id="ab-${id}" role="tabpanel" aria-labelledby="tb-${id}"><h3>${t}</h3><p class="sub">${sub}</p>${corpo}${acoes(id, t)}</div>`;
 
-  const corpo = `<link rel="stylesheet" href="/assets/ficha.css"><style>${CSS_ABAS}${DOWN.css}</style>
+  const corpo = `<link rel="stylesheet" href="/assets/ficha.css"><style>${CSS_ABAS}${CSS_EXTRA}${DOWN.css}</style>
 <header class="hero"><div class="wrap">
   <div class="mig" role="navigation" aria-label="Você está em"><a href="/">Início</a> › Central de Financiamento</div>
   <div class="eyebrow"><span class="bd ouro">Grátis</span><span class="bd">Resultado na hora</span></div>
@@ -71,7 +86,7 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
 
     ${aba('entrada', 'Quanto você precisa ter em mãos', 'Os bancos financiam até 80% do imóvel. ITBI e cartório são pagos à vista e não podem sair do FGTS.',
       `<div class="im-ctrl">${din('eV', 'Valor do imóvel', 600000, 'valor')}${din('eG', 'Quanto você tem guardado', 150000)}${din('eF', 'FGTS (opcional)', 0)}</div>
-      ${faixa('eR')}<table id="eT"></table><label class="opt"><input type="checkbox" id="eS" data-k="sfh"><span>Primeira aquisição residencial financiada pelo SFH (reduz escritura e registro em 50%)</span></label>`)}
+      ${faixa('eR')}<table id="eT"></table><label class="opt"><input type="checkbox" id="eS" data-k="sfh"><span>Primeira aquisição residencial financiada pelo SFH${aj('sfh')} (reduz escritura e registro em 50%)</span></label>`)}
 
     ${aba('itbi', 'ITBI e cartório', 'ITBI de 3% da Prefeitura do Rio, mais escritura e registro pela tabela do TJ-RJ de 2026.',
       `<div class="im-ctrl">${din('iV', 'Valor do imóvel', 600000, 'valor')}</div>
@@ -83,19 +98,27 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
       ${faixa('rRm')}<table id="rT"></table>`)}
 
     ${aba('amortizacao', 'Quanto você economiza adiantando parcelas', 'Pagar um valor extra abate o saldo devedor e corta juros. Escolha entre terminar antes ou pagar parcelas menores.',
-      `<div class="im-ctrl">${din('aV', 'Valor financiado', 480000)}${din('aM', 'Extra por mês', 500)}${din('aU', 'Aporte único (13º, FGTS)', 0)}<div><label for="aO">Quero</label><select id="aO"><option value="prazo">Terminar antes</option><option value="parcela">Parcela menor</option></select></div>${prz('aP')}${jur('aJ')}${sis('aS')}</div>
+      `<div class="im-ctrl">${din('aV', 'Valor financiado', 480000)}<div><label for="aM">Extra por mês${aj('amort')}</label><input id="aM" type="text" inputmode="numeric" data-m value="R$ 500" placeholder="R$ 0"></div>${din('aU', 'Aporte único (13º, FGTS)', 0)}<div><label for="aO">Quero</label><select id="aO"><option value="prazo">Terminar antes</option><option value="parcela">Parcela menor</option></select></div>${prz('aP')}${jur('aJ')}${sis('aS')}</div>
       ${faixa('aR')}<table id="aT"></table>
       <details class="sm-det"><summary>Ver a evolução da parcela</summary><div class="in"><div class="sm-lg"><span><i style="background:#c9a66b"></i>Sem adiantar</span><span><i style="background:#0e1a2b"></i>Adiantando</span></div><div class="sm-graf" id="aG"></div></div></details>`)}
 
-    ${aba('comparar', 'Compare até três propostas de banco', 'A melhor proposta é a de menor custo total, não necessariamente a de menor parcela.',
+    ${aba('comparar', 'Compare até três propostas de banco', 'A melhor proposta é a de menor CET (custo efetivo total), não necessariamente a de menor parcela ou menor taxa.',
       `<div class="im-ctrl">${din('cV', 'Valor financiado', 480000)}</div>
-      ${[['A', '11,49', 420, 'sac'], ['B', '12,3', 420, 'sac'], ['C', '11,9', 360, 'price']].map(([n, j, p, s]) => `<div class="im-ctrl"><div><label for="cN${n}">Banco ${n}</label><input id="cN${n}" type="text" maxlength="20" value="Banco ${n}"></div>${jur('cJ' + n, j, '')}<div><label for="cP${n}">Prazo</label><select id="cP${n}">${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}"${a * 12 === p ? ' selected' : ''}>${a} anos</option>`).join('')}</select></div>${sis('cS' + n, s, '')}</div>`).join('')}
-      ${faixa('cR')}<table class="q" id="cT"></table>`)}
+      ${[['A', '11,49', 420, 'sac'], ['B', '12,3', 420, 'sac'], ['C', '11,9', 360, 'price']].map(([n, j, p, s]) => `<div class="im-ctrl"><div><label for="cN${n}">Banco ${n}</label><input id="cN${n}" type="text" maxlength="20" value="Banco ${n}"></div>${jur('cJ' + n, j, '')}<div><label for="cP${n}">Prazo</label><select id="cP${n}">${[10, 15, 20, 25, 30, 35].map(a => `<option value="${a * 12}"${a * 12 === p ? ' selected' : ''}>${a} anos</option>`).join('')}</select></div>${sis('cS' + n, s, '')}${din('cG' + n, 'Seguros e taxas/mês', 150)}${din('cF' + n, 'Tarifas (avaliação etc.)', 3500)}</div>`).join('')}
+      <p class="sub" style="margin:-4px 0 14px">Seguros (MIP e DFI), taxa de administração e tarifas mudam de banco para banco e estão no CET (custo efetivo total), que o banco é obrigado a informar na proposta.</p>
+      ${faixa('cR')}<div class="sm-rol"><table class="q" id="cT"></table></div>`)}
 
-    ${aba('planta', 'Compra na planta: do sinal às chaves', 'Sinal de 10% e parcelas durante a obra até completar 30%. Os 70% restantes são corrigidos pelo INCC até a entrega e então financiados.',
-      `<div class="im-ctrl">${din('lV', 'Valor do imóvel', 600000, 'valor')}<div><label for="lM">Meses até as chaves</label><select id="lM">${[12, 18, 24, 30, 36, 42, 48].map(m => `<option${m === 36 ? ' selected' : ''}>${m}</option>`).join('')}</select></div>${prz('lP')}${jur('lJ')}</div>
-      ${faixa('lR')}<div class="pl-bar" id="lB" aria-hidden="true"></div><ol class="fluxo" id="lF"></ol><table id="lT"></table>
-      <details class="sm-det"><summary>Ajustar sinal, parcelas da obra e INCC</summary><div class="in"><div class="im-ctrl"><div><label for="lS">Sinal (%)</label><input id="lS" type="text" inputmode="decimal" value="10"></div><div><label for="lC">Pago até as chaves (%)</label><input id="lC" type="text" inputmode="decimal" value="30"></div><div><label for="lI">INCC ao ano (%)</label><input id="lI" type="text" inputmode="decimal" value="5"></div></div></div></details>`)}
+    ${aba('planta', 'Compra na planta: monte o seu fluxo', 'Sinal de 10% e mais 20% até as chaves, divididos do seu jeito entre mensais, intermediárias e uma parcela de chaves. Os valores são de hoje: as parcelas da obra e o saldo de 70% são corrigidos pelo INCC até o mês em que vencem.',
+      `${seletorImovel('lIm', 'Escolha um lançamento para preencher valor, entrega e o percentual até as chaves.')}<div class="im-ctrl">${din('lV', 'Valor do imóvel', 600000, 'valor')}<div><label for="lM">Meses até as chaves</label><select id="lM">${[12, 18, 24, 30, 36, 42, 48, 54, 60].map(m => `<option${m === 36 ? ' selected' : ''}>${m}</option>`).join('')}</select></div>${prz('lP')}${jur('lJ')}</div>
+      <p class="sm-sec">Seu fluxo até as chaves</p>
+      <p class="sm-dica">Preencha o que já combinou. O campo que você deixar em branco é calculado sozinho com o que falta.</p>
+      <div class="im-ctrl sm-fl"><div><label for="lN">Nº de mensais</label><input id="lN" type="text" inputmode="numeric" value="36"></div><div><label for="lMv">Valor da mensal</label><i class="tag">automático</i><input id="lMv" type="text" inputmode="numeric" data-m data-fl placeholder="R$ 0"></div>
+        <div><label for="lQ">Nº de intermediárias${aj('inter')}</label><select id="lQ">${[0, 1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="lW">Valor de cada intermediária</label><i class="tag">automático</i><input id="lW" type="text" inputmode="numeric" data-m data-fl data-fixo="1" value="R$ 15.000" placeholder="R$ 0"></div>
+        <div><label for="lK">Parcela de chaves${aj('chaves')}</label><i class="tag">automático</i><input id="lK" type="text" inputmode="numeric" data-m data-fl data-fixo="1" value="R$ 30.000" placeholder="R$ 0"></div></div>
+      <div class="sm-falta" id="lFal" aria-live="polite"></div>
+      <div class="sm-frase" id="lFr"></div>${faixa('lR')}<div class="pl-bar" id="lB" aria-hidden="true"></div><ol class="fluxo sm-fluxo" id="lF"></ol><table id="lT"></table>
+      <details class="sm-det"><summary>Ver o calendário mês a mês</summary><div class="in"><div class="sm-rol"><table class="q" id="lCal"></table></div></div></details>
+      <details class="sm-det"><summary>Ajustar sinal, total até as chaves e INCC</summary><div class="in"><div class="im-ctrl"><div><label for="lS">Sinal (%)</label><input id="lS" type="text" inputmode="decimal" value="10"></div><div><label for="lC">Pago até as chaves (%)</label><input id="lC" type="text" inputmode="decimal" value="30"></div><div><label for="lI">INCC ao ano (%)${aj('incc')}</label><input id="lI" type="text" inputmode="decimal" value="5"></div></div></div></details>`)}
 
     <p class="sm-nota"><b>Simulação estimativa.</b> Os valores mudam conforme o perfil de crédito, a entrada, a taxa e as regras de cada banco, e não incluem seguros obrigatórios (MIP e DFI) nem taxa de administração. Não é proposta nem aprovação de crédito.</p>
   </section>
@@ -104,6 +127,8 @@ export function paginaFinanciamento({ casca, esc, zap, tabelas, DOWN = { js: '',
 (function(){
 'use strict';
 ${tabelas}
+${jsExtra(carteira)}
+var aj=window.aj;
 function faixaT(v,t){ for(var i=0;i<FAIXAS.length;i++){ if(v<=FAIXAS[i]) return t[i]; } return null; }
 function custos(p,sfh){ var itbi=p*ALIQUOTA_ITBI, e=faixaT(p,ESCRITURA), r=faixaT(p,REGISTRO); if(e===null||r===null) return null; if(sfh){ e/=2; r/=2; } return {itbi:itbi,esc:e,reg:r,doc:itbi+e+r}; }
 var JMIN=9, JPAD=12.3, COMP=0.30, LTV=0.80;
@@ -137,7 +162,7 @@ function curva(id,series,meses){
 function parcela(){
   var V=num($('pV').value), E=Math.min(V,num($('pE').value)), n=+$('pP').value, j=jr('pJ'), s=$('pS').value, fin=Math.max(0,V-E), t=tab(fin,n,j,s);
   $('pAv').textContent=V&&E<V*(1-LTV)-1?'Os bancos financiam até 80%: a entrada mínima é de '+R(V*(1-LTV))+'.':'';
-  faixa('pR',[['Renda familiar mínima',R(t.primeira/COMP),'/mês'],[s==='sac'?'1ª parcela':'Parcela fixa',R(t.primeira),'/mês'],['Valor financiado',R(fin)]]);
+  faixa('pR',[['Renda familiar mínima'+aj('renda'),R(t.primeira/COMP),'/mês'],[s==='sac'?'1ª parcela':'Parcela fixa',R(t.primeira),'/mês'],['Valor financiado',R(fin)]]);
   tabela('pT',[['Valor do imóvel',R2(V)],['Entrada',R2(E)],['Valor financiado',R2(fin)],[s==='sac'?'1ª parcela':'Parcela',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Total de juros',R2(t.juros)],['Renda familiar mínima',R2(t.primeira/COMP),'total']]);
   var a=tab(fin,n,j,'sac'), b=tab(fin,n,j,'price'); curva('pG',[{P:a.P,c:'#0e1a2b'},{P:b.P,c:'#c9a66b'}],n);
   var me=function(x,y){ return x<=y?' class="melhor"':''; };
@@ -152,7 +177,7 @@ function entrada(){
 function itbi(){
   var V=num($('iV').value), sfh=$('iS').checked&&V<=TETO_SFH, c=custos(V,sfh); $('iS').disabled=V>TETO_SFH;
   if(!c){ faixa('iR',[['Total da documentação','—'],['Sobre o imóvel','—'],['ITBI (3%)',R(V*ALIQUOTA_ITBI)]]); tabela('iT',[['Valor acima da tabela do TJ-RJ: peça o cálculo ao cartório','']]); return; }
-  faixa('iR',[['Total da documentação',R(c.doc)],['Sobre o valor do imóvel',P(V?c.doc/V*100:0)],['ITBI (3%)',R(c.itbi)]]);
+  faixa('iR',[['Total da documentação',R(c.doc)],['Sobre o valor do imóvel',P(V?c.doc/V*100:0)],['ITBI (3%)'+aj('itbi'),R(c.itbi)]]);
   tabela('iT',[['Preço do imóvel',R2(V)],['ITBI (3%)',R2(c.itbi)],['Escritura (tabelionato)',R2(c.esc)],['Registro (RGI)',R2(c.reg)],['Total de documentação',R2(c.doc),'forte'],['Total estimado',R2(V+c.doc),'total']]);
 }
 function renda(){
@@ -167,20 +192,58 @@ function amort(){
   tabela('aT',[['Prazo sem adiantar',anos(b.meses)],['Prazo adiantando',anos(t.meses)],['Juros sem adiantar',R2(b.juros)],['Juros adiantando',R2(t.juros)],['Total pago adiantando',R2(t.total),'total']]);
   curva('aG',[{P:b.P,c:'#c9a66b',tr:1},{P:t.P,c:'#0e1a2b'}],n);
 }
+function tirM(F){ var npv=function(r){ var s=0,d=1; for(var k=0;k<F.length;k++){ s+=F[k]/d; d*=1+r; } return s; }, a=0, b=0.1, fa=npv(a), fb=npv(b); if(!isFinite(fa)||!isFinite(fb)||fa*fb>0) return null; for(var i=0;i<80;i++){ var c=(a+b)/2, fc=npv(c); if(fa*fc<=0) b=c; else { a=c; fa=fc; } } return (a+b)/2; }
 function comparar(){
-  var V=num($('cV').value), L=['A','B','C'].map(function(n){ var t=tab(V,+$('cP'+n).value,jr('cJ'+n),$('cS'+n).value); t.nome=$('cN'+n).value.trim()||'Banco '+n; return t; });
-  var tot=L.map(function(t){ return t.total; }), mn=Math.min.apply(null,tot), mx=Math.max.apply(null,tot), best=L[tot.indexOf(mn)];
-  faixa('cR',[['Melhor proposta',best.nome],['Custo total',R(best.total)],['Economia sobre a mais cara',R(mx-mn)]]);
-  var linha=function(r,f,menor){ var vs=L.map(f), alvo=menor?Math.min.apply(null,vs):null; return '<tr><td>'+r+'</td>'+vs.map(function(v){ return '<td'+(menor&&v===alvo?' class="melhor"':'')+'>'+R(v)+'</td>'; }).join('')+'</tr>'; };
-  $('cT').innerHTML='<thead><tr><th></th>'+L.map(function(t){ return '<th>'+t.nome.replace(/</g,'')+'</th>'; }).join('')+'</tr></thead><tbody>'+linha('1ª parcela',function(t){ return t.primeira; },1)+linha('Última parcela',function(t){ return t.ultima; })+linha('Renda mínima',function(t){ return t.primeira/COMP; },1)+linha('Total de juros',function(t){ return t.juros; },1)+linha('Custo total',function(t){ return t.total; },1)+'</tbody>';
+  var V=num($('cV').value), L=['A','B','C'].map(function(n){ var G=num($('cG'+n).value), T=num($('cF'+n).value), t=tab(V,+$('cP'+n).value,jr('cJ'+n),$('cS'+n).value);
+    t.nome=$('cN'+n).value.trim()||'Banco '+n; t.seg=G; t.tar=T; t.p1=t.primeira+G; t.pN=t.ultima+G; t.custo=t.total+G*t.meses+T;
+    var fl=[V-T]; t.P.forEach(function(p){ fl.push(-(p+G)); }); var r=V>T?tirM(fl):null; t.cet=r==null?null:(Math.pow(1+r,12)-1)*100; return t; });
+  var ok=L.filter(function(t){ return t.cet!=null; }), best=ok.length?ok.reduce(function(a,b){ return b.cet<a.cet?b:a; }):L[0], pior=ok.length?ok.reduce(function(a,b){ return b.cet>a.cet?b:a; }):L[0];
+  faixa('cR',[['Melhor proposta (menor CET)'+aj('cet'),best.nome],['CET',best.cet==null?'—':best.cet.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a.'],['Diferença para o maior CET',pior.cet==null||best.cet==null?'—':(Math.round((pior.cet-best.cet)*100)/100).toLocaleString('pt-BR')+' p.p.']]);
+  var linha=function(r,f,menor,fmt){ var vs=L.map(f), ns=vs.filter(function(v){ return v!=null; }), alvo=menor&&ns.length?Math.min.apply(null,ns):null; return '<tr><td>'+r+'</td>'+vs.map(function(v){ return '<td'+(menor&&v===alvo?' class="melhor"':'')+'>'+(v==null?'—':(fmt||R)(v))+'</td>'; }).join('')+'</tr>'; };
+  var pc=function(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; };
+  $('cT').innerHTML='<thead><tr><th></th>'+L.map(function(t){ return '<th>'+t.nome.replace(/</g,'')+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    linha('CET (% ao ano)'+aj('cet'),function(t){ return t.cet; },1,pc)+linha('Juros (% ao ano)',function(t){ return jr('cJ'+['A','B','C'][L.indexOf(t)]); },1,pc)+
+    linha('1ª parcela (com seguros)',function(t){ return t.p1; },1)+linha('Última parcela (com seguros)',function(t){ return t.pN; })+linha('Renda mínima',function(t){ return t.p1/COMP; },1)+
+    linha('Total de juros',function(t){ return t.juros; },1)+linha('Seguros e tarifas',function(t){ return t.seg*t.meses+t.tar; },1)+linha('Custo total',function(t){ return t.custo; },1)+'</tbody>';
 }
 function planta(){
   var V=num($('lV').value), M=+$('lM').value, I=dec($('lI').value)/100, S=Math.min(100,dec($('lS').value))/100, C=Math.max(S,Math.min(100,dec($('lC').value)))/100, n=+$('lP').value, j=jr('lJ');
-  var sinal=V*S, obra=V*(C-S), men=M?obra/M:0, saldo=V*(1-C), corr=saldo*Math.pow(1+I,M/12), t=tab(corr,n,j,'sac');
-  faixa('lR',[['Mensal durante a obra',R(men),'/mês'],['Sinal na assinatura',R(sinal)],['1ª parcela após as chaves',R(t.primeira),'/mês']]);
-  $('lB').innerHTML='<i class="a" style="flex:'+(S*100)+'">'+P(S*100)+'</i><i class="b" style="flex:'+((C-S)*100)+'">'+P((C-S)*100)+'</i><i class="c" style="flex:'+((1-C)*100)+'">'+P((1-C)*100)+'</i>';
-  $('lF').innerHTML='<li><small>Sinal ('+P(S*100)+')</small><b>'+R(sinal)+'</b><span>na assinatura</span></li><li><small>Até a entrega ('+P((C-S)*100)+')</small><b>'+R(men)+'<i>/mês</i></b><span>total '+R(obra)+' · '+M+' mensais iguais</span></li><li><small>Depois da obra ('+P((1-C)*100)+')</small><b>'+R(saldo)+'</b><span>financiamento ou FGTS · aprox. '+R(corr)+' com INCC</span></li>';
-  tabela('lT',[['Saldo corrigido pelo INCC',R2(corr)],['1ª parcela do financiamento (SAC)',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Renda familiar nas chaves',R2(t.primeira/COMP),'total']]);
+  var N=Math.max(0,Math.min(120,Math.round(num($('lN').value)))), Q=+$('lQ').value, sinal=V*S, obra=V*(C-S);
+  /* campos de valor: o que a pessoa preencheu fica fixo; o primeiro em branco (mensal, intermediária, chaves) recebe o que falta */
+  $('lMv').parentNode.hidden=!N; $('lW').parentNode.hidden=!Q;
+  var F=[{id:'lMv',q:N},{id:'lW',q:Q},{id:'lK',q:1}], usado=0;
+  F.forEach(function(f){ f.fixo=!!$(f.id).dataset.fixo&&num($(f.id).value)>0; f.v=f.fixo?num($(f.id).value):0; if(f.fixo) usado+=f.v*f.q; });
+  var resto=obra-usado, alvo=F.filter(function(f){ return !f.fixo&&f.q>0; })[0];
+  F.forEach(function(f){ var w=$(f.id).parentNode; if(f.fixo){ w.classList.remove('auto'); return; } f.v=(f===alvo&&resto>0)?resto/f.q:0; w.classList.toggle('auto',f===alvo); $(f.id).value=f.v?R(f.v):''; });
+  if(alvo&&resto>0) usado+=alvo.v*alvo.q;
+  var men=F[0].v, W=F[1].v, K=F[2].v, inter=W*Q, falta=obra-(men*N+inter+K), fal=$('lFal'), pct=obra?Math.min(100,(men*N+inter+K)/obra*100):100;
+  fal.className='sm-falta'+(Math.abs(falta)<1?' ok':falta<0?' ex':'');
+  fal.innerHTML='<b class="st">'+(Math.abs(falta)<1?'✓ Fluxo completo':falta>0?'Faltam '+R(falta):'Passou '+R(-falta))+'</b> · preenchido '+R(men*N+inter+K)+' de '+R(obra)+' até as chaves (sem o sinal)<div class="br"><i style="width:'+pct+'%"></i></div>'+
+    '<small>'+(Math.abs(falta)<1?'Mensais, intermediárias e chaves fecham os '+P((C-S)*100)+' da obra.':falta>0?'Deixe um dos valores em branco para o sistema completar, ou aumente algum deles. O que faltar entra no saldo financiado.':'Reduza algum valor. O que passar diminui o saldo financiado depois das chaves.')+'</small>';
+  var saldo=Math.max(0,V*(1-C)+falta), corr=saldo*Math.pow(1+I,M/12), t=tab(corr,n,j,'sac');
+  /* INCC: cada parcela da obra é corrigida pelo índice até o mês em que vence (mensais nos meses 1 a N, intermediárias espaçadas, chaves no último mês) */
+  var fi=function(m){ return Math.pow(1+I,m/12); }, passo=Q?Math.max(1,Math.floor(M/(Q+1))):0, meses=[]; for(var q=1;q<=Q;q++) meses.push(Math.min(M,q*passo));
+  var menC=0; for(var m=1;m<=N;m++) menC+=men*fi(m); var interC=meses.reduce(function(a,m){ return a+W*fi(m); },0), KC=K*fi(M), menUlt=men*fi(N), hojeT=sinal+men*N+inter+K, inccT=sinal+menC+interC+KC;
+  var lista=function(a){ return a.length<2?String(a[0]):a.slice(0,-1).join(', ')+' e '+a[a.length-1]; };
+  faixa('lR',[['Mensal durante a obra',N&&men?R(men):'—',N&&men?'/mês hoje':''],['Sinal na assinatura',R(sinal)],['1ª parcela após as chaves',R(t.primeira),'/mês']]);
+  var seg=[['a',sinal],['b',men*N],['d',inter],['e',K],['c',saldo]].map(function(x){ return [x[0],x[1],P(x[1]/(V||1)*100)]; }).filter(function(x){ return x[1]>0.5; });
+  $('lB').innerHTML=seg.map(function(x){ return '<i class="'+x[0]+'" style="flex:'+(x[1]/(V||1)*100)+'">'+(x[1]/(V||1)>0.045?x[2]:'')+'</i>'; }).join('');
+  var li=['<li><small>Sinal ('+P(S*100)+')</small><b>'+R(sinal)+'</b><span>na assinatura, sem correção</span></li>'];
+  if(N&&men) li.push('<li><small>Mensais</small><b>'+N+'x '+R(men)+'</b><span>com INCC, chega a '+R(menUlt)+' na última · total aprox. '+R(menC)+'</span></li>');
+  if(Q&&W) li.push('<li><small>Intermediárias</small><b>'+Q+'x '+R(W)+'</b><span>'+(Q===1?'no mês ':'nos meses ')+lista(meses)+' · com INCC, total aprox. '+R(interC)+'</span></li>');
+  if(K) li.push('<li><small>Parcela de chaves</small><b>'+R(K)+'</b><span>no mês '+M+' · com INCC, aprox. '+R(KC)+'</span></li>');
+  li.push('<li><small>Depois da obra ('+P(saldo/(V||1)*100)+')</small><b>'+R(saldo)+'</b><span>financiamento ou FGTS · aprox. '+R(corr)+' com INCC</span></li>');
+  $('lF').innerHTML=li.join('');
+  var partes=[]; if(N&&men) partes.push(N+' mensais de '+R(men)); if(Q&&W) partes.push(Q+(Q===1?' intermediária':' intermediárias')+' de '+R(W)); if(K) partes.push(R(K)+' nas chaves');
+  $('lFr').innerHTML='<small>Este fluxo em uma frase</small><span>Até as chaves, você paga '+R(hojeT)+' em valores de hoje (cerca de '+R(inccT)+' com INCC): sinal de '+R(sinal)+(partes.length?', '+partes.join(', ').replace(/, ([^,]*)$/,' e $1'):'')+'. Na entrega, financia cerca de '+R(corr)+', com parcelas a partir de '+R(t.primeira)+', e a renda da família precisa ser de '+R(t.primeira/COMP)+'.</span>';
+  var MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], quando=function(m){ var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+m); return MS[d.getMonth()]+'/'+String(d.getFullYear()).slice(2); };
+  var cal=['<thead><tr><th>Mês</th><th>Pagamento</th><th>Valor de hoje</th><th>Com INCC</th></tr></thead><tbody>','<tr><td>Assinatura · '+quando(0)+'</td><td>Sinal</td><td>'+R(sinal)+'</td><td>'+R(sinal)+'</td></tr>'];
+  for(var mm=1;mm<=Math.max(M,N);mm++){ var nomes=[], v=0, qi=meses.filter(function(x){ return x===mm; }).length;
+    if(mm<=N&&men){ nomes.push('Mensal'); v+=men; } if(qi&&W){ nomes.push(qi>1?qi+' intermediárias':'Intermediária'); v+=W*qi; } if(mm===M&&K){ nomes.push('Chaves'); v+=K; }
+    if(v) cal.push('<tr><td>Mês '+mm+' · '+quando(mm)+'</td><td>'+nomes.join(' + ')+'</td><td>'+R(v)+'</td><td>'+R(v*fi(mm))+'</td></tr>'); }
+  cal.push('<tr class="forte"><td>Até as chaves</td><td>Total</td><td>'+R(hojeT)+'</td><td>'+R(inccT)+'</td></tr><tr><td>Depois das chaves</td><td>Saldo financiado</td><td>'+R(saldo)+'</td><td>'+R(corr)+'</td></tr></tbody>');
+  $('lCal').innerHTML=cal.join('');
+  tabela('lT',[['Pago até as chaves (valores de hoje)',R2(hojeT)],['Pago até as chaves, com INCC',R2(inccT)],['Saldo corrigido pelo INCC',R2(corr)],['1ª parcela do financiamento (SAC)',R2(t.primeira),'forte'],['Última parcela',R2(t.ultima)],['Renda familiar nas chaves',R2(t.primeira/COMP),'total']]);
 }
 function tudo(){ parcela(); entrada(); itbi(); renda(); amort(); comparar(); planta(); }
 var raf=0; function agendar(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(tudo); }
@@ -197,11 +260,23 @@ function abrir(id,foco){ var ok=false; tabs.forEach(function(b){ var on=b.datase
   if(foco) document.getElementById('tb-'+id).focus(); try{ history.replaceState(null,'','#'+id); }catch(e){} tudo(); }
 tabs.forEach(function(b,i){ b.addEventListener('click',function(){ abrir(b.dataset.aba); });
   b.addEventListener('keydown',function(e){ var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); abrir(tabs[(i+d+tabs.length)%tabs.length].dataset.aba,true); }); });
+document.querySelectorAll('[data-fl]').forEach(function(el){ el.addEventListener('input',function(){ if(num(el.value)>0) el.dataset.fixo='1'; else delete el.dataset.fixo; }); });
+$('lM').addEventListener('change',function(){ if(!$('lN').dataset.mx) $('lN').value=$('lM').value; agendar(); }); $('lN').addEventListener('input',function(){ $('lN').dataset.mx=1; });
 var ANT={simulador:'parcela',sac:'parcela',price:'parcela',amortizacao:'amortizacao',comparador:'comparar'}, h=location.hash.slice(1);
 if(h==='price') $('pS').value='price';
 document.querySelectorAll('[data-k="sis"]').forEach(function(o){ o.value=$('pS').value; });
 document.querySelectorAll('.sm-det').forEach(function(d){ d.addEventListener('toggle',function(){ if(d.open) agendar(); }); });
 var lg=innerWidth; addEventListener('resize',function(){ if(Math.abs(innerWidth-lg)>40){ lg=innerWidth; agendar(); } });
+encherSeletor('lIm');
+function usarImovel(x){ if(!x) return; $('lIm').value=x.c; $('lV').value=R(x.v); $('lV').dispatchEvent(new Event('input')); var m=mesesAte(x.e), sel=$('lM'), info=[];
+  if(m!=null&&m>0){ if(![].some.call(sel.options,function(o){ return +o.value===m; })){ var op=document.createElement('option'); op.textContent=m; op.value=m; var ant=[].filter.call(sel.options,function(o){ return +o.value>m; })[0]; sel.insertBefore(op,ant||null); } sel.value=String(m); if(!$('lN').dataset.mx) $('lN').value=String(m); info.push('entrega '+x.e+' ('+m+' meses)'); }
+  else if(m===0) info.push('imóvel pronto: veja a aba Parcela');
+  var a=arrecPct(x.r); if(a){ $('lC').value=String(Math.round(a*10)/10).replace('.',','); info.push(String(Math.round(a))+'% até as chaves'); }
+  infoImovel('lIm',x,info.join(' · ')); agendar(); }
+$('lIm').addEventListener('change',function(){ var x=acharImovel($('lIm').value); if(x) usarImovel(x); else infoImovel('lIm',null); });
+var EST=estadoDaUrl(), IMU=imovelDaUrl(); if(IMU){ usarImovel(IMU); if(!h) h='planta'; }
+if(EST){ aplicarEstado($('simulacao'),EST); var xi=acharImovel(EST.lIm); if(xi) infoImovel('lIm',xi,''); }
+ligarShare($('simulacao'),function(o){ var b=document.querySelector('.sm-tabs button.on'); o._aba=b?b.dataset.aba:''; },'Veja esta simulação de financiamento');
 abrir(ANT[h]||h||'parcela');
 })();
 </script>
