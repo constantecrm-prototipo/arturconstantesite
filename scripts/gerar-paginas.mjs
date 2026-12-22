@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gerarArtigos } from './artigos-layout.mjs';
+import { codigoDownload, ICO_DL } from './download.mjs';
+const DOWN = codigoDownload(fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''));
 
 const SITE = 'https://arturconstante.com';
 const PLANILHA_ID = '1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ';
@@ -447,7 +449,7 @@ ${capaOG ? `<meta name="twitter:image" content="${esc(capaOG)}">\n` : ''}<script
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>${CSS}</style>
+<style>${CSS}${DOWN.css}.simul-hd .dl-bt{margin-top:14px}</style>
 </head>
 <body>
 ${TOPO}
@@ -465,7 +467,7 @@ ${TOPO}
     <div>
       ${resumo ? `<section class="box"><p class="olho">O empreendimento</p><h2>Sobre o ${esc(o.nome)}</h2><p>${esc(resumo)}</p></section>` : ''}
       ${tags.length ? `<section class="box"><p class="olho">Destaques</p><h2>Diferenciais</h2><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></section>` : ''}
-      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p></div>
+      ${temSim ? `<section class="simul" id="simulacao"><div class="simul-hd"><p class="olho">Simulações deste imóvel</p><h2>${ehAdm ? 'Como fica o pagamento' : 'Combina com seu perfil?'}</h2><p>Mude entrada, FGTS, prazo e renda e veja na hora a parcela e a renda necessária${ehAdm ? '' : ', além dos custos de ITBI e cartório'}.</p><button type="button" class="dl-bt cl" data-pdf="#simulacao" data-pdf-titulo="Simulação · ${esc(o.nome)}" data-pdf-tipo="Simulação de imóvel">${ICO_DL}Baixar simulação em PDF</button></div>
         <div id="imSim"></div><div id="imCustos"></div><div id="imPlanta"></div><div id="imShort"></div><div id="imAviso"></div>
       </section>` : ''}
       <section class="box cta-box"><p class="olho" style="color:var(--gold)">Análise gratuita</p><h2>Quer saber tudo o que você pode comprar?</h2>
@@ -489,6 +491,7 @@ ${PIXELS}
 <script>if(window.acTrack) window.acTrack('ver_imovel',${JSON.stringify({ imovel: o.nome, codigo: String(o.codigo), valor: preco }).replace(/</g, '\\u003c')});</script>
 ${RODAPE}
 <script>${JS}</script>
+<script>${DOWN.js}</script>
 ${temSim ? `<link rel="stylesheet" href="/assets/ficha.css">
 <script src="/assets/ficha.js"></script>
 <script>(function(){ var F=window.__ficha; if(!F) return; var im=${JSON.stringify(imJs).replace(/</g, '\\u003c')}, g=function(i){ return document.getElementById(i); };
@@ -537,7 +540,8 @@ fs.mkdirSync(path.join(SAIDA, 'imovel'), { recursive: true });
 fs.writeFileSync(path.join(SAIDA, 'imovel', 'paginas.json'), JSON.stringify(mapa));
 
 // canal Educação Imobiliária: /artigos/ e uma página por artigo
-const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
+const tabelas = (() => { try { return trecho(fs.readFileSync(process.env.SITE_INDEX || 'index.html', 'utf8').replace(/\r/g, ''), '/* ---------- TABELAS', 'function faixa'); } catch (e) { return ''; } })();
+const artigos = gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS, JS, ICO_WA, esc, fs, path, tabelas, DOWN, pastaCapas: path.join(path.dirname(fileURLToPath(import.meta.url)), 'capas') });
 
 const hoje = new Date().toISOString().slice(0, 10);
 const urls = [`${SITE}/`, ...artigos.map(u => SITE + u), ...[...usados].map(u => SITE + u)];
@@ -547,4 +551,4 @@ fs.writeFileSync(path.join(SAIDA, 'sitemap.xml'),
 fs.writeFileSync(path.join(SAIDA, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`${usados.size} páginas de imóveis geradas em ${SAIDA}/imovel/`);
-console.log(`Páginas Quem sou eu e Dúvidas e ${artigos.length - 3} artigos gerados em ${SAIDA}/artigos/`);
+console.log(`Páginas Investidor, Financiamento, Quem sou eu e Dúvidas e ${artigos.length - 5} artigos gerados em ${SAIDA}/artigos/`);

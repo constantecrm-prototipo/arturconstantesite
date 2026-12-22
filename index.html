@@ -1273,7 +1273,8 @@ body.modal-aberto .zap-float{display:none}
 .hx2-tx p{font-size:15.5px;line-height:1.5;color:#c3cad4;max-width:600px;text-wrap:pretty;margin:-2px 0 18px}
 .hx2-feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0}
 .hx2-feats li{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;line-height:1.3;color:#d9dee6;padding:0 16px;border-left:1px solid rgba(255,255,255,.14)}
-.hx2-feats li:first-child{border-left:0;padding-left:0}
+.hx2-feats li:first-child{border-left:0;padding-left:0}.hx2-fl{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border-bottom:1px solid rgba(201,166,107,.45)}.hx2-fl:hover{color:#e6c887}
+.hx2-feats{grid-template-columns:repeat(2,minmax(0,max-content));row-gap:12px;max-width:600px}.hx2-feats li{white-space:normal}.hx2-feats li:nth-child(3){border-left:0;padding-left:0}
 .hx2-feats svg{flex:none;width:18px;height:18px;fill:none;stroke:#c9a66b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hx2-card{position:relative;padding:24px 24px 20px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(201,166,107,.35);box-shadow:0 20px 50px rgba(0,0,0,.30);max-width:none!important;margin:0!important}
 .cx .hx2-card h2,.hx2-card h2{font-family:var(--serif)!important;font-size:24px!important;font-weight:500!important;color:#fff!important;line-height:1.15!important;margin:0 0 4px}
@@ -1971,13 +1972,13 @@ button.ag-h:hover{border-color:#b08d57;background:#f3e6cc}
     <div class="hx2-in">
       <div class="hx2-tx rv">
         <div class="hx2-badge"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>Simulador imobiliário</div>
-        <h1><span>Qual é o seu</span><b>perfil de compra?</b></h1>
-        <p>Descubra, em poucos minutos, as possibilidades de compra que correspondem ao seu perfil, com estimativas de investimento, condições de pagamento, parcelas e oportunidades alinhadas aos seus objetivos.</p>
+        <h1><span>Comprar um imóvel começa com</span><b>uma boa decisão.</b></h1>
+        <p>Entenda seu potencial de compra, conheça as oportunidades disponíveis e descubra o caminho mais inteligente para conquistar seu próximo imóvel no Rio de Janeiro.</p>
         <ul class="hx2-feats">
-          <li><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Rápido e simples</li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Resultado confiável</li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg>Comparativo de opções</li>
-          <li><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg>Relatório completo</li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Análise gratuita de capacidade de compra</li>
+          <li><a class="hx2-fl" href="/financiamento/"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg>Simulações de financiamento</a></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg>Oportunidades selecionadas</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>Atendimento imobiliário consultivo</li>
         </ul>
       </div>
       <div class="hx2-card nx-form rv">
@@ -2489,7 +2490,7 @@ document.addEventListener('click',function(e){ var b=e.target.closest('.im-share
 <footer class="ft">
   <div class="ft-info">
     <div><b>Artur Constante</b><br>Corretor de Imóveis · CRECI/RJ: 58.783</div>
-    <div><a class="ft-ct" href="/quemsoueu/">Quem sou eu</a><br><a class="ft-ct" href="/duvidas/">Dúvidas frequentes</a><br><a class="ft-ct" href="/artigos/compra-na-planta/">Compra na planta</a></div>
+    <div><a class="ft-ct" href="/quemsoueu/">Quem sou eu</a><br><a class="ft-ct" href="/duvidas/">Dúvidas frequentes</a><br><a class="ft-ct" href="/financiamento/">Central de financiamento</a><br><a class="ft-ct" href="/investidor/">Investimento imobiliário</a><br><a class="ft-ct" href="/artigos/compra-na-planta/">Compra na planta</a></div>
     <div>Rio de Janeiro · RJ<br><a class="ft-ct" href="https://wa.me/5521983315202" target="_blank" rel="noopener">+55 (21) 98331-5202</a><br><a class="ft-ct" href="mailto:arturconstante@gmail.com">arturconstante@gmail.com</a></div>
   </div>
   <div class="ft-fine">© <span id="y"></span> Artur Constante. Todos os direitos reservados. · <a class="ft-ct" href="#privacidade" data-priv>Política de privacidade</a> · <a class="ft-ct" href="#" data-cookies>Preferências de cookies</a> · *Tempos estimados, variam conforme trânsito. Valores, prazos e condições sujeitos a alteração sem aviso prévio.</div>

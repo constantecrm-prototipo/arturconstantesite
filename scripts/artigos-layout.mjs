@@ -1,6 +1,8 @@
 // Desenho das páginas do canal Educação Imobiliária. Os textos ficam em artigos.mjs.
 // Topo, rodapé e estilos gerais vêm de gerar-paginas.mjs, iguais aos do site.
 import { DUVIDAS } from './duvidas.mjs';
+import { paginaFinanciamento } from './financiamento.mjs';
+import { paginaInvestidor } from './investidor.mjs';
 import { TEMAS, ARTIGOS as OUTROS } from './artigos.mjs';
 import { GUIAS } from './guias.mjs';
 
@@ -271,7 +273,7 @@ const CTA = {
   centro: ['Quer investir no Centro do Rio?', 'Veja os imóveis selecionados na região ou faça a sua análise gratuita.', [['/#ver-centro', 'Ver imóveis no Centro', 'predio'], ['/#analise', 'Fazer minha análise']]]
 };
 
-export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS = '', JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3 }) {
+export function gerarArtigos({ SITE, WHATS, SAIDA, CSS, TOPO, RODAPE, PIXELS = '', JS, ICO_WA, esc, fs, path, pastaCapas, juros = 12.3, tabelas = '', DOWN = { js: '', css: '' } }) {
   const url = a => `/artigos/${a.slug}/`;
   const abs = u => (u.startsWith('/') ? SITE + u : u);
   const mini = u => u.replace(/=w\d+$/, '=w800');
@@ -485,5 +487,9 @@ ${TEMAS.flatMap(t => lista.filter(a => a.tema === t.id)).map(a => `    <a class=
   gravar('/quemsoueu/', perfil());
   fs.rmSync(path.join(SAIDA, 'duvidas'), { recursive: true, force: true });
   gravar('/duvidas/', duvidas());
-  return ['/quemsoueu/', '/duvidas/', '/artigos/', ...lista.map(url)];
+  fs.rmSync(path.join(SAIDA, 'financiamento'), { recursive: true, force: true });
+  gravar('/financiamento/', paginaFinanciamento({ casca, esc, zap, tabelas, DOWN }));
+  fs.rmSync(path.join(SAIDA, 'investidor'), { recursive: true, force: true });
+  gravar('/investidor/', paginaInvestidor({ casca, esc, zap, tabelas, DOWN }));
+  return ['/investidor/', '/financiamento/', '/quemsoueu/', '/duvidas/', '/artigos/', ...lista.map(url)];
 }
